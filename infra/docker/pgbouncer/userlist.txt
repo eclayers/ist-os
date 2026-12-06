@@ -1,3 +1,4 @@
 "postgres" "ist_dev_postgres_pw"
 "ist_app_rw" "ist_dev_app_pw"
 "ist_anon_writer" "ist_dev_anon_pw"
+"ist_analytics_ro" "ist_dev_ro_pw"

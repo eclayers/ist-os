@@ -354,24 +354,28 @@ dependencies = [
     { name = "fastapi" },
     { name = "opentelemetry-api" },
     { name = "opentelemetry-sdk" },
+    { name = "pgvector" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
     { name = "uvicorn" },
+    { name = "valkey", extra = ["libvalkey"] },
     { name = "webauthn" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = "==1.20.1" },
-    { name = "asyncpg", specifier = ">=0.30.0" },
+    { name = "asyncpg", specifier = "==0.32.0" },
     { name = "fastapi", specifier = "==0.165.1" },
     { name = "opentelemetry-api", specifier = ">=1.29.0" },
     { name = "opentelemetry-sdk", specifier = ">=1.29.0" },
+    { name = "pgvector", specifier = "==0.5.1" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.7.0" },
     { name = "sqlalchemy", specifier = "==2.0.59" },
     { name = "uvicorn", specifier = "==0.55.0" },
+    { name = "valkey", extras = ["libvalkey"], specifier = "==6.2.0" },
     { name = "webauthn", specifier = "==3.0.1" },
 ]
 
@@ -452,6 +456,28 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ef/0f/1219bed5a2bb9deeff4472b3e90636703e9c61c8c00b0e295d87cc53aced/librt-0.17.0-cp313-cp313-win32.whl", hash = "sha256:dc760b6cc322965fe830b00ae2819200d6f476833d257105d1b4445d9d31438f", size = 108811, upload-time = "2026-11-19T14:09:22.322Z" },
     { url = "https://files.pythonhosted.org/packages/09/f5/4f8d3bdcdfad56393584c68555614098a4c4e6f012f71287adf87e509775/librt-0.17.0-cp313-cp313-win_amd64.whl", hash = "sha256:0025ba147ad6b9fce960fd1cdbd6874fc2b6b2b423deeee16e1ed4319b490bde", size = 139437, upload-time = "2026-11-19T14:09:23.35Z" },
     { url = "https://files.pythonhosted.org/packages/e6/ab/b8453445357093980da1468502d9913efa18d02478b5ecace672583a0f1c/librt-0.17.0-cp313-cp313-win_arm64.whl", hash = "sha256:d591b7d3c5f8f3f181dd4a6ddf438ad0797ec48ad8930db3fc770b25c67d6c46", size = 120748, upload-time = "2026-11-19T14:09:24.516Z" },
+]
+
+[[package]]
+name = "libvalkey"
+version = "4.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a6/f1/c92c54b8570b51c2f388b7e041f242d6dfccb956e7bb02af8297ae62f73e/libvalkey-4.2.1.tar.gz", hash = "sha256:7f0ffb6dfa9c01cde7f398d8bab93d2566597cbad17f4068d019bb5cf335bd47", size = 176258, upload-time = "2026-10-12T08:57:18.473Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3e/58/96749c33b3013f91d9df6443a0d8801122d945db2d3a5f36b7bb40a1ee4a/libvalkey-4.2.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:ec62a587ce763cd05392083b67066ba871ab599059e5be77cc56aeaf14eb8b91", size = 69688, upload-time = "2026-10-12T08:56:02.983Z" },
+    { url = "https://files.pythonhosted.org/packages/41/ae/462fbea0de7c286930d430a43bd6f3e0c6d5aefc08ae89cdb7bc59043738/libvalkey-4.2.1-cp313-cp313-macosx_11_0_universal2.whl", hash = "sha256:9991e387e031764cbd876e321c0f14c66e9a13a63996ba4f287a2782e4760ea9", size = 136330, upload-time = "2026-10-12T08:56:04.274Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/d8/9f50471843389190535934421c52df437ca49290935ae04e97cd7970670d/libvalkey-4.2.1-cp313-cp313-macosx_11_0_x86_64.whl", hash = "sha256:2482a354654bd25cb81dd1f5a370ebae730328243b4db8e67c471e4a73ca0b1a", size = 72684, upload-time = "2026-10-12T08:56:05.521Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/ab/fb4f09491a71016c23376b1e7f52d1a1a1ce8c2d3c24dd89a7583f3b7f05/libvalkey-4.2.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:49fa82699f929f203ef20685b07c169f0cf494248696f221fb41006b8c0a30d4", size = 272637, upload-time = "2026-10-12T08:56:07.161Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/50/ee6dcb07a82fc33d99bfa77e9494951ca0c68678612dfe10cd8e6a99064b/libvalkey-4.2.1-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:c27d4556360533ed944d9fcf34eb3f0a76e03c57792106d0db6a2c0b2b1374a5", size = 293209, upload-time = "2026-10-12T08:56:08.661Z" },
+    { url = "https://files.pythonhosted.org/packages/af/ee/7cd34748ea34ddd4fa6d8fab844455dd9f64a851ddfd8c411d2efa1b0f07/libvalkey-4.2.1-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:985089b789942bf54548c15dc9df42566e52c6bd2bd16ee816a30fa9f3a12a81", size = 299078, upload-time = "2026-10-12T08:56:10.135Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/bf/ff347f80fa8331c9d7f84e43d3c70f67bd28ac218a6cfc866d7151c7098e/libvalkey-4.2.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d50263435566408e0b36a30287c9a52552ec99c7ae7c99825157e00cc88c090c", size = 273536, upload-time = "2026-10-12T08:56:11.784Z" },
+    { url = "https://files.pythonhosted.org/packages/be/14/bad60af609e73f9e5b729ba5f5483a8093a50d7327b6cb3bef0f789812ac/libvalkey-4.2.1-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:a03fbc3c110034cf923aeb06d972d5031d2cabb93b16d2aed11ceda484048904", size = 265375, upload-time = "2026-10-12T08:56:13.39Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/ba/2d7694fb8462c594121ab758e0c7ac4be43771dd52dbd92adb15ddf7072e/libvalkey-4.2.1-cp313-cp313-musllinux_1_2_ppc64le.whl", hash = "sha256:d72433dd195acfb65f1f4e60ba0fd7f1c110b7ca633ec44c4b50166dff8128ca", size = 286904, upload-time = "2026-10-12T08:56:14.886Z" },
+    { url = "https://files.pythonhosted.org/packages/06/01/9a43bb297e70482d3b7263907642f3598546c9d7904cef260a6a1db7c05e/libvalkey-4.2.1-cp313-cp313-musllinux_1_2_s390x.whl", hash = "sha256:222e1eaa5f98369a4e040deee84b231a985d4385549246f810ea84d979272913", size = 284112, upload-time = "2026-10-12T08:56:16.431Z" },
+    { url = "https://files.pythonhosted.org/packages/54/b2/3055ce18ee156276b60ce6361d1bcb667efb2e03380380294f945dcb2aca/libvalkey-4.2.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:10a09777b2a72f30f16814ecc0e14443fac71b49d005b93bdbfe96dcb478f9c6", size = 269228, upload-time = "2026-10-12T08:56:17.863Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/71/0478531d6ea379d8b6b95598311b26d291a653f541b9ea2c469ca885b02a/libvalkey-4.2.1-cp313-cp313-win32.whl", hash = "sha256:d696ef0706551b359939f1f47555c3575f826c1a50a0addaf0bd708e028b5251", size = 57009, upload-time = "2026-10-12T08:56:19.286Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/36/5f776abc34826b749701ec7c5e0508ceb224e0752d04cc8e805b84e25bec/libvalkey-4.2.1-cp313-cp313-win_amd64.whl", hash = "sha256:74164ab1115b92e1b9490153e3c5f3d9bd84336aa39b41651ed1f0e215946896", size = 61651, upload-time = "2026-10-12T08:56:20.492Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/e8/c56e57948a5f252f2a6a1e5c9931c6cb808110689d65d08432794a50713e/libvalkey-4.2.1-cp313-cp313-win_arm64.whl", hash = "sha256:5e48932147f22080f7dafb4a2509397884d01b1acc273e7d00bc3a986a919c91", size = 59742, upload-time = "2026-10-12T08:56:21.761Z" },
 ]
 
 [[package]]
@@ -592,6 +618,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz", hash = "sha256:17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a", size = 135180, upload-time = "2026-04-27T01:46:08.907Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl", hash = "sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189", size = 57328, upload-time = "2026-04-27T01:46:07.06Z" },
+]
+
+[[package]]
+name = "pgvector"
+version = "0.5.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f8/23/96aa38899fbf8e103766db608d6e42acac269a96e08f3003fe9da3396fed/pgvector-0.5.1.tar.gz", hash = "sha256:94998a54b801b1075d623b8fa677fcb8210a7977b88f8e2203ab115c155af2e4", size = 35714, upload-time = "2026-10-09T01:50:22.779Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/8d/a9c2a531da0ebb54b4a7174450e8534a39db112a141ae3a437de28420111/pgvector-0.5.1-py3-none-any.whl", hash = "sha256:ec5bcd5ffaefe6ecb2dcc9564ca921d284564b969183bc837a144604773af8ea", size = 31056, upload-time = "2026-10-09T01:50:21.614Z" },
 ]
 
 [[package]]
@@ -884,6 +919,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz", hash = "sha256:b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c", size = 114540, upload-time = "2026-11-28T13:03:51.048Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d", size = 87457, upload-time = "2026-11-28T13:03:49.635Z" },
+]
+
+[[package]]
+name = "valkey"
+version = "6.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/90/c7/38b3ae24672abcc19e668858c4c8c4f7b7d0dda06973f46d755190452fdc/valkey-6.2.0.tar.gz", hash = "sha256:7337c493ce55d7fe58ab44c93c37f56552dad75f9512e97c5808374ab5af4939", size = 4596658, upload-time = "2026-10-12T10:24:28.403Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/da/10/84312ccb0d328702e27f2e79c18aa84004482dd1737dc58d2b352d7289e2/valkey-6.2.0-py3-none-any.whl", hash = "sha256:94a12c87cd070e356b2c89e2946fa582d9f65ec2e003ab1867e987220e2beae8", size = 261233, upload-time = "2026-10-12T10:24:26.871Z" },
+]
+
+[package.optional-dependencies]
+libvalkey = [
+    { name = "libvalkey" },
 ]
 
 [[package]]

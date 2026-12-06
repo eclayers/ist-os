@@ -10,10 +10,23 @@ class Settings(BaseSettings):
 
     service_name: str = "ist-api"
     environment: str = "development"
-    # Runtime services MUST use non-superuser `ist_app_rw` via PgBouncer;
-    # Alembic migrations connect directly to postgres:5432 as `ist_migrator`.
+
+    # Runtime services MUST use non-superuser roles via PgBouncer (:6432);
+    # Alembic migrations connect directly to PostgreSQL (:5432) as `ist_migrator`.
     database_url: str = "postgresql+asyncpg://ist_app_rw:ist_dev_app_pw@localhost:6432/ist_os"
-    valkey_url: str = "redis://localhost:6379/0"
+    migrator_database_url: str = (
+        "postgresql+asyncpg://ist_migrator:ist_dev_migrator_pw@localhost:5432/ist_os"
+    )
+    anon_database_url: str = (
+        "postgresql+asyncpg://ist_anon_writer:ist_dev_anon_pw@localhost:6432/ist_os"
+    )
+    analytics_database_url: str = (
+        "postgresql+asyncpg://ist_analytics_ro:ist_dev_ro_pw@localhost:6432/ist_os"
+    )
+    valkey_url: str = "valkey://localhost:6379/0"
+
+    db_statement_timeout_ms: int = 3000
+    db_ssl_verify_full: bool = False
 
 
 settings = Settings()
