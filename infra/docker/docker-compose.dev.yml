@@ -84,28 +84,50 @@ services:
       retries: 6
       start_period: 10s
 
-  temporal:
-    image: temporalio/auto-setup:1.31.3
-    restart: unless-stopped
+  temporal-init:
+    image: temporalio/admin-tools:1.31.3
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      DB: postgres12
-      DB_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PWD: ${POSTGRES_PASSWORD:-ist_dev_postgres_pw}
-      POSTGRES_SEEDS: postgres
+      SQL_PLUGIN: postgres12
+      SQL_HOST: postgres
+      SQL_PORT: "5432"
+      SQL_USER: ${POSTGRES_USER:-postgres}
+      SQL_PASSWORD: ${POSTGRES_PASSWORD:-ist_dev_postgres_pw}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        temporal-sql-tool --plugin postgres12 --ep postgres -p 5432 -u "$$SQL_USER" --pw "$$SQL_PASSWORD" --db temporal create 2>/dev/null || true
+        temporal-sql-tool --plugin postgres12 --ep postgres -p 5432 -u "$$SQL_USER" --pw "$$SQL_PASSWORD" --db temporal setup-schema -v 0.0 2>/dev/null || true
+        temporal-sql-tool --plugin postgres12 --ep postgres -p 5432 -u "$$SQL_USER" --pw "$$SQL_PASSWORD" --db temporal update-schema -d /etc/temporal/schema/postgresql/v12/temporal/versioned
+        temporal-sql-tool --plugin postgres12 --ep postgres -p 5432 -u "$$SQL_USER" --pw "$$SQL_PASSWORD" --db temporal_visibility create 2>/dev/null || true
+        temporal-sql-tool --plugin postgres12 --ep postgres -p 5432 -u "$$SQL_USER" --pw "$$SQL_PASSWORD" --db temporal_visibility setup-schema -v 0.0 2>/dev/null || true
+        temporal-sql-tool --plugin postgres12 --ep postgres -p 5432 -u "$$SQL_USER" --pw "$$SQL_PASSWORD" --db temporal_visibility update-schema -d /etc/temporal/schema/postgresql/v12/visibility/versioned
+    networks:
+      - ist_net
+
+  temporal:
+    image: temporalio/server:1.31.3
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal-init:
+        condition: service_completed_successfully
+    entrypoint: ["temporal-server", "--config-file", "/etc/temporal/config.yaml", "--allow-no-auth", "start"]
+    volumes:
+      - ./temporal/config.yaml:/etc/temporal/config.yaml:ro
     ports:
       - "7233:7233"
     networks:
       - ist_net
     healthcheck:
-      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      test: ["CMD", "nc", "-z", "127.0.0.1", "7233"]
       interval: 10s
       timeout: 5s
       retries: 12
-      start_period: 20s
+      start_period: 15s
 
   temporal-ui:
     image: temporalio/ui:2.54.1
