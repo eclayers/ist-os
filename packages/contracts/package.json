@@ -1,0 +1,23 @@
+{
+  "name": "@ist-os/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "contracts:generate": "uv --directory ../../ run --package ist-api python -m ist_api.main --export-openapi packages/contracts/openapi.json && openapi-ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "catalog:",
+    "@ist-os/eslint-config": "workspace:*",
+    "eslint": "^9.39.0",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,48 @@
+# Dependencies & virtual environments
+node_modules/
+.pnp
+.pnp.js
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build & tool caches
+.turbo/
+.next/
+out/
+dist/
+build/
+.expo/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.tsbuildinfo
+
+# Secrets & environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OpenTofu / Terraform local state & plugins
+.terraform/
+.tofu/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Explicitly track lockfiles and auto-generated contracts
+!pnpm-lock.yaml
+!uv.lock
+!packages/contracts/openapi.json
+!packages/contracts/src/gen/

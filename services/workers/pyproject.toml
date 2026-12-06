@@ -1,0 +1,17 @@
+[project]
+name = "ist-workers"
+version = "0.1.0"
+description = "IST OS Durable Temporal Workers"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "pydantic==2.14.4",
+  "pydantic-settings>=2.7.0",
+  "temporalio>=1.36.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ist_workers"]

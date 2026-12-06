@@ -1,0 +1,21 @@
+{
+  "name": "ist-os",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "lint:py": "uv run ruff check services",
+    "typecheck:py": "uv run mypy services/api/src services/workers/src services/anon-pulse/src",
+    "test:py": "uv run pytest",
+    "contracts:generate": "turbo run contracts:generate"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.0"
+  }
+}

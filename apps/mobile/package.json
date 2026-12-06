@@ -1,0 +1,24 @@
+{
+  "name": "@ist-os/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "App.tsx",
+  "scripts": {
+    "start": "expo start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ist-os/contracts": "workspace:*",
+    "@ist-os/ui-tokens": "workspace:*",
+    "expo": "~58.0.0",
+    "react": "catalog:",
+    "react-native": "0.88.0"
+  },
+  "devDependencies": {
+    "@ist-os/eslint-config": "workspace:*",
+    "@types/react": "catalog:",
+    "eslint": "^9.39.0",
+    "typescript": "catalog:"
+  }
+}

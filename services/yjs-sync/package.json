@@ -1,0 +1,24 @@
+{
+  "name": "@ist-os/yjs-sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hocuspocus/server": "4.9.0",
+    "yjs": "^13.6.20"
+  },
+  "devDependencies": {
+    "@ist-os/eslint-config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.0",
+    "tsx": "^4.19.0",
+    "typescript": "catalog:"
+  }
+}

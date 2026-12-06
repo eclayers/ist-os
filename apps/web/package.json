@@ -1,0 +1,31 @@
+{
+  "name": "@ist-os/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "_nextSecurityNote": "Pin next@16.5.0 until Dec 15, 2026 security release is published; upgrade before staging.",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ist-os/contracts": "workspace:*",
+    "@ist-os/ui-tokens": "workspace:*",
+    "motion": "^12.0.0",
+    "next": "16.5.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@ist-os/eslint-config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "^9.39.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "catalog:"
+  }
+}

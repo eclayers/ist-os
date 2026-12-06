@@ -1,0 +1,30 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "//#lint:py": {
+      "inputs": ["pyproject.toml", "services/*/pyproject.toml", "services/**/*.py"]
+    },
+    "//#typecheck:py": {
+      "inputs": ["pyproject.toml", "services/*/pyproject.toml", "services/**/*.py"]
+    },
+    "lint": {
+      "dependsOn": ["^lint", "//#lint:py"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck", "//#typecheck:py"]
+    },
+    "contracts:generate": {
+      "cache": false,
+      "inputs": ["services/api/src/**/*.py", "packages/contracts/openapi-ts.config.ts"],
+      "outputs": ["openapi.json", "src/gen/**"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

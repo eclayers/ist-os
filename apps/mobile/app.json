@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "IST OS Companion",
+    "slug": "ist-os-companion",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "istos",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true
+  }
+}
