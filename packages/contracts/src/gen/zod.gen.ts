@@ -3,6 +3,503 @@
 import { z } from 'zod';
 
 /**
+ * AnonPublicKeyResponse
+ */
+export const zAnonPublicKeyResponse = z.object({
+    cycle_slug: z.string(),
+    public_key_pem: z.string()
+});
+
+/**
+ * AnonTokenIssueRequest
+ */
+export const zAnonTokenIssueRequest = z.object({
+    blinded_message_b64: z.string().min(16).max(2048),
+    cycle_slug: z.string().min(3).max(32)
+});
+
+/**
+ * AnonTokenIssueResponse
+ */
+export const zAnonTokenIssueResponse = z.object({
+    blind_signature_b64: z.string(),
+    cycle_slug: z.string(),
+    public_key_pem: z.string()
+});
+
+/**
+ * RoleTier
+ * Canonical 8-tier RBAC roles across IST OS.
+ */
+export const zRoleTier = z.enum([
+    'STUDENT',
+    'CR_LEAD',
+    'FACULTY',
+    'INDUSTRY_MENTOR',
+    'CAMPUS_OPS',
+    'HOD_DEAN',
+    'EXEC_MANAGEMENT',
+    'EXTERNAL_SCOPED'
+]);
+
+/**
+ * ApprovalNodeSummary
+ */
+export const zApprovalNodeSummary = z.object({
+    approver_role: zRoleTier,
+    decision: z.string(),
+    depends_on_node_ids: z.array(z.string().uuid()),
+    node_id: z.string().uuid(),
+    stage_name: z.string()
+});
+
+/**
+ * ApprovalStageInput
+ */
+export const zApprovalStageInput = z.object({
+    approver_role: zRoleTier,
+    assigned_to: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    depends_on_indices: z.array(z.number().int()).optional(),
+    stage_name: z.string().min(2).max(100)
+});
+
+/**
+ * AttendanceCheckInRequest
+ */
+export const zAttendanceCheckInRequest = z.object({
+    ble_beacon_id: z.union([
+        z.string().max(64),
+        z.null()
+    ]).optional(),
+    ble_rssi: z.union([
+        z.number().int().gte(-120).lte(0),
+        z.null()
+    ]).optional(),
+    client_captured_at: z.string().datetime(),
+    device_pubkey_pem: z.string().min(32).max(4096),
+    device_signature_b64: z.string().min(16).max(1024),
+    idempotency_key: z.string().min(8).max(160),
+    is_offline_sync: z.boolean().optional().default(false),
+    latitude: z.union([
+        z.number().gte(-90).lte(90),
+        z.null()
+    ]).optional(),
+    longitude: z.union([
+        z.number().gte(-180).lte(180),
+        z.null()
+    ]).optional(),
+    qr_hmac: z.string().length(64),
+    qr_nonce: z.string().min(4).max(128),
+    qr_slot: z.number().int().gte(0),
+    session_id: z.string().uuid(),
+    wifi_bssid: z.union([
+        z.string().max(32),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * MarkSource
+ * Canonical attendance verification source enum.
+ */
+export const zMarkSource = z.enum([
+    'QR_BLE',
+    'QR_WIFI',
+    'OFFLINE_SYNC',
+    'FACULTY_MANUAL',
+    'OD_AUTO',
+    'MEDICAL_OCR',
+    'NISP_WAIVER'
+]);
+
+/**
+ * MarkStatus
+ * Canonical attendance record status enum.
+ */
+export const zMarkStatus = z.enum([
+    'PRESENT',
+    'LATE',
+    'ABSENT',
+    'ON_DUTY',
+    'MEDICAL_EXCUSED'
+]);
+
+/**
+ * AttendanceCheckInResponse
+ */
+export const zAttendanceCheckInResponse = z.object({
+    idempotent_replay: z.boolean(),
+    marked_at: z.string().datetime(),
+    recorded: z.boolean(),
+    session_id: z.string().uuid(),
+    source: zMarkSource,
+    status: zMarkStatus,
+    student_id: z.string().uuid()
+});
+
+/**
+ * CourseStandingItem
+ */
+export const zCourseStandingItem = z.object({
+    attendance_pct: z.string(),
+    b_safe: z.number().int(),
+    band_status: z.enum([
+        'ELIGIBLE',
+        'CONDONATION_BAND',
+        'DETAINED_RISK'
+    ]),
+    course_code: z.string(),
+    course_id: z.string().uuid(),
+    course_title: z.string(),
+    r_needed: z.number().int(),
+    threshold_pct: z.string(),
+    weighted_attended: z.string(),
+    weighted_total: z.string()
+});
+
+/**
+ * AttendanceSimulatorResponse
+ */
+export const zAttendanceSimulatorResponse = z.object({
+    aggregate_pct: z.string(),
+    condonation_band_min: z.string(),
+    courses: z.array(zCourseStandingItem),
+    eval_mode: z.string(),
+    student_id: z.string().uuid()
+});
+
+/**
+ * BroadcastRespondRequest
+ */
+export const zBroadcastRespondRequest = z.object({
+    action_taken: z.string().min(1).max(64),
+    payload: z.object({}).optional()
+});
+
+/**
+ * BroadcastRespondResponse
+ */
+export const zBroadcastRespondResponse = z.object({
+    action_taken: z.string(),
+    broadcast_id: z.string().uuid(),
+    responded_at: z.string().datetime(),
+    user_id: z.string().uuid()
+});
+
+/**
+ * CloseEventResponse
+ */
+export const zCloseEventResponse = z.object({
+    certificate_workflow_id: z.string(),
+    event_id: z.string().uuid(),
+    status: z.string()
+});
+
+/**
+ * CreateAttendanceSessionRequest
+ */
+export const zCreateAttendanceSessionRequest = z.object({
+    batch_id: z.string().uuid(),
+    course_id: z.string().uuid(),
+    grace_window_min: z.number().int().gte(0).lte(60).optional().default(10),
+    qr_rotation_sec: z.number().int().gte(3).lte(30).optional().default(5),
+    session_weight: z.union([
+        z.number().gt(0).lte(5),
+        z.string()
+    ]).optional(),
+    timetable_slot_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    venue_id: z.string().uuid()
+});
+
+/**
+ * CreateAttendanceSessionResponse
+ */
+export const zCreateAttendanceSessionResponse = z.object({
+    batch_id: z.string().uuid(),
+    course_id: z.string().uuid(),
+    grace_window_min: z.number().int(),
+    hmac_secret_b64: z.string(),
+    initial_qr_hmac: z.string(),
+    initial_qr_slot: z.number().int(),
+    opened_at: z.string().datetime(),
+    qr_rotation_sec: z.number().int(),
+    session_id: z.string().uuid(),
+    venue_id: z.string().uuid(),
+    ws_ticket: z.string(),
+    ws_url: z.string()
+});
+
+/**
+ * CreateBroadcastRequest
+ */
+export const zCreateBroadcastRequest = z.object({
+    action_schema: z.object({}).optional(),
+    body_md: z.string().min(3).max(8000),
+    expires_at: z.union([
+        z.string().datetime(),
+        z.null()
+    ]).optional(),
+    target_cohort_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    title: z.string().min(3).max(200)
+});
+
+/**
+ * CreateBroadcastResponse
+ */
+export const zCreateBroadcastResponse = z.object({
+    broadcast_id: z.string().uuid(),
+    created_at: z.string().datetime(),
+    title: z.string()
+});
+
+/**
+ * CreateEventRequest
+ */
+export const zCreateEventRequest = z.object({
+    approval_stages: z.union([
+        z.array(zApprovalStageInput),
+        z.null()
+    ]).optional(),
+    budget_inr: z.union([
+        z.number().gte(0),
+        z.string()
+    ]).optional(),
+    event_end: z.string().datetime(),
+    event_start: z.string().datetime(),
+    is_od_eligible: z.boolean().optional().default(false),
+    scope: z.enum([
+        'CLUB_MEETUP',
+        'HACKATHON',
+        'FLAGSHIP_FEST',
+        'ACADEMIC_SEMINAR',
+        'CROSS_CAMPUS'
+    ]),
+    title: z.string().min(3).max(200),
+    venue_id: z.string().uuid()
+});
+
+/**
+ * CreateEventResponse
+ */
+export const zCreateEventResponse = z.object({
+    approval_nodes: z.array(zApprovalNodeSummary),
+    booking_id: z.string().uuid(),
+    booking_status: z.string(),
+    event_id: z.string().uuid(),
+    status: z.string(),
+    venue_id: z.string().uuid(),
+    workflow_id: z.string()
+});
+
+/**
+ * CreateTicketRequest
+ */
+export const zCreateTicketRequest = z.object({
+    category: z.enum([
+        'LAB_HARDWARE',
+        'HOSTEL',
+        'MESS',
+        'NETWORK',
+        'ACADEMIC'
+    ]),
+    description: z.string().min(5).max(4000),
+    photo_s3_keys: z.array(z.string()).max(5).optional(),
+    severity: z.enum([
+        'P1_CRITICAL',
+        'P2_HIGH',
+        'P3_STANDARD'
+    ]),
+    title: z.string().min(3).max(200),
+    venue_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * DPDPConsentRequest
+ */
+export const zDpdpConsentRequest = z.object({
+    action: z.enum([
+        'GRANT',
+        'REVOKE'
+    ]),
+    consent_scope: z.enum([
+        'PULSE_SOCIAL',
+        'LIVE_ROOMS',
+        'ALL_NON_ACADEMIC'
+    ]),
+    guardian_contact: z.string().min(5).max(160),
+    guardian_full_name: z.string().min(2).max(160),
+    revoked_reason: z.union([
+        z.string().max(300),
+        z.null()
+    ]).optional(),
+    student_user_id: z.string().uuid(),
+    verification_method: z.enum([
+        'DIGILOCKER_TOKEN',
+        'VERIFIED_ADULT_ACCOUNT'
+    ]),
+    verification_token: z.string().min(8).max(512)
+});
+
+/**
+ * DPDPConsentResponse
+ */
+export const zDpdpConsentResponse = z.object({
+    active: z.boolean(),
+    consent_id: z.string().uuid(),
+    consent_scope: z.string(),
+    granted_at: z.string().datetime(),
+    revoked_at: z.union([
+        z.string().datetime(),
+        z.null()
+    ]).optional(),
+    student_user_id: z.string().uuid()
+});
+
+/**
+ * DPDPEntitlementResponse
+ */
+export const zDpdpEntitlementResponse = z.object({
+    allowed: z.boolean(),
+    scope: z.string(),
+    user_id: z.string().uuid()
+});
+
+/**
+ * DecideApprovalRequest
+ */
+export const zDecideApprovalRequest = z.object({
+    comment: z.union([
+        z.string().max(500),
+        z.null()
+    ]).optional(),
+    decision: z.enum([
+        'APPROVED',
+        'REJECTED'
+    ])
+});
+
+/**
+ * DecideApprovalResponse
+ */
+export const zDecideApprovalResponse = z.object({
+    booking_status: z.string(),
+    decision: z.string(),
+    event_id: z.string().uuid(),
+    event_status: z.string(),
+    node_id: z.string().uuid()
+});
+
+/**
+ * DeviceBindRequest
+ */
+export const zDeviceBindRequest = z.object({
+    device_fingerprint: z.string().min(8).max(256),
+    hardware_pubkey_pem: z.string().min(32).max(4096),
+    platform: z.enum([
+        'ANDROID_STRONGBOX',
+        'IOS_SECURE_ENCLAVE',
+        'WEB_PASSKEY'
+    ]),
+    step_up_challenge_id: z.string(),
+    step_up_credential: z.object({})
+});
+
+/**
+ * DeviceBindResponse
+ */
+export const zDeviceBindResponse = z.object({
+    cooldown_until: z.string().datetime(),
+    device_id: z.string().uuid(),
+    is_primary: z.boolean(),
+    platform: z.string()
+});
+
+/**
+ * EventPassResponse
+ */
+export const zEventPassResponse = z.object({
+    checked_in_at: z.union([
+        z.string().datetime(),
+        z.null()
+    ]).optional(),
+    event_id: z.string().uuid(),
+    pass_code: z.string(),
+    pass_id: z.string().uuid()
+});
+
+/**
+ * ExemptionRequestCreate
+ */
+export const zExemptionRequestCreate = z.object({
+    event_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    exemption_type: z.enum([
+        'EVENT_OD',
+        'MEDICAL_LEAVE',
+        'NISP_FOUNDER'
+    ]),
+    s3_object_key: z.union([
+        z.string().max(512),
+        z.null()
+    ]).optional(),
+    window_end: z.string().datetime(),
+    window_start: z.string().datetime()
+});
+
+/**
+ * ExemptionRequestResponse
+ */
+export const zExemptionRequestResponse = z.object({
+    created_at: z.string().datetime(),
+    event_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    exemption_id: z.string().uuid(),
+    exemption_type: z.string(),
+    s3_object_key: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    status: z.string()
+});
+
+/**
+ * ValidationError
+ */
+export const zValidationError = z.object({
+    ctx: z.object({}).optional(),
+    input: z.unknown().optional(),
+    loc: z.array(z.union([
+        z.string(),
+        z.number().int()
+    ])),
+    msg: z.string(),
+    type: z.string()
+});
+
+/**
+ * HTTPValidationError
+ */
+export const zHttpValidationError = z.object({
+    detail: z.array(zValidationError).optional()
+});
+
+/**
  * HealthResponse
  * Canonical health check response model for Phase 0 contract parity.
  */
@@ -14,6 +511,578 @@ export const zHealthResponse = z.object({
 });
 
 /**
+ * IssueEventPassRequest
+ */
+export const zIssueEventPassRequest = z.object({
+    guest_name: z.union([
+        z.string().max(160),
+        z.null()
+    ]).optional(),
+    user_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * JitCheckResponse
+ */
+export const zJitCheckResponse = z.object({
+    allowed: z.boolean(),
+    scope_prefix: z.string(),
+    user_id: z.string().uuid()
+});
+
+/**
+ * LogoutRequest
+ */
+export const zLogoutRequest = z.object({
+    device_id: z.string().min(1).max(128).optional().default('web-primary')
+});
+
+/**
+ * ManualOverrideRequest
+ */
+export const zManualOverrideRequest = z.object({
+    override_reason: z.string().min(5).max(500),
+    status: zMarkStatus.optional(),
+    student_id: z.string().uuid()
+});
+
+/**
+ * ManualOverrideResponse
+ */
+export const zManualOverrideResponse = z.object({
+    override_reason: z.string(),
+    record_id: z.string().uuid(),
+    session_id: z.string().uuid(),
+    source: zMarkSource,
+    status: zMarkStatus,
+    student_id: z.string().uuid()
+});
+
+/**
+ * NudgeUnreadResponse
+ */
+export const zNudgeUnreadResponse = z.object({
+    broadcast_id: z.string().uuid(),
+    nudged_count: z.number().int(),
+    nudged_user_ids: z.array(z.string().uuid())
+});
+
+/**
+ * OIDCBootstrapRequest
+ */
+export const zOidcBootstrapRequest = z.object({
+    campus_id: z.string().uuid(),
+    dev_email: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    id_token: z.union([
+        z.string(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * OIDCBootstrapResponse
+ */
+export const zOidcBootstrapResponse = z.object({
+    campus_id: z.string().uuid(),
+    email: z.string(),
+    full_name: z.string(),
+    has_passkey: z.boolean(),
+    is_minor: z.boolean(),
+    role: zRoleTier,
+    user_id: z.string().uuid()
+});
+
+/**
+ * PasskeyLoginOptionsRequest
+ */
+export const zPasskeyLoginOptionsRequest = z.object({
+    campus_id: z.string().uuid(),
+    email: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    user_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * PasskeyOptionsResponse
+ */
+export const zPasskeyOptionsResponse = z.object({
+    challenge_id: z.string(),
+    options: z.object({})
+});
+
+/**
+ * PasskeyRegisterOptionsRequest
+ */
+export const zPasskeyRegisterOptionsRequest = z.object({
+    campus_id: z.string().uuid(),
+    user_id: z.string().uuid()
+});
+
+/**
+ * PasskeyRegisterVerifyRequest
+ */
+export const zPasskeyRegisterVerifyRequest = z.object({
+    challenge_id: z.string(),
+    credential: z.object({}),
+    device_label: z.union([
+        z.string().max(120),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * PasskeyRegisterVerifyResponse
+ */
+export const zPasskeyRegisterVerifyResponse = z.object({
+    credential_id_b64: z.string(),
+    passkey_id: z.string().uuid(),
+    sign_count: z.number().int()
+});
+
+/**
+ * PasskeyVerifyRequest
+ */
+export const zPasskeyVerifyRequest = z.object({
+    challenge_id: z.string(),
+    credential: z.object({}),
+    device_id: z.string().min(1).max(128).optional().default('web-primary')
+});
+
+/**
+ * PresignUploadRequest
+ */
+export const zPresignUploadRequest = z.object({
+    content_type: z.enum([
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ]),
+    filename: z.string().min(1).max(120),
+    purpose: z.enum([
+        'MEDICAL_CERT',
+        'TICKET_PHOTO'
+    ])
+});
+
+/**
+ * PresignUploadResponse
+ */
+export const zPresignUploadResponse = z.object({
+    expires_in: z.number().int(),
+    method: z.literal('PUT').optional().default('PUT'),
+    object_key: z.string(),
+    upload_url: z.string()
+});
+
+/**
+ * RefreshTokenRequest
+ */
+export const zRefreshTokenRequest = z.object({
+    refresh_token: z.union([
+        z.string(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * ResolveTicketResponse
+ */
+export const zResolveTicketResponse = z.object({
+    resolved_at: z.string().datetime(),
+    status: z.string(),
+    ticket_id: z.string().uuid()
+});
+
+/**
+ * ResolvedTimetableEntry
+ */
+export const zResolvedTimetableEntry = z.object({
+    batch_code: z.string(),
+    batch_id: z.string().uuid(),
+    course_code: z.string(),
+    course_id: z.string().uuid(),
+    course_title: z.string(),
+    end_time: z.string().time(),
+    faculty_id: z.string().uuid(),
+    has_venue_override: z.boolean(),
+    occurrence_date: z.string().date(),
+    override_event_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    slot_id: z.string().uuid(),
+    slot_type: z.string(),
+    start_time: z.string().time(),
+    venue_code: z.string(),
+    venue_id: z.string().uuid()
+});
+
+/**
+ * TicketResponse
+ */
+export const zTicketResponse = z.object({
+    campus_id: z.string().uuid(),
+    category: z.string(),
+    created_at: z.string().datetime(),
+    escalation_level: z.number().int(),
+    severity: z.string(),
+    sla_due_at: z.string().datetime(),
+    status: z.string(),
+    ticket_id: z.string().uuid(),
+    title: z.string(),
+    workflow_id: z.string()
+});
+
+/**
+ * TimetableResolveRequest
+ */
+export const zTimetableResolveRequest = z.object({
+    batch_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    cohort_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    from_date: z.string().date(),
+    to_date: z.string().date()
+});
+
+/**
+ * TimetableResolveResponse
+ */
+export const zTimetableResolveResponse = z.object({
+    entries: z.array(zResolvedTimetableEntry).optional(),
+    from_date: z.string().date(),
+    to_date: z.string().date()
+});
+
+/**
+ * TokenPairResponse
+ */
+export const zTokenPairResponse = z.object({
+    access_token: z.string(),
+    campus_id: z.string().uuid(),
+    device_id: z.string(),
+    expires_in: z.number().int(),
+    is_minor: z.boolean(),
+    refresh_token: z.string(),
+    role: zRoleTier,
+    token_type: z.literal('Bearer').optional().default('Bearer'),
+    user_id: z.string().uuid()
+});
+
+/**
+ * WSTicketRequest
+ */
+export const zWsTicketRequest = z.object({
+    session_id: z.string().uuid()
+});
+
+/**
+ * WSTicketResponse
+ */
+export const zWsTicketResponse = z.object({
+    expires_in: z.number().int(),
+    ws_ticket: z.string()
+});
+
+export const zResolveTimetableRouteApiV1AcademicsTimetablesResolvePostData = zTimetableResolveRequest;
+
+/**
+ * Successful Response
+ */
+export const zResolveTimetableRouteApiV1AcademicsTimetablesResolvePostResponse = zTimetableResolveResponse;
+
+export const zDecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostData = zDecideApprovalRequest;
+
+/**
+ * Node Id
+ */
+export const zDecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostParameterNodeId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zDecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostResponse = zDecideApprovalResponse;
+
+export const zCreateEventRouteApiV1ArenaEventsPostData = zCreateEventRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateEventRouteApiV1ArenaEventsPostResponse = zCreateEventResponse;
+
+/**
+ * Event Id
+ */
+export const zCloseEventRouteApiV1ArenaEventsEventIdClosePostParameterEventId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zCloseEventRouteApiV1ArenaEventsEventIdClosePostResponse = zCloseEventResponse;
+
+export const zIssueEventPassRouteApiV1ArenaEventsEventIdPassesPostData = zIssueEventPassRequest;
+
+/**
+ * Event Id
+ */
+export const zIssueEventPassRouteApiV1ArenaEventsEventIdPassesPostParameterEventId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zIssueEventPassRouteApiV1ArenaEventsEventIdPassesPostResponse = zEventPassResponse;
+
+/**
+ * Event Id
+ */
+export const zCheckinEventPassRouteApiV1ArenaEventsEventIdPassesPassIdCheckinPostParameterEventId = z.string().uuid();
+
+/**
+ * Pass Id
+ */
+export const zCheckinEventPassRouteApiV1ArenaEventsEventIdPassesPassIdCheckinPostParameterPassId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zCheckinEventPassRouteApiV1ArenaEventsEventIdPassesPassIdCheckinPostResponse = zEventPassResponse;
+
+export const zAttendanceCheckinRouteApiV1AttendanceCheckinPostData = zAttendanceCheckInRequest;
+
+/**
+ * Successful Response
+ */
+export const zAttendanceCheckinRouteApiV1AttendanceCheckinPostResponse = zAttendanceCheckInResponse;
+
+export const zAttendanceExemptionRouteApiV1AttendanceExemptionsPostData = zExemptionRequestCreate;
+
+/**
+ * Successful Response
+ */
+export const zAttendanceExemptionRouteApiV1AttendanceExemptionsPostResponse = zExemptionRequestResponse;
+
+export const zCreateAttendanceSessionRouteApiV1AttendanceSessionsPostData = zCreateAttendanceSessionRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateAttendanceSessionRouteApiV1AttendanceSessionsPostResponse = zCreateAttendanceSessionResponse;
+
+export const zAttendanceOverrideRouteApiV1AttendanceSessionsSessionIdOverridePostData = zManualOverrideRequest;
+
+/**
+ * Session Id
+ */
+export const zAttendanceOverrideRouteApiV1AttendanceSessionsSessionIdOverridePostParameterSessionId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zAttendanceOverrideRouteApiV1AttendanceSessionsSessionIdOverridePostResponse = zManualOverrideResponse;
+
+/**
+ * Successful Response
+ */
+export const zAttendanceSimulatorRouteApiV1AttendanceSimulatorGetResponse = zAttendanceSimulatorResponse;
+
+export const zAnonTokenIssueRouteApiV1IdentityAnonTokenIssuePostData = zAnonTokenIssueRequest;
+
+/**
+ * Successful Response
+ */
+export const zAnonTokenIssueRouteApiV1IdentityAnonTokenIssuePostResponse = zAnonTokenIssueResponse;
+
+/**
+ * Successful Response
+ */
+export const zAnonTokenPublicKeyRouteApiV1IdentityAnonTokenPublicKeyGetResponse = zAnonPublicKeyResponse;
+
+/**
+ * Response Jwks Endpoint Api V1 Identity Auth  Well Known Jwks Json Get
+ * Successful Response
+ */
+export const zJwksEndpointApiV1IdentityAuthWellKnownJwksJsonGetResponse = z.object({});
+
+export const zLogoutRouteApiV1IdentityAuthLogoutPostData = zLogoutRequest;
+
+/**
+ * Response Logout Route Api V1 Identity Auth Logout Post
+ * Successful Response
+ */
+export const zLogoutRouteApiV1IdentityAuthLogoutPostResponse = z.object({});
+
+export const zOidcBootstrapRouteApiV1IdentityAuthOidcBootstrapPostData = zOidcBootstrapRequest;
+
+/**
+ * Successful Response
+ */
+export const zOidcBootstrapRouteApiV1IdentityAuthOidcBootstrapPostResponse = zOidcBootstrapResponse;
+
+export const zPasskeyLoginOptionsRouteApiV1IdentityAuthPasskeyLoginOptionsPostData = zPasskeyLoginOptionsRequest;
+
+/**
+ * Successful Response
+ */
+export const zPasskeyLoginOptionsRouteApiV1IdentityAuthPasskeyLoginOptionsPostResponse = zPasskeyOptionsResponse;
+
+export const zPasskeyRegisterOptionsRouteApiV1IdentityAuthPasskeyRegisterOptionsPostData = zPasskeyRegisterOptionsRequest;
+
+/**
+ * Successful Response
+ */
+export const zPasskeyRegisterOptionsRouteApiV1IdentityAuthPasskeyRegisterOptionsPostResponse = zPasskeyOptionsResponse;
+
+export const zPasskeyRegisterVerifyRouteApiV1IdentityAuthPasskeyRegisterVerifyPostData = zPasskeyRegisterVerifyRequest;
+
+/**
+ * Successful Response
+ */
+export const zPasskeyRegisterVerifyRouteApiV1IdentityAuthPasskeyRegisterVerifyPostResponse = zPasskeyRegisterVerifyResponse;
+
+export const zPasskeyVerifyRouteApiV1IdentityAuthPasskeyVerifyPostData = zPasskeyVerifyRequest;
+
+/**
+ * Successful Response
+ */
+export const zPasskeyVerifyRouteApiV1IdentityAuthPasskeyVerifyPostResponse = zTokenPairResponse;
+
+/**
+ * Req
+ */
+export const zRefreshTokenRouteApiV1IdentityAuthRefreshPostData = z.union([
+    zRefreshTokenRequest,
+    z.null()
+]);
+
+/**
+ * Successful Response
+ */
+export const zRefreshTokenRouteApiV1IdentityAuthRefreshPostResponse = zTokenPairResponse;
+
+export const zBindDeviceRouteApiV1IdentityDevicesBindPostData = zDeviceBindRequest;
+
+/**
+ * Successful Response
+ */
+export const zBindDeviceRouteApiV1IdentityDevicesBindPostResponse = zDeviceBindResponse;
+
+export const zDpdpConsentRouteApiV1IdentityDpdpConsentPostData = zDpdpConsentRequest;
+
+/**
+ * Successful Response
+ */
+export const zDpdpConsentRouteApiV1IdentityDpdpConsentPostResponse = zDpdpConsentResponse;
+
+/**
+ * Successful Response
+ */
+export const zDpdpLiveRoomsEntitlementRouteApiV1IdentityDpdpEntitlementsLiveRoomsGetResponse = zDpdpEntitlementResponse;
+
+/**
+ * Successful Response
+ */
+export const zDpdpPulseEntitlementRouteApiV1IdentityDpdpEntitlementsPulseSocialGetResponse = zDpdpEntitlementResponse;
+
+/**
+ * Successful Response
+ */
+export const zJitMarshalCheckRouteApiV1IdentityJitCheckGetResponse = zJitCheckResponse;
+
+export const zWsTicketRouteApiV1IdentityWsTicketPostData = zWsTicketRequest;
+
+/**
+ * Successful Response
+ */
+export const zWsTicketRouteApiV1IdentityWsTicketPostResponse = zWsTicketResponse;
+
+export const zCreateBroadcastRouteApiV1OpsBroadcastsPostData = zCreateBroadcastRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateBroadcastRouteApiV1OpsBroadcastsPostResponse = zCreateBroadcastResponse;
+
+/**
+ * Broadcast Id
+ */
+export const zNudgeUnreadRouteApiV1OpsBroadcastsBroadcastIdNudgeUnreadPostParameterBroadcastId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zNudgeUnreadRouteApiV1OpsBroadcastsBroadcastIdNudgeUnreadPostResponse = zNudgeUnreadResponse;
+
+export const zRespondBroadcastRouteApiV1OpsBroadcastsBroadcastIdRespondPostData = zBroadcastRespondRequest;
+
+/**
+ * Broadcast Id
+ */
+export const zRespondBroadcastRouteApiV1OpsBroadcastsBroadcastIdRespondPostParameterBroadcastId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zRespondBroadcastRouteApiV1OpsBroadcastsBroadcastIdRespondPostResponse = zBroadcastRespondResponse;
+
+export const zCreateTicketRouteApiV1OpsTicketsPostData = zCreateTicketRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateTicketRouteApiV1OpsTicketsPostResponse = zTicketResponse;
+
+/**
+ * Ticket Id
+ */
+export const zGetTicketRouteApiV1OpsTicketsTicketIdGetParameterTicketId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zGetTicketRouteApiV1OpsTicketsTicketIdGetResponse = zTicketResponse;
+
+/**
+ * Ticket Id
+ */
+export const zResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostParameterTicketId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostResponse = zResolveTicketResponse;
+
+export const zPresignUploadRouteApiV1StoragePresignUploadPostData = zPresignUploadRequest;
+
+/**
+ * Successful Response
+ */
+export const zPresignUploadRouteApiV1StoragePresignUploadPostResponse = zPresignUploadResponse;
+
+/**
  * Successful Response
  */
 export const zHealthzHealthzGetResponse = zHealthResponse;
+
+/**
+ * Max Events
+ */
+export const zOpsSlaRadarSseSseV1OpsSlaRadarGetParameterMaxEvents = z.union([
+    z.number().int().gte(1).lte(100),
+    z.null()
+]);

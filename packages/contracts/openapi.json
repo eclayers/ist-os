@@ -1,6 +1,1339 @@
 {
   "components": {
     "schemas": {
+      "AnonPublicKeyResponse": {
+        "properties": {
+          "cycle_slug": {
+            "title": "Cycle Slug",
+            "type": "string"
+          },
+          "public_key_pem": {
+            "title": "Public Key Pem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cycle_slug",
+          "public_key_pem"
+        ],
+        "title": "AnonPublicKeyResponse",
+        "type": "object"
+      },
+      "AnonTokenIssueRequest": {
+        "properties": {
+          "blinded_message_b64": {
+            "maxLength": 2048,
+            "minLength": 16,
+            "title": "Blinded Message B64",
+            "type": "string"
+          },
+          "cycle_slug": {
+            "maxLength": 32,
+            "minLength": 3,
+            "title": "Cycle Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cycle_slug",
+          "blinded_message_b64"
+        ],
+        "title": "AnonTokenIssueRequest",
+        "type": "object"
+      },
+      "AnonTokenIssueResponse": {
+        "properties": {
+          "blind_signature_b64": {
+            "title": "Blind Signature B64",
+            "type": "string"
+          },
+          "cycle_slug": {
+            "title": "Cycle Slug",
+            "type": "string"
+          },
+          "public_key_pem": {
+            "title": "Public Key Pem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cycle_slug",
+          "blind_signature_b64",
+          "public_key_pem"
+        ],
+        "title": "AnonTokenIssueResponse",
+        "type": "object"
+      },
+      "ApprovalNodeSummary": {
+        "properties": {
+          "approver_role": {
+            "$ref": "#/components/schemas/RoleTier"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "depends_on_node_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Depends On Node Ids",
+            "type": "array"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "stage_name": {
+            "title": "Stage Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "stage_name",
+          "approver_role",
+          "depends_on_node_ids",
+          "decision"
+        ],
+        "title": "ApprovalNodeSummary",
+        "type": "object"
+      },
+      "ApprovalStageInput": {
+        "properties": {
+          "approver_role": {
+            "$ref": "#/components/schemas/RoleTier"
+          },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "depends_on_indices": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Depends On Indices",
+            "type": "array"
+          },
+          "stage_name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Stage Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage_name",
+          "approver_role"
+        ],
+        "title": "ApprovalStageInput",
+        "type": "object"
+      },
+      "AttendanceCheckInRequest": {
+        "properties": {
+          "ble_beacon_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ble Beacon Id"
+          },
+          "ble_rssi": {
+            "anyOf": [
+              {
+                "maximum": 0.0,
+                "minimum": -120.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ble Rssi"
+          },
+          "client_captured_at": {
+            "format": "date-time",
+            "title": "Client Captured At",
+            "type": "string"
+          },
+          "device_pubkey_pem": {
+            "maxLength": 4096,
+            "minLength": 32,
+            "title": "Device Pubkey Pem",
+            "type": "string"
+          },
+          "device_signature_b64": {
+            "maxLength": 1024,
+            "minLength": 16,
+            "title": "Device Signature B64",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "maxLength": 160,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "is_offline_sync": {
+            "default": false,
+            "title": "Is Offline Sync",
+            "type": "boolean"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": -90.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "qr_hmac": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Qr Hmac",
+            "type": "string"
+          },
+          "qr_nonce": {
+            "maxLength": 128,
+            "minLength": 4,
+            "title": "Qr Nonce",
+            "type": "string"
+          },
+          "qr_slot": {
+            "minimum": 0.0,
+            "title": "Qr Slot",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "wifi_bssid": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wifi Bssid"
+          }
+        },
+        "required": [
+          "session_id",
+          "qr_slot",
+          "qr_nonce",
+          "qr_hmac",
+          "idempotency_key",
+          "device_pubkey_pem",
+          "device_signature_b64",
+          "client_captured_at"
+        ],
+        "title": "AttendanceCheckInRequest",
+        "type": "object"
+      },
+      "AttendanceCheckInResponse": {
+        "properties": {
+          "idempotent_replay": {
+            "title": "Idempotent Replay",
+            "type": "boolean"
+          },
+          "marked_at": {
+            "format": "date-time",
+            "title": "Marked At",
+            "type": "string"
+          },
+          "recorded": {
+            "title": "Recorded",
+            "type": "boolean"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MarkSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MarkStatus"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recorded",
+          "idempotent_replay",
+          "session_id",
+          "student_id",
+          "status",
+          "source",
+          "marked_at"
+        ],
+        "title": "AttendanceCheckInResponse",
+        "type": "object"
+      },
+      "AttendanceSimulatorResponse": {
+        "properties": {
+          "aggregate_pct": {
+            "title": "Aggregate Pct",
+            "type": "string"
+          },
+          "condonation_band_min": {
+            "title": "Condonation Band Min",
+            "type": "string"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseStandingItem"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "eval_mode": {
+            "title": "Eval Mode",
+            "type": "string"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "eval_mode",
+          "condonation_band_min",
+          "aggregate_pct",
+          "courses"
+        ],
+        "title": "AttendanceSimulatorResponse",
+        "type": "object"
+      },
+      "BroadcastRespondRequest": {
+        "properties": {
+          "action_taken": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Action Taken",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "action_taken"
+        ],
+        "title": "BroadcastRespondRequest",
+        "type": "object"
+      },
+      "BroadcastRespondResponse": {
+        "properties": {
+          "action_taken": {
+            "title": "Action Taken",
+            "type": "string"
+          },
+          "broadcast_id": {
+            "format": "uuid",
+            "title": "Broadcast Id",
+            "type": "string"
+          },
+          "responded_at": {
+            "format": "date-time",
+            "title": "Responded At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "broadcast_id",
+          "user_id",
+          "action_taken",
+          "responded_at"
+        ],
+        "title": "BroadcastRespondResponse",
+        "type": "object"
+      },
+      "CloseEventResponse": {
+        "properties": {
+          "certificate_workflow_id": {
+            "title": "Certificate Workflow Id",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "status",
+          "certificate_workflow_id"
+        ],
+        "title": "CloseEventResponse",
+        "type": "object"
+      },
+      "CourseStandingItem": {
+        "properties": {
+          "attendance_pct": {
+            "title": "Attendance Pct",
+            "type": "string"
+          },
+          "b_safe": {
+            "title": "B Safe",
+            "type": "integer"
+          },
+          "band_status": {
+            "enum": [
+              "ELIGIBLE",
+              "CONDONATION_BAND",
+              "DETAINED_RISK"
+            ],
+            "title": "Band Status",
+            "type": "string"
+          },
+          "course_code": {
+            "title": "Course Code",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "r_needed": {
+            "title": "R Needed",
+            "type": "integer"
+          },
+          "threshold_pct": {
+            "title": "Threshold Pct",
+            "type": "string"
+          },
+          "weighted_attended": {
+            "title": "Weighted Attended",
+            "type": "string"
+          },
+          "weighted_total": {
+            "title": "Weighted Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id",
+          "course_code",
+          "course_title",
+          "threshold_pct",
+          "weighted_attended",
+          "weighted_total",
+          "attendance_pct",
+          "b_safe",
+          "r_needed",
+          "band_status"
+        ],
+        "title": "CourseStandingItem",
+        "type": "object"
+      },
+      "CreateAttendanceSessionRequest": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "grace_window_min": {
+            "default": 10,
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Grace Window Min",
+            "type": "integer"
+          },
+          "qr_rotation_sec": {
+            "default": 5,
+            "maximum": 30.0,
+            "minimum": 3.0,
+            "title": "Qr Rotation Sec",
+            "type": "integer"
+          },
+          "session_weight": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 5.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "1.0",
+            "title": "Session Weight"
+          },
+          "timetable_slot_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timetable Slot Id"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id",
+          "batch_id",
+          "venue_id"
+        ],
+        "title": "CreateAttendanceSessionRequest",
+        "type": "object"
+      },
+      "CreateAttendanceSessionResponse": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "grace_window_min": {
+            "title": "Grace Window Min",
+            "type": "integer"
+          },
+          "hmac_secret_b64": {
+            "title": "Hmac Secret B64",
+            "type": "string"
+          },
+          "initial_qr_hmac": {
+            "title": "Initial Qr Hmac",
+            "type": "string"
+          },
+          "initial_qr_slot": {
+            "title": "Initial Qr Slot",
+            "type": "integer"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "qr_rotation_sec": {
+            "title": "Qr Rotation Sec",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          },
+          "ws_ticket": {
+            "title": "Ws Ticket",
+            "type": "string"
+          },
+          "ws_url": {
+            "title": "Ws Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "course_id",
+          "batch_id",
+          "venue_id",
+          "qr_rotation_sec",
+          "grace_window_min",
+          "opened_at",
+          "hmac_secret_b64",
+          "initial_qr_slot",
+          "initial_qr_hmac",
+          "ws_ticket",
+          "ws_url"
+        ],
+        "title": "CreateAttendanceSessionResponse",
+        "type": "object"
+      },
+      "CreateBroadcastRequest": {
+        "properties": {
+          "action_schema": {
+            "additionalProperties": true,
+            "title": "Action Schema",
+            "type": "object"
+          },
+          "body_md": {
+            "maxLength": 8000,
+            "minLength": 3,
+            "title": "Body Md",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "target_cohort_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Cohort Id"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body_md"
+        ],
+        "title": "CreateBroadcastRequest",
+        "type": "object"
+      },
+      "CreateBroadcastResponse": {
+        "properties": {
+          "broadcast_id": {
+            "format": "uuid",
+            "title": "Broadcast Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "broadcast_id",
+          "title",
+          "created_at"
+        ],
+        "title": "CreateBroadcastResponse",
+        "type": "object"
+      },
+      "CreateEventRequest": {
+        "properties": {
+          "approval_stages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ApprovalStageInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Stages"
+          },
+          "budget_inr": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0.00",
+            "title": "Budget Inr"
+          },
+          "event_end": {
+            "format": "date-time",
+            "title": "Event End",
+            "type": "string"
+          },
+          "event_start": {
+            "format": "date-time",
+            "title": "Event Start",
+            "type": "string"
+          },
+          "is_od_eligible": {
+            "default": false,
+            "title": "Is Od Eligible",
+            "type": "boolean"
+          },
+          "scope": {
+            "enum": [
+              "CLUB_MEETUP",
+              "HACKATHON",
+              "FLAGSHIP_FEST",
+              "ACADEMIC_SEMINAR",
+              "CROSS_CAMPUS"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "venue_id",
+          "event_start",
+          "event_end"
+        ],
+        "title": "CreateEventRequest",
+        "type": "object"
+      },
+      "CreateEventResponse": {
+        "properties": {
+          "approval_nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalNodeSummary"
+            },
+            "title": "Approval Nodes",
+            "type": "array"
+          },
+          "booking_id": {
+            "format": "uuid",
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "booking_status": {
+            "title": "Booking Status",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "booking_id",
+          "venue_id",
+          "status",
+          "booking_status",
+          "workflow_id",
+          "approval_nodes"
+        ],
+        "title": "CreateEventResponse",
+        "type": "object"
+      },
+      "CreateTicketRequest": {
+        "properties": {
+          "category": {
+            "enum": [
+              "LAB_HARDWARE",
+              "HOSTEL",
+              "MESS",
+              "NETWORK",
+              "ACADEMIC"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 5,
+            "title": "Description",
+            "type": "string"
+          },
+          "photo_s3_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Photo S3 Keys",
+            "type": "array"
+          },
+          "severity": {
+            "enum": [
+              "P1_CRITICAL",
+              "P2_HIGH",
+              "P3_STANDARD"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "venue_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Id"
+          }
+        },
+        "required": [
+          "category",
+          "severity",
+          "title",
+          "description"
+        ],
+        "title": "CreateTicketRequest",
+        "type": "object"
+      },
+      "DPDPConsentRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "GRANT",
+              "REVOKE"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "consent_scope": {
+            "enum": [
+              "PULSE_SOCIAL",
+              "LIVE_ROOMS",
+              "ALL_NON_ACADEMIC"
+            ],
+            "title": "Consent Scope",
+            "type": "string"
+          },
+          "guardian_contact": {
+            "maxLength": 160,
+            "minLength": 5,
+            "title": "Guardian Contact",
+            "type": "string"
+          },
+          "guardian_full_name": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Guardian Full Name",
+            "type": "string"
+          },
+          "revoked_reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked Reason"
+          },
+          "student_user_id": {
+            "format": "uuid",
+            "title": "Student User Id",
+            "type": "string"
+          },
+          "verification_method": {
+            "enum": [
+              "DIGILOCKER_TOKEN",
+              "VERIFIED_ADULT_ACCOUNT"
+            ],
+            "title": "Verification Method",
+            "type": "string"
+          },
+          "verification_token": {
+            "maxLength": 512,
+            "minLength": 8,
+            "title": "Verification Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_user_id",
+          "action",
+          "consent_scope",
+          "guardian_full_name",
+          "guardian_contact",
+          "verification_method",
+          "verification_token"
+        ],
+        "title": "DPDPConsentRequest",
+        "type": "object"
+      },
+      "DPDPConsentResponse": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "consent_id": {
+            "format": "uuid",
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "consent_scope": {
+            "title": "Consent Scope",
+            "type": "string"
+          },
+          "granted_at": {
+            "format": "date-time",
+            "title": "Granted At",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "student_user_id": {
+            "format": "uuid",
+            "title": "Student User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consent_id",
+          "student_user_id",
+          "consent_scope",
+          "active",
+          "granted_at"
+        ],
+        "title": "DPDPConsentResponse",
+        "type": "object"
+      },
+      "DPDPEntitlementResponse": {
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "scope",
+          "user_id"
+        ],
+        "title": "DPDPEntitlementResponse",
+        "type": "object"
+      },
+      "DecideApprovalRequest": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "decision": {
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ],
+            "title": "Decision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecideApprovalRequest",
+        "type": "object"
+      },
+      "DecideApprovalResponse": {
+        "properties": {
+          "booking_status": {
+            "title": "Booking Status",
+            "type": "string"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_status": {
+            "title": "Event Status",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "event_id",
+          "decision",
+          "event_status",
+          "booking_status"
+        ],
+        "title": "DecideApprovalResponse",
+        "type": "object"
+      },
+      "DeviceBindRequest": {
+        "properties": {
+          "device_fingerprint": {
+            "maxLength": 256,
+            "minLength": 8,
+            "title": "Device Fingerprint",
+            "type": "string"
+          },
+          "hardware_pubkey_pem": {
+            "maxLength": 4096,
+            "minLength": 32,
+            "title": "Hardware Pubkey Pem",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "ANDROID_STRONGBOX",
+              "IOS_SECURE_ENCLAVE",
+              "WEB_PASSKEY"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "step_up_challenge_id": {
+            "title": "Step Up Challenge Id",
+            "type": "string"
+          },
+          "step_up_credential": {
+            "additionalProperties": true,
+            "title": "Step Up Credential",
+            "type": "object"
+          }
+        },
+        "required": [
+          "device_fingerprint",
+          "hardware_pubkey_pem",
+          "platform",
+          "step_up_challenge_id",
+          "step_up_credential"
+        ],
+        "title": "DeviceBindRequest",
+        "type": "object"
+      },
+      "DeviceBindResponse": {
+        "properties": {
+          "cooldown_until": {
+            "format": "date-time",
+            "title": "Cooldown Until",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "is_primary": {
+            "title": "Is Primary",
+            "type": "boolean"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_id",
+          "platform",
+          "is_primary",
+          "cooldown_until"
+        ],
+        "title": "DeviceBindResponse",
+        "type": "object"
+      },
+      "EventPassResponse": {
+        "properties": {
+          "checked_in_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked In At"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "pass_code": {
+            "title": "Pass Code",
+            "type": "string"
+          },
+          "pass_id": {
+            "format": "uuid",
+            "title": "Pass Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pass_id",
+          "event_id",
+          "pass_code"
+        ],
+        "title": "EventPassResponse",
+        "type": "object"
+      },
+      "ExemptionRequestCreate": {
+        "properties": {
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "exemption_type": {
+            "enum": [
+              "EVENT_OD",
+              "MEDICAL_LEAVE",
+              "NISP_FOUNDER"
+            ],
+            "title": "Exemption Type",
+            "type": "string"
+          },
+          "s3_object_key": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S3 Object Key"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exemption_type",
+          "window_start",
+          "window_end"
+        ],
+        "title": "ExemptionRequestCreate",
+        "type": "object"
+      },
+      "ExemptionRequestResponse": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "exemption_id": {
+            "format": "uuid",
+            "title": "Exemption Id",
+            "type": "string"
+          },
+          "exemption_type": {
+            "title": "Exemption Type",
+            "type": "string"
+          },
+          "s3_object_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S3 Object Key"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exemption_id",
+          "exemption_type",
+          "status",
+          "created_at"
+        ],
+        "title": "ExemptionRequestResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "description": "Canonical health check response model for Phase 0 contract parity.",
         "properties": {
@@ -30,18 +1363,2308 @@
         ],
         "title": "HealthResponse",
         "type": "object"
+      },
+      "IssueEventPassRequest": {
+        "properties": {
+          "guest_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Name"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "title": "IssueEventPassRequest",
+        "type": "object"
+      },
+      "JitCheckResponse": {
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "scope_prefix": {
+            "title": "Scope Prefix",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "scope_prefix",
+          "user_id"
+        ],
+        "title": "JitCheckResponse",
+        "type": "object"
+      },
+      "LogoutRequest": {
+        "properties": {
+          "device_id": {
+            "default": "web-primary",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Device Id",
+            "type": "string"
+          }
+        },
+        "title": "LogoutRequest",
+        "type": "object"
+      },
+      "ManualOverrideRequest": {
+        "properties": {
+          "override_reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Override Reason",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MarkStatus",
+            "default": "PRESENT"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "override_reason"
+        ],
+        "title": "ManualOverrideRequest",
+        "type": "object"
+      },
+      "ManualOverrideResponse": {
+        "properties": {
+          "override_reason": {
+            "title": "Override Reason",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MarkSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MarkStatus"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "session_id",
+          "student_id",
+          "status",
+          "source",
+          "override_reason"
+        ],
+        "title": "ManualOverrideResponse",
+        "type": "object"
+      },
+      "MarkSource": {
+        "description": "Canonical attendance verification source enum.",
+        "enum": [
+          "QR_BLE",
+          "QR_WIFI",
+          "OFFLINE_SYNC",
+          "FACULTY_MANUAL",
+          "OD_AUTO",
+          "MEDICAL_OCR",
+          "NISP_WAIVER"
+        ],
+        "title": "MarkSource",
+        "type": "string"
+      },
+      "MarkStatus": {
+        "description": "Canonical attendance record status enum.",
+        "enum": [
+          "PRESENT",
+          "LATE",
+          "ABSENT",
+          "ON_DUTY",
+          "MEDICAL_EXCUSED"
+        ],
+        "title": "MarkStatus",
+        "type": "string"
+      },
+      "NudgeUnreadResponse": {
+        "properties": {
+          "broadcast_id": {
+            "format": "uuid",
+            "title": "Broadcast Id",
+            "type": "string"
+          },
+          "nudged_count": {
+            "title": "Nudged Count",
+            "type": "integer"
+          },
+          "nudged_user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Nudged User Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "broadcast_id",
+          "nudged_user_ids",
+          "nudged_count"
+        ],
+        "title": "NudgeUnreadResponse",
+        "type": "object"
+      },
+      "OIDCBootstrapRequest": {
+        "properties": {
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "dev_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Email"
+          },
+          "id_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Token"
+          }
+        },
+        "required": [
+          "campus_id"
+        ],
+        "title": "OIDCBootstrapRequest",
+        "type": "object"
+      },
+      "OIDCBootstrapResponse": {
+        "properties": {
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "has_passkey": {
+            "title": "Has Passkey",
+            "type": "boolean"
+          },
+          "is_minor": {
+            "title": "Is Minor",
+            "type": "boolean"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleTier"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "campus_id",
+          "email",
+          "full_name",
+          "role",
+          "is_minor",
+          "has_passkey"
+        ],
+        "title": "OIDCBootstrapResponse",
+        "type": "object"
+      },
+      "PasskeyLoginOptionsRequest": {
+        "properties": {
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "campus_id"
+        ],
+        "title": "PasskeyLoginOptionsRequest",
+        "type": "object"
+      },
+      "PasskeyOptionsResponse": {
+        "properties": {
+          "challenge_id": {
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "options": {
+            "additionalProperties": true,
+            "title": "Options",
+            "type": "object"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "options"
+        ],
+        "title": "PasskeyOptionsResponse",
+        "type": "object"
+      },
+      "PasskeyRegisterOptionsRequest": {
+        "properties": {
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campus_id",
+          "user_id"
+        ],
+        "title": "PasskeyRegisterOptionsRequest",
+        "type": "object"
+      },
+      "PasskeyRegisterVerifyRequest": {
+        "properties": {
+          "challenge_id": {
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "credential": {
+            "additionalProperties": true,
+            "title": "Credential",
+            "type": "object"
+          },
+          "device_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Label"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "credential"
+        ],
+        "title": "PasskeyRegisterVerifyRequest",
+        "type": "object"
+      },
+      "PasskeyRegisterVerifyResponse": {
+        "properties": {
+          "credential_id_b64": {
+            "title": "Credential Id B64",
+            "type": "string"
+          },
+          "passkey_id": {
+            "format": "uuid",
+            "title": "Passkey Id",
+            "type": "string"
+          },
+          "sign_count": {
+            "title": "Sign Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "passkey_id",
+          "credential_id_b64",
+          "sign_count"
+        ],
+        "title": "PasskeyRegisterVerifyResponse",
+        "type": "object"
+      },
+      "PasskeyVerifyRequest": {
+        "properties": {
+          "challenge_id": {
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "credential": {
+            "additionalProperties": true,
+            "title": "Credential",
+            "type": "object"
+          },
+          "device_id": {
+            "default": "web-primary",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Device Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "credential"
+        ],
+        "title": "PasskeyVerifyRequest",
+        "type": "object"
+      },
+      "PresignUploadRequest": {
+        "properties": {
+          "content_type": {
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "MEDICAL_CERT",
+              "TICKET_PHOTO"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "filename",
+          "content_type"
+        ],
+        "title": "PresignUploadRequest",
+        "type": "object"
+      },
+      "PresignUploadResponse": {
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "method": {
+            "const": "PUT",
+            "default": "PUT",
+            "title": "Method",
+            "type": "string"
+          },
+          "object_key": {
+            "title": "Object Key",
+            "type": "string"
+          },
+          "upload_url": {
+            "title": "Upload Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "upload_url",
+          "expires_in"
+        ],
+        "title": "PresignUploadResponse",
+        "type": "object"
+      },
+      "RefreshTokenRequest": {
+        "properties": {
+          "refresh_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refresh Token"
+          }
+        },
+        "title": "RefreshTokenRequest",
+        "type": "object"
+      },
+      "ResolveTicketResponse": {
+        "properties": {
+          "resolved_at": {
+            "format": "date-time",
+            "title": "Resolved At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "status",
+          "resolved_at"
+        ],
+        "title": "ResolveTicketResponse",
+        "type": "object"
+      },
+      "ResolvedTimetableEntry": {
+        "properties": {
+          "batch_code": {
+            "title": "Batch Code",
+            "type": "string"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "course_code": {
+            "title": "Course Code",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "end_time": {
+            "format": "time",
+            "title": "End Time",
+            "type": "string"
+          },
+          "faculty_id": {
+            "format": "uuid",
+            "title": "Faculty Id",
+            "type": "string"
+          },
+          "has_venue_override": {
+            "title": "Has Venue Override",
+            "type": "boolean"
+          },
+          "occurrence_date": {
+            "format": "date",
+            "title": "Occurrence Date",
+            "type": "string"
+          },
+          "override_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Event Id"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "slot_type": {
+            "title": "Slot Type",
+            "type": "string"
+          },
+          "start_time": {
+            "format": "time",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "venue_code": {
+            "title": "Venue Code",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrence_date",
+          "slot_id",
+          "course_id",
+          "course_code",
+          "course_title",
+          "batch_id",
+          "batch_code",
+          "faculty_id",
+          "venue_id",
+          "venue_code",
+          "slot_type",
+          "start_time",
+          "end_time",
+          "has_venue_override"
+        ],
+        "title": "ResolvedTimetableEntry",
+        "type": "object"
+      },
+      "RoleTier": {
+        "description": "Canonical 8-tier RBAC roles across IST OS.",
+        "enum": [
+          "STUDENT",
+          "CR_LEAD",
+          "FACULTY",
+          "INDUSTRY_MENTOR",
+          "CAMPUS_OPS",
+          "HOD_DEAN",
+          "EXEC_MANAGEMENT",
+          "EXTERNAL_SCOPED"
+        ],
+        "title": "RoleTier",
+        "type": "string"
+      },
+      "TicketResponse": {
+        "properties": {
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "escalation_level": {
+            "title": "Escalation Level",
+            "type": "integer"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "sla_due_at": {
+            "format": "date-time",
+            "title": "Sla Due At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "workflow_id": {
+            "title": "Workflow Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "campus_id",
+          "category",
+          "severity",
+          "title",
+          "status",
+          "escalation_level",
+          "sla_due_at",
+          "workflow_id",
+          "created_at"
+        ],
+        "title": "TicketResponse",
+        "type": "object"
+      },
+      "TimetableResolveRequest": {
+        "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "cohort_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohort Id"
+          },
+          "from_date": {
+            "format": "date",
+            "title": "From Date",
+            "type": "string"
+          },
+          "to_date": {
+            "format": "date",
+            "title": "To Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date"
+        ],
+        "title": "TimetableResolveRequest",
+        "type": "object"
+      },
+      "TimetableResolveResponse": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedTimetableEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "from_date": {
+            "format": "date",
+            "title": "From Date",
+            "type": "string"
+          },
+          "to_date": {
+            "format": "date",
+            "title": "To Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date"
+        ],
+        "title": "TimetableResolveResponse",
+        "type": "object"
+      },
+      "TokenPairResponse": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "is_minor": {
+            "title": "Is Minor",
+            "type": "boolean"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleTier"
+          },
+          "token_type": {
+            "const": "Bearer",
+            "default": "Bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "refresh_token",
+          "device_id",
+          "user_id",
+          "campus_id",
+          "role",
+          "is_minor"
+        ],
+        "title": "TokenPairResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WSTicketRequest": {
+        "properties": {
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "title": "WSTicketRequest",
+        "type": "object"
+      },
+      "WSTicketResponse": {
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "ws_ticket": {
+            "title": "Ws Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ws_ticket",
+          "expires_in"
+        ],
+        "title": "WSTicketResponse",
+        "type": "object"
       }
     }
   },
   "info": {
     "title": "IST OS Core API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/academics/timetables/resolve": {
+      "post": {
+        "description": "Merge cohort theory lectures, split-lab sub-batches, and room overrides.",
+        "operationId": "resolve_timetable_route_api_v1_academics_timetables_resolve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimetableResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimetableResolveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Timetable Route",
+        "tags": [
+          "academics"
+        ]
+      }
+    },
+    "/api/v1/arena/approvals/{node_id}/decide": {
+      "post": {
+        "description": "Record stage approval/rejection, immediately release booking on reject, signal Temporal.",
+        "operationId": "decide_approval_route_api_v1_arena_approvals__node_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideApprovalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Approval Route",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/api/v1/arena/events": {
+      "post": {
+        "description": "Create event, acquire atomic PG 18 Partial GiST venue lock, and enqueue ApprovalDAG.",
+        "operationId": "create_event_route_api_v1_arena_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateEventResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Event Route",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/api/v1/arena/events/{event_id}/close": {
+      "post": {
+        "description": "Close event and enqueue CertificateMintWorkflow via outbox.",
+        "operationId": "close_event_route_api_v1_arena_events__event_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseEventResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Event Route",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/api/v1/arena/events/{event_id}/passes": {
+      "post": {
+        "description": "Mint QR pass for an approved/live Arena event.",
+        "operationId": "issue_event_pass_route_api_v1_arena_events__event_id__passes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueEventPassRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPassResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Issue Event Pass Route",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/api/v1/arena/events/{event_id}/passes/{pass_id}/checkin": {
+      "post": {
+        "description": "Check in attendee pass at event venue gate.",
+        "operationId": "checkin_event_pass_route_api_v1_arena_events__event_id__passes__pass_id__checkin_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pass_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pass Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPassResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Checkin Event Pass Route",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/api/v1/attendance/checkin": {
+      "post": {
+        "description": "Execute Triple-Signal anti-proxy verification and post-commit live broadcast.",
+        "operationId": "attendance_checkin_route_api_v1_attendance_checkin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendanceCheckInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceCheckInResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Attendance Checkin Route",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/exemptions": {
+      "post": {
+        "description": "File Event OD, Medical OCR certificate, or NISP Founder relief request.",
+        "operationId": "attendance_exemption_route_api_v1_attendance_exemptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExemptionRequestCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExemptionRequestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Attendance Exemption Route",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/sessions": {
+      "post": {
+        "description": "Open a live attendance session and return 5s QR HMAC secret + single-use WS ticket.",
+        "operationId": "create_attendance_session_route_api_v1_attendance_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttendanceSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAttendanceSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Attendance Session Route",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/sessions/{session_id}/override": {
+      "post": {
+        "description": "2-tap dead-battery faculty manual override with mandatory audit trail.",
+        "operationId": "attendance_override_route_api_v1_attendance_sessions__session_id__override_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualOverrideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualOverrideResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Attendance Override Route",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/simulator": {
+      "get": {
+        "description": "Return Safe-Bunk margin (b_safe), recovery classes (r_needed), and condonation status.",
+        "operationId": "attendance_simulator_route_api_v1_attendance_simulator_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceSimulatorResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Attendance Simulator Route",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/identity/anon-token/issue": {
+      "post": {
+        "description": "Sign an RSABSSA-SHA384-PSS blinded token commitment (max 1 per student per cycle).",
+        "operationId": "anon_token_issue_route_api_v1_identity_anon_token_issue_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonTokenIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonTokenIssueResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Anon Token Issue Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/anon-token/public-key": {
+      "get": {
+        "description": "Return active cycle RSA blind-signing public key PEM.",
+        "operationId": "anon_token_public_key_route_api_v1_identity_anon_token_public_key_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonPublicKeyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Anon Token Public Key Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/.well-known/jwks.json": {
+      "get": {
+        "description": "Expose Ed25519 JWKS public keys for token verification.",
+        "operationId": "jwks_endpoint_api_v1_identity_auth__well_known_jwks_json_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Jwks Endpoint Api V1 Identity Auth  Well Known Jwks Json Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Jwks Endpoint",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/logout": {
+      "post": {
+        "description": "Revoke active device refresh token hash and clear cookies.",
+        "operationId": "logout_route_api_v1_identity_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Logout Route Api V1 Identity Auth Logout Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logout Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/oidc/bootstrap": {
+      "post": {
+        "description": "Verify institutional OIDC bootstrap (fail-closed in production).",
+        "operationId": "oidc_bootstrap_route_api_v1_identity_auth_oidc_bootstrap_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OIDCBootstrapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OIDCBootstrapResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Oidc Bootstrap Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/passkey/login/options": {
+      "post": {
+        "description": "Generate WebAuthn 3.0.1 assertion challenge.",
+        "operationId": "passkey_login_options_route_api_v1_identity_auth_passkey_login_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyLoginOptionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyOptionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Passkey Login Options Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/passkey/register/options": {
+      "post": {
+        "description": "Generate WebAuthn 3.0.1 registration options.",
+        "operationId": "passkey_register_options_route_api_v1_identity_auth_passkey_register_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRegisterOptionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyOptionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Passkey Register Options Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/passkey/register/verify": {
+      "post": {
+        "description": "Verify WebAuthn 3.0.1 attestation and store passkey.",
+        "operationId": "passkey_register_verify_route_api_v1_identity_auth_passkey_register_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRegisterVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyRegisterVerifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Passkey Register Verify Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/passkey/verify": {
+      "post": {
+        "description": "Verify WebAuthn 3.0.1 assertion + monotonic sign_count, mint Ed25519 JWT + HEXPIRE.",
+        "operationId": "passkey_verify_route_api_v1_identity_auth_passkey_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Passkey Verify Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/auth/refresh": {
+      "post": {
+        "description": "Rotate refresh token via Valkey HEXPIRE; trigger reuse-detection panic on replay.",
+        "operationId": "refresh_token_route_api_v1_identity_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshTokenRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Token Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/devices/bind": {
+      "post": {
+        "description": "Revoke previous primary device and bind new hardware key with 24h swap cooldown.",
+        "operationId": "bind_device_route_api_v1_identity_devices_bind_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceBindRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceBindResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bind Device Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/dpdp/consent": {
+      "post": {
+        "description": "Record or revoke verifiable parental/guardian consent per India DPDP Rules 10-11.",
+        "operationId": "dpdp_consent_route_api_v1_identity_dpdp_consent_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DPDPConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DPDPConsentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dpdp Consent Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/dpdp/entitlements/live-rooms": {
+      "get": {
+        "description": "Verify DPDP parental consent entitlement for Live Rooms routes.",
+        "operationId": "dpdp_live_rooms_entitlement_route_api_v1_identity_dpdp_entitlements_live_rooms_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DPDPEntitlementResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Dpdp Live Rooms Entitlement Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/dpdp/entitlements/pulse-social": {
+      "get": {
+        "description": "Verify DPDP parental consent entitlement for Pulse Social routes.",
+        "operationId": "dpdp_pulse_entitlement_route_api_v1_identity_dpdp_entitlements_pulse_social_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DPDPEntitlementResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Dpdp Pulse Entitlement Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/jit/check": {
+      "get": {
+        "description": "Verify active GiST JIT EVENT_MARSHAL privilege window.",
+        "operationId": "jit_marshal_check_route_api_v1_identity_jit_check_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JitCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Jit Marshal Check Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/ws-ticket": {
+      "post": {
+        "description": "Mint a 30s single-use opaque Valkey ticket for WebSocket authentication.",
+        "operationId": "ws_ticket_route_api_v1_identity_ws_ticket_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WSTicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WSTicketResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ws Ticket Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/ops/broadcasts": {
+      "post": {
+        "description": "Create actionable JSON broadcast card.",
+        "operationId": "create_broadcast_route_api_v1_ops_broadcasts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBroadcastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBroadcastResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Broadcast Route",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/broadcasts/{broadcast_id}/nudge-unread": {
+      "post": {
+        "description": "Nudge only non-responding recipients for an actionable broadcast.",
+        "operationId": "nudge_unread_route_api_v1_ops_broadcasts__broadcast_id__nudge_unread_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broadcast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Broadcast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NudgeUnreadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nudge Unread Route",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/broadcasts/{broadcast_id}/respond": {
+      "post": {
+        "description": "Acknowledge or respond to an actionable broadcast card.",
+        "operationId": "respond_broadcast_route_api_v1_ops_broadcasts__broadcast_id__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broadcast_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Broadcast Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastRespondRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastRespondResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Respond Broadcast Route",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/tickets": {
+      "post": {
+        "description": "Open SLA-tracked ticket (P1:4h, P2:24h, P3:72h) and enqueue TicketSLAWorkflow.",
+        "operationId": "create_ticket_route_api_v1_ops_tickets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Ticket Route",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/tickets/{ticket_id}": {
+      "get": {
+        "description": "Get SLA ticket strictly inside SET LOCAL campus RLS scope.",
+        "operationId": "get_ticket_route_api_v1_ops_tickets__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ticket Route",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/ops/tickets/{ticket_id}/resolve": {
+      "post": {
+        "description": "Resolve ticket, remove from Valkey watchdog, and signal TicketSLAWorkflow.",
+        "operationId": "resolve_ticket_route_api_v1_ops_tickets__ticket_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveTicketResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Ticket Route",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/storage/presign-upload": {
+      "post": {
+        "description": "Issue a short-lived presigned PUT URL against RustFS (dev) or AWS S3 ap-south-1.",
+        "operationId": "presign_upload_route_api_v1_storage_presign_upload_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Presign Upload Route",
+        "tags": [
+          "storage"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
-        "description": "Liveness probe used for Phase 0 OpenAPI 3.1 contract verification.",
+        "description": "Liveness probe used for Phase 0/2 OpenAPI 3.1 contract verification.",
         "operationId": "healthz_healthz_get",
         "responses": {
           "200": {
@@ -58,6 +3681,56 @@
         "summary": "Healthz",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/sse/v1/ops/sla-radar": {
+      "get": {
+        "description": "SSE stream (Bearer or HttpOnly cookie) pushing SLA countdown ticks & escalations.",
+        "operationId": "ops_sla_radar_sse_sse_v1_ops_sla_radar_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_events",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Events"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ops Sla Radar Sse",
+        "tags": [
+          "ops"
         ]
       }
     }

@@ -4,15 +4,21 @@ version = "0.1.0"
 description = "IST OS Core Modular Monolith API"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  "aioboto3==15.5.0",
   "alembic==1.20.1",
   "asyncpg==0.32.0",
+  "cryptography>=44.0.0",
   "fastapi==0.165.1",
   "opentelemetry-api>=1.29.0",
   "opentelemetry-sdk>=1.29.0",
   "pgvector==0.5.1",
   "pydantic==2.14.4",
   "pydantic-settings>=2.7.0",
+  "PyJWT[crypto]==2.15.1",
   "sqlalchemy==2.0.59",
+  "sse-starlette==3.7.1",
+  "starlette>=1.10.0",
+  "temporalio==1.37.0",
   "uvicorn==0.55.0",
   "valkey[libvalkey]==6.2.0",
   "webauthn==3.0.1",

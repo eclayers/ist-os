@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import ssl
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
+from fastapi import Depends
 from sqlalchemy import NullPool, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -17,6 +18,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from ist_api.core.config import settings
+from ist_api.core.security import AuthPrincipal, get_current_principal
 
 
 def build_async_engine(
@@ -96,5 +98,19 @@ async def rls_transaction(
             user_id=user_id,
             cross_campus=cross_campus,
             statement_timeout_ms=statement_timeout_ms,
+        )
+        yield session
+
+
+async def get_rls_session(
+    principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+) -> AsyncGenerator[AsyncSession]:
+    """Mandatory FastAPI dependency opening a SET LOCAL RLS transaction from verified JWT."""
+    async with AsyncSessionFactory() as session, session.begin():
+        await set_rls_context(
+            session,
+            campus_id=principal.campus_id,
+            user_id=principal.user_id,
+            cross_campus=principal.cross_campus_allowed,
         )
         yield session

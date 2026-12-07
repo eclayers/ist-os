@@ -45,10 +45,12 @@ class ValkeyClient:
         cmd = cast(Callable[..., Awaitable[Any]], self._client.execute_command)
         return await cmd(*args)
 
-    # 1. qr:nonce:{session_id}:{nonce} (12s TTL + native DELIFEQ)
+    # 1. qr:nonce:{session_id}:{student_id}:{nonce} (12s TTL + native DELIFEQ)
     @staticmethod
-    def qr_nonce_key(session_id: str, nonce: str) -> str:
-        return f"qr:nonce:{session_id}:{nonce}"
+    def qr_nonce_key(session_id: str, nonce: str, student_id: str | None = None) -> str:
+        if student_id is None:
+            return f"qr:nonce:{session_id}:{nonce}"
+        return f"qr:nonce:{session_id}:{student_id}:{nonce}"
 
     async def acquire_qr_nonce(self, key: str, value: str, ttl_ms: int = 12_000) -> bool:
         """Set a single-use QR nonce or lock atomically with NX + PX."""
@@ -60,20 +62,76 @@ class ValkeyClient:
         res = await self._exec("DELIFEQ", key, expected)
         return int(res)
 
-    # 2. att:live:{session_id} (Pub/Sub)
+    # 1b. auth:webauthn:{challenge_id} & ws:ticket:{ticket_id} (atomic DELIFEQ)
+    @staticmethod
+    def webauthn_challenge_key(challenge_id: str) -> str:
+        return f"auth:webauthn:{challenge_id}"
+
+    async def store_webauthn_challenge(
+        self, challenge_id: str, payload: str, ttl_seconds: int = 300
+    ) -> None:
+        await self._client.set(
+            self.webauthn_challenge_key(challenge_id),
+            payload,
+            ex=ttl_seconds,
+        )
+
+    async def consume_webauthn_challenge(self, challenge_id: str) -> str | None:
+        key = self.webauthn_challenge_key(challenge_id)
+        val = await self._client.get(key)
+        if val is None:
+            return None
+        consumed = await self.del_if_eq(key, str(val))
+        return str(val) if consumed == 1 else None
+
+    @staticmethod
+    def ws_ticket_key(ticket_id: str) -> str:
+        return f"ws:ticket:{ticket_id}"
+
+    async def store_ws_ticket(
+        self, ticket_id: str, payload: str, ttl_seconds: int = 30
+    ) -> None:
+        await self._client.set(
+            self.ws_ticket_key(ticket_id),
+            payload,
+            ex=ttl_seconds,
+        )
+
+    async def consume_ws_ticket(self, ticket_id: str) -> str | None:
+        key = self.ws_ticket_key(ticket_id)
+        val = await self._client.get(key)
+        if val is None:
+            return None
+        consumed = await self.del_if_eq(key, str(val))
+        return str(val) if consumed == 1 else None
+
+    # 2. att:live:{session_id} & ops:sla:{campus_id} (Pub/Sub)
     @staticmethod
     def attendance_channel(session_id: str) -> str:
         return f"att:live:{session_id}"
+
+    @staticmethod
+    def ops_sla_channel(campus_id: str) -> str:
+        return f"ops:sla:{campus_id}"
 
     async def publish_attendance_event(self, session_id: str, payload: str) -> int:
         """Publish a post-commit attendance telemetry payload to Valkey Pub/Sub."""
         res = await self._client.publish(self.attendance_channel(session_id), payload)
         return int(res)
 
-    # 3. auth:refresh:{user_id} (Hash HSET + native HEXPIRE per-field TTL)
+    async def publish_ops_sla_event(self, campus_id: str, payload: str) -> int:
+        """Publish an SLA radar tick/escalation payload to Valkey Pub/Sub."""
+        res = await self._client.publish(self.ops_sla_channel(campus_id), payload)
+        return int(res)
+
+    # 3. auth:refresh:{user_id} (Hash HSET + native HEXPIRE per-field TTL + reuse panic)
     @staticmethod
     def refresh_hash_key(user_id: str) -> str:
         return f"auth:refresh:{user_id}"
+
+    @staticmethod
+    def refresh_meta_key(token_sha256: str) -> str:
+        return f"auth:refresh:meta:{token_sha256}"
 
     async def set_refresh_token_field(
         self,
@@ -81,11 +139,50 @@ class ValkeyClient:
         device_id: str,
         token_sha256: str,
         ttl_seconds: int = 7 * 86_400,
+        campus_id: str | None = None,
     ) -> list[int]:
         """Store a per-device refresh token hash and apply a native HEXPIRE field TTL."""
         key = self.refresh_hash_key(user_id)
         await _resolve(self._client.hset(key, device_id, token_sha256))
+        if campus_id is not None:
+            meta_payload = f"{user_id}:{campus_id}:{device_id}:ACTIVE"
+            await self._client.set(
+                self.refresh_meta_key(token_sha256), meta_payload, ex=ttl_seconds
+            )
         return await self.hexpire(key, ttl_seconds, [device_id])
+
+    async def get_refresh_meta(self, token_sha256: str) -> str | None:
+        val = await self._client.get(self.refresh_meta_key(token_sha256))
+        return str(val) if val is not None else None
+
+    async def mark_refresh_rotated(
+        self, token_sha256: str, user_id: str, campus_id: str, device_id: str, ttl_seconds: int
+    ) -> None:
+        await self._client.set(
+            self.refresh_meta_key(token_sha256),
+            f"{user_id}:{campus_id}:{device_id}:ROTATED",
+            ex=ttl_seconds,
+        )
+
+    async def get_active_refresh_hash(self, user_id: str, device_id: str) -> str | None:
+        val = await _resolve(self._client.hget(self.refresh_hash_key(user_id), device_id))
+        return str(val) if val is not None else None
+
+    async def revoke_all_refresh_tokens(self, user_id: str) -> int:
+        res = await self._client.delete(self.refresh_hash_key(user_id))
+        return int(res)
+
+    async def revoke_device_refresh_token(self, user_id: str, device_id: str) -> int:
+        res = await _resolve(self._client.hdel(self.refresh_hash_key(user_id), device_id))
+        return int(res)
+
+    # 3b. Blind-token issuance per-cycle idempotency cap
+    async def claim_anon_cycle_slot(
+        self, cycle_slug: str, user_id: str, ttl_seconds: int = 14 * 86_400
+    ) -> bool:
+        key = f"anon:issued:{cycle_slug}:{user_id}"
+        res = await self._client.set(key, "1", nx=True, ex=ttl_seconds)
+        return bool(res)
 
     async def hexpire(
         self,
@@ -151,6 +248,11 @@ class ValkeyClient:
             self.sla_watchdog_key(campus_id),
             {ticket_id: due_epoch},
         )
+        return int(res)
+
+    async def remove_sla_deadline(self, campus_id: str, ticket_id: str) -> int:
+        """Remove a resolved ticket from the campus watchdog ZSET."""
+        res = await self._client.zrem(self.sla_watchdog_key(campus_id), ticket_id)
         return int(res)
 
     # 6. room:clock:{room_id} (Hash + HEXPIRE)
