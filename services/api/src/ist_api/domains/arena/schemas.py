@@ -83,3 +83,34 @@ class CloseEventResponse(BaseModel):
     event_id: UUID
     status: str
     certificate_workflow_id: str
+
+
+class VenueSummary(BaseModel):
+    venue_id: UUID
+    code: str
+    name: str
+    capacity: int
+
+
+class VenueListResponse(BaseModel):
+    venues: list[VenueSummary] = Field(default_factory=list)
+
+
+class EventSummary(BaseModel):
+    event_id: UUID
+    title: str
+    scope: str
+    status: str
+    booking_status: str | None = None
+    venue_id: UUID | None = None
+    venue_code: str | None = None
+    venue_name: str | None = None
+    event_start: datetime
+    event_end: datetime
+    is_od_eligible: bool
+    budget_inr: Decimal
+    approval_nodes: list[ApprovalNodeSummary] = Field(default_factory=list)
+
+
+class EventListResponse(BaseModel):
+    events: list[EventSummary] = Field(default_factory=list)

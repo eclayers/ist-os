@@ -38,6 +38,9 @@ from ist_api.domains.identity.schemas import (
     PasskeyVerifyRequest,
     RefreshTokenRequest,
     TokenPairResponse,
+    UpdatePreferencesRequest,
+    UpdatePreferencesResponse,
+    UserProfileResponse,
     WSTicketRequest,
     WSTicketResponse,
 )
@@ -51,16 +54,16 @@ def _set_auth_cookies(response: Response, tokens: TokenPairResponse) -> None:
         value=tokens.access_token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite="strict",
         max_age=tokens.expires_in,
-        path="/",
+        path="/sse",
     )
     response.set_cookie(
         key="ist_refresh_token",
         value=tokens.refresh_token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite="strict",
         max_age=settings.refresh_token_ttl_sec,
         path="/api/v1/identity/auth",
     )
@@ -147,9 +150,40 @@ async def logout_route(
 ) -> dict[str, bool]:
     """Revoke active device refresh token hash and clear cookies."""
     await valkey.revoke_device_refresh_token(str(principal.user_id), req.device_id)
-    response.delete_cookie("ist_access_token", path="/")
-    response.delete_cookie("ist_refresh_token", path="/api/v1/identity/auth")
+    response.delete_cookie(
+        "ist_access_token",
+        path="/sse",
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+    )
+    response.delete_cookie(
+        "ist_refresh_token",
+        path="/api/v1/identity/auth",
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+    )
     return {"logged_out": True}
+
+
+@router.get("/me", response_model=UserProfileResponse)
+async def get_me_route(
+    principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> UserProfileResponse:
+    """Return authenticated user profile, active operational lens, and JIT grants."""
+    return await service.get_current_user_profile(principal=principal, session=session)
+
+
+@router.patch("/preferences", response_model=UpdatePreferencesResponse)
+async def update_preferences_route(
+    req: UpdatePreferencesRequest,
+    principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> UpdatePreferencesResponse:
+    """Persist user's operational lens and whitelisted UI preferences."""
+    return await service.update_user_preferences(principal=principal, session=session, req=req)
 
 
 @router.post("/devices/bind", response_model=DeviceBindResponse)

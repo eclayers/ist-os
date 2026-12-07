@@ -20,12 +20,32 @@ from ist_api.domains.arena.schemas import (
     CreateEventResponse,
     DecideApprovalRequest,
     DecideApprovalResponse,
+    EventListResponse,
     EventPassResponse,
     IssueEventPassRequest,
+    VenueListResponse,
 )
 from ist_api.domains.identity.models import RoleTier
 
 router = APIRouter(prefix="/api/v1/arena", tags=["arena"])
+
+
+@router.get("/venues", response_model=VenueListResponse)
+async def list_venues_route(
+    _principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> VenueListResponse:
+    """List campus venues inside SET LOCAL RLS scope."""
+    return await service.list_venues(session=session)
+
+
+@router.get("/events", response_model=EventListResponse)
+async def list_events_route(
+    _principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> EventListResponse:
+    """List campus events, venue bookings, and parallel approval DAG nodes."""
+    return await service.list_events(session=session)
 
 
 @router.post("/events", response_model=CreateEventResponse)

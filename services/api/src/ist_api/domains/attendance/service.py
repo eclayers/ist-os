@@ -27,6 +27,8 @@ from ist_api.domains.attendance.models import (
 from ist_api.domains.attendance.schemas import (
     AttendanceCheckInRequest,
     AttendanceCheckInResponse,
+    AttendanceSessionListResponse,
+    AttendanceSessionSummary,
     AttendanceSimulatorResponse,
     CourseStandingItem,
     CreateAttendanceSessionRequest,
@@ -129,6 +131,7 @@ async def open_attendance_session(
         initial_qr_hmac=initial_hmac,
         ws_ticket=ws_ticket,
         ws_url=f"/ws/v1/attendance/{att_session.id}?ticket={ws_ticket}",
+        server_now_epoch_ms=int(time.time() * 1000),
     )
 
 
@@ -611,7 +614,7 @@ async def get_safe_bunk_simulator(
         await session.execute(
             text(
                 """
-                SELECT scs.course_id, c.course_code, c.title,
+                SELECT scs.course_id, c.course_code, c.title AS course_title,
                        scs.threshold_pct, scs.weighted_attended, scs.weighted_total,
                        scs.attendance_pct, scs.b_safe, scs.r_needed
                 FROM attendance.student_course_standing scs
@@ -770,4 +773,130 @@ async def submit_exemption_request(
         event_id=req.event_id,
         s3_object_key=req.s3_object_key,
         created_at=inserted[1],
+    )
+
+
+async def list_attendance_sessions(
+    *,
+    principal: AuthPrincipal,
+    session: AsyncSession,
+) -> AttendanceSessionListResponse:
+    """List recent/active attendance sessions under RLS without exposing hmac_secret."""
+    query = """
+        SELECT s.id AS session_id, s.course_id, c.course_code, c.title AS course_title,
+               s.batch_id, sb.batch_code, s.venue_id, v.code AS venue_code,
+               s.faculty_id, s.qr_rotation_sec, s.grace_window_min,
+               s.opened_at, s.closed_at, s.is_locked,
+               (
+                   SELECT count(*)::int FROM attendance.records r
+                   WHERE r.session_id = s.id AND r.status IN ('PRESENT', 'LATE')
+               ) AS accepted_count
+        FROM attendance.sessions s
+        JOIN academics.courses c ON c.id = s.course_id
+        JOIN academics.student_batches sb ON sb.id = s.batch_id
+        JOIN arena_events.venues v ON v.id = s.venue_id
+        WHERE 1=1
+    """
+    params: dict[str, object] = {}
+    if principal.role == RoleTier.FACULTY:
+        query += " AND s.faculty_id = :uid"
+        params["uid"] = principal.user_id
+    elif principal.role in (RoleTier.STUDENT, RoleTier.CR_LEAD):
+        query += """
+            AND EXISTS (
+                SELECT 1 FROM academics.batch_memberships bm
+                WHERE bm.batch_id = s.batch_id AND bm.student_id = :uid
+            )
+        """
+        params["uid"] = principal.user_id
+
+    query += " ORDER BY s.opened_at DESC LIMIT 30"
+    rows = (await session.execute(text(query), params)).mappings().all()
+
+    return AttendanceSessionListResponse(
+        server_now_epoch_ms=int(time.time() * 1000),
+        sessions=[
+            AttendanceSessionSummary(
+                session_id=r["session_id"],
+                course_id=r["course_id"],
+                course_code=str(r["course_code"]),
+                course_title=str(r["course_title"]),
+                batch_id=r["batch_id"],
+                batch_code=str(r["batch_code"]),
+                venue_id=r["venue_id"],
+                venue_code=str(r["venue_code"]),
+                faculty_id=r["faculty_id"],
+                qr_rotation_sec=int(r["qr_rotation_sec"]),
+                grace_window_min=int(r["grace_window_min"]),
+                opened_at=r["opened_at"],
+                closed_at=r["closed_at"],
+                is_locked=bool(r["is_locked"]),
+                accepted_count=int(r["accepted_count"]),
+            )
+            for r in rows
+        ],
+    )
+
+
+async def get_attendance_projector_payload(
+    *,
+    principal: AuthPrincipal,
+    session: AsyncSession,
+    session_id: UUID,
+    valkey: ValkeyClient,
+) -> CreateAttendanceSessionResponse:
+    """Return 5s QR secret & fresh WS ticket strictly to the owning faculty or HOD/Dean."""
+    att_session = (
+        await session.execute(
+            select(AttendanceSession).where(AttendanceSession.id == session_id)
+        )
+    ).scalar_one_or_none()
+    if att_session is None:
+        raise AppProblemError(
+            status=404,
+            code="SESSION_NOT_FOUND",
+            title="Attendance Session Not Found",
+            detail="Attendance session does not exist in your campus tenant.",
+        )
+    if att_session.faculty_id != principal.user_id and principal.role != RoleTier.HOD_DEAN:
+        raise AppProblemError(
+            status=403,
+            code="ABAC_SLOT_OWNER_REQUIRED",
+            title="Slot Ownership Required",
+            detail="Only the owning faculty member or HOD/Dean may project session QR tokens.",
+        )
+
+    now_epoch = time.time()
+    now_slot = int(now_epoch) // int(att_session.qr_rotation_sec)
+    hmac_secret = bytes(att_session.hmac_secret_enc)
+    initial_hmac = compute_qr_hmac(hmac_secret, att_session.id, now_slot)
+
+    ws_ticket = secrets.token_urlsafe(24)
+    await valkey.store_ws_ticket(
+        ws_ticket,
+        json.dumps(
+            {
+                "user_id": str(principal.user_id),
+                "campus_id": str(principal.campus_id),
+                "role": principal.role.value,
+                "session_id": str(att_session.id),
+            }
+        ),
+        ttl_seconds=30,
+    )
+
+    return CreateAttendanceSessionResponse(
+        session_id=att_session.id,
+        course_id=att_session.course_id,
+        batch_id=att_session.batch_id,
+        venue_id=att_session.venue_id,
+        qr_rotation_sec=int(att_session.qr_rotation_sec),
+        grace_window_min=int(att_session.grace_window_min),
+        opened_at=att_session.opened_at,
+        hmac_secret_b64=base64.b64encode(hmac_secret).decode("ascii"),
+        initial_qr_slot=now_slot,
+        initial_qr_hmac=initial_hmac,
+        ws_ticket=ws_ticket,
+        ws_url=f"/ws/v1/attendance/{att_session.id}?ticket={ws_ticket}",
+        server_now_epoch_ms=int(now_epoch * 1000),
     )

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from ist_api.core.config import settings
@@ -68,6 +69,13 @@ def create_app() -> FastAPI:
     )
 
     register_pure_asgi_middlewares(application, allowed_hosts=settings.allowed_hosts)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Trace-Id", "X-Ist-Retry"],
+    )
     register_exception_handlers(application)
 
     @application.get("/healthz", response_model=HealthResponse, tags=["system"])

@@ -6,9 +6,9 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from ist_api.domains.identity.models import RoleTier
+from ist_api.domains.identity.models import RoleTier, WorkspaceLens
 
 
 class OIDCBootstrapRequest(BaseModel):
@@ -151,3 +151,39 @@ class AnonTokenIssueResponse(BaseModel):
 class AnonPublicKeyResponse(BaseModel):
     cycle_slug: str
     public_key_pem: str
+
+
+class UIPreferencesPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    theme: Literal["dark", "light"] | None = None
+    density: Literal["compact", "comfortable"] | None = None
+
+
+class UserProfileResponse(BaseModel):
+    user_id: UUID
+    campus_id: UUID
+    campus_code: str
+    campus_name: str
+    email: str
+    full_name: str
+    role: RoleTier
+    is_minor: bool
+    has_lawful_guardian: bool
+    behavioral_profiling_enabled: bool
+    active_lens: WorkspaceLens
+    ui_preferences: dict[str, Any]
+    active_jit_scopes: list[str]
+
+
+class UpdatePreferencesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    active_lens: WorkspaceLens | None = None
+    ui_preferences: UIPreferencesPayload | None = None
+
+
+class UpdatePreferencesResponse(BaseModel):
+    user_id: UUID
+    active_lens: WorkspaceLens
+    ui_preferences: dict[str, Any]

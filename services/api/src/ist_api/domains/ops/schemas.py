@@ -67,3 +67,23 @@ class ResolveTicketResponse(BaseModel):
     ticket_id: UUID
     status: str
     resolved_at: datetime
+
+
+class BroadcastSummary(BaseModel):
+    broadcast_id: UUID
+    title: str
+    body_md: str
+    action_schema: dict[str, Any]
+    created_at: datetime
+    expires_at: datetime | None = None
+    my_action_taken: str | None = None
+    responded_at: datetime | None = None
+    response_count: int = 0
+
+
+class BroadcastListResponse(BaseModel):
+    broadcasts: list[BroadcastSummary] = Field(default_factory=list)
+
+
+class TicketListResponse(BaseModel):
+    tickets: list[TicketResponse] = Field(default_factory=list)

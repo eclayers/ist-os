@@ -11,9 +11,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ist_api.core.errors import AppProblemError
 from ist_api.core.security import AuthPrincipal
 from ist_api.domains.academics.schemas import (
+    AcademicCatalogResponse,
+    BatchSummary,
+    CourseSummary,
     ResolvedTimetableEntry,
     TimetableResolveRequest,
     TimetableResolveResponse,
+    TimetableSlotSummary,
 )
 from ist_api.domains.identity.models import RoleTier
 
@@ -150,4 +154,89 @@ async def resolve_timetable(
         from_date=req.from_date,
         to_date=req.to_date,
         entries=entries,
+    )
+
+
+async def list_academic_catalog(
+    *,
+    session: AsyncSession,
+) -> AcademicCatalogResponse:
+    """List campus courses, student batches, and recurring timetable slots under RLS."""
+    course_rows = (
+        await session.execute(
+            text(
+                """
+                SELECT id, course_code, title, credits, min_attendance
+                FROM academics.courses
+                ORDER BY course_code ASC
+                """
+            )
+        )
+    ).mappings().all()
+
+    batch_rows = (
+        await session.execute(
+            text(
+                """
+                SELECT sb.id AS batch_id, sb.cohort_id, sb.batch_code,
+                       c.program_name, c.semester, c.section_code
+                FROM academics.student_batches sb
+                JOIN academics.cohorts c ON c.id = sb.cohort_id
+                ORDER BY c.program_name, c.semester, c.section_code, sb.batch_code
+                """
+            )
+        )
+    ).mappings().all()
+
+    slot_rows = (
+        await session.execute(
+            text(
+                """
+                SELECT id, course_id, batch_id, faculty_id, venue_id,
+                       slot_type, day_of_week, start_time, end_time
+                FROM academics.timetable_slots
+                ORDER BY day_of_week, start_time
+                """
+            )
+        )
+    ).mappings().all()
+
+    return AcademicCatalogResponse(
+        courses=[
+            CourseSummary(
+                course_id=r["id"],
+                course_code=str(r["course_code"]),
+                title=str(r["title"]),
+                credits=float(r["credits"]),
+                min_attendance=(
+                    float(r["min_attendance"]) if r["min_attendance"] is not None else None
+                ),
+            )
+            for r in course_rows
+        ],
+        batches=[
+            BatchSummary(
+                batch_id=r["batch_id"],
+                cohort_id=r["cohort_id"],
+                program_name=str(r["program_name"]),
+                semester=int(r["semester"]),
+                section_code=str(r["section_code"]),
+                batch_code=str(r["batch_code"]),
+            )
+            for r in batch_rows
+        ],
+        timetable_slots=[
+            TimetableSlotSummary(
+                slot_id=r["id"],
+                course_id=r["course_id"],
+                batch_id=r["batch_id"],
+                faculty_id=r["faculty_id"],
+                venue_id=r["venue_id"],
+                slot_type=str(r["slot_type"]),
+                day_of_week=int(r["day_of_week"]),
+                start_time=r["start_time"],
+                end_time=r["end_time"],
+            )
+            for r in slot_rows
+        ],
     )

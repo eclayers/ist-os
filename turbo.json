@@ -15,8 +15,8 @@
     },
     "contracts:generate": {
       "cache": false,
-      "inputs": ["services/api/src/**/*.py", "packages/contracts/openapi-ts.config.ts"],
-      "outputs": ["openapi.json", "src/gen/**"]
+      "inputs": ["services/api/src/**/*.py", "services/anon-pulse/src/**/*.py", "packages/contracts/openapi-ts*.config.ts"],
+      "outputs": ["openapi.json", "openapi-anon.json", "src/gen/**", "src/gen-anon/**"]
     },
     "build": {
       "dependsOn": ["^build"],

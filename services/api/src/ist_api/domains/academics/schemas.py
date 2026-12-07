@@ -37,3 +37,38 @@ class TimetableResolveResponse(BaseModel):
     from_date: date
     to_date: date
     entries: list[ResolvedTimetableEntry] = Field(default_factory=list)
+
+
+class CourseSummary(BaseModel):
+    course_id: UUID
+    course_code: str
+    title: str
+    credits: float
+    min_attendance: float | None = None
+
+
+class BatchSummary(BaseModel):
+    batch_id: UUID
+    cohort_id: UUID
+    program_name: str
+    semester: int
+    section_code: str
+    batch_code: str
+
+
+class TimetableSlotSummary(BaseModel):
+    slot_id: UUID
+    course_id: UUID
+    batch_id: UUID
+    faculty_id: UUID
+    venue_id: UUID
+    slot_type: str
+    day_of_week: int
+    start_time: time
+    end_time: time
+
+
+class AcademicCatalogResponse(BaseModel):
+    courses: list[CourseSummary] = Field(default_factory=list)
+    batches: list[BatchSummary] = Field(default_factory=list)
+    timetable_slots: list[TimetableSlotSummary] = Field(default_factory=list)

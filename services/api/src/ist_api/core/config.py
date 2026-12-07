@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     service_name: str = "ist-api"
     environment: str = "development"
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver", "*.ist.edu.in"]
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     # Runtime services MUST use non-superuser roles via PgBouncer (:6432);
     # Alembic migrations connect directly to PostgreSQL (:5432) as `ist_migrator`.

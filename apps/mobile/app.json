@@ -6,6 +6,41 @@
     "orientation": "portrait",
     "scheme": "istos",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "in.edu.ist.os.companion",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan 5-second rotating classroom QR codes for attendance verification.",
+        "NSBluetoothAlwaysUsageDescription": "Verify classroom BLE beacon RSSI proximity during attendance check-in.",
+        "NSFaceIDUsageDescription": "Unlock hardware-backed Secure Enclave attendance signing keys."
+      }
+    },
+    "android": {
+      "package": "in.edu.ist.os.companion",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow IST OS Companion to scan rotating classroom attendance QR codes."
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Allow IST OS Companion to detect classroom proximity beacons."
+        }
+      ]
+    ]
   }
 }

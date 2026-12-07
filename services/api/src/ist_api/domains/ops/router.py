@@ -23,6 +23,7 @@ from ist_api.core.valkey import ValkeyClient
 from ist_api.domains.identity.models import RoleTier
 from ist_api.domains.ops import service
 from ist_api.domains.ops.schemas import (
+    BroadcastListResponse,
     BroadcastRespondRequest,
     BroadcastRespondResponse,
     CreateBroadcastRequest,
@@ -30,10 +31,29 @@ from ist_api.domains.ops.schemas import (
     CreateTicketRequest,
     NudgeUnreadResponse,
     ResolveTicketResponse,
+    TicketListResponse,
     TicketResponse,
 )
 
 router = APIRouter(tags=["ops"])
+
+
+@router.get("/api/v1/ops/broadcasts", response_model=BroadcastListResponse)
+async def list_broadcasts_route(
+    principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> BroadcastListResponse:
+    """List actionable campus broadcast cards and caller acknowledgement status."""
+    return await service.list_broadcasts(principal=principal, session=session)
+
+
+@router.get("/api/v1/ops/tickets", response_model=TicketListResponse)
+async def list_tickets_route(
+    principal: Annotated[AuthPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> TicketListResponse:
+    """List SLA tickets (reporter-scoped for students; full campus for Ops/HOD/Exec)."""
+    return await service.list_tickets(principal=principal, session=session)
 
 
 @router.post("/api/v1/ops/broadcasts", response_model=CreateBroadcastResponse)
@@ -212,4 +232,11 @@ async def ops_sla_radar_sse(
             close_fn = cast(Callable[[], Awaitable[None]], pubsub.aclose)
             await close_fn()
 
-    return EventSourceResponse(_event_stream())
+    return EventSourceResponse(
+        _event_stream(),
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        },
+        ping=10,
+    )

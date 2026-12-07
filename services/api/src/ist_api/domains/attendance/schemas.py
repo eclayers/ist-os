@@ -35,6 +35,30 @@ class CreateAttendanceSessionResponse(BaseModel):
     initial_qr_hmac: str
     ws_ticket: str
     ws_url: str
+    server_now_epoch_ms: int
+
+
+class AttendanceSessionSummary(BaseModel):
+    session_id: UUID
+    course_id: UUID
+    course_code: str
+    course_title: str
+    batch_id: UUID
+    batch_code: str
+    venue_id: UUID
+    venue_code: str
+    faculty_id: UUID
+    qr_rotation_sec: int
+    grace_window_min: int
+    opened_at: datetime
+    closed_at: datetime | None = None
+    is_locked: bool
+    accepted_count: int
+
+
+class AttendanceSessionListResponse(BaseModel):
+    server_now_epoch_ms: int
+    sessions: list[AttendanceSessionSummary] = Field(default_factory=list)
 
 
 class AttendanceCheckInRequest(BaseModel):

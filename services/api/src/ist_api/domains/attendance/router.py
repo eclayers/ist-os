@@ -20,6 +20,7 @@ from ist_api.domains.attendance import service
 from ist_api.domains.attendance.schemas import (
     AttendanceCheckInRequest,
     AttendanceCheckInResponse,
+    AttendanceSessionListResponse,
     AttendanceSimulatorResponse,
     CreateAttendanceSessionRequest,
     CreateAttendanceSessionResponse,
@@ -31,6 +32,47 @@ from ist_api.domains.attendance.schemas import (
 from ist_api.domains.identity.models import RoleTier
 
 router = APIRouter(tags=["attendance"])
+
+
+@router.get("/api/v1/attendance/sessions", response_model=AttendanceSessionListResponse)
+async def list_attendance_sessions_route(
+    principal: Annotated[
+        AuthPrincipal,
+        Depends(
+            require_roles(
+                RoleTier.STUDENT,
+                RoleTier.CR_LEAD,
+                RoleTier.FACULTY,
+                RoleTier.HOD_DEAN,
+            )
+        ),
+    ],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+) -> AttendanceSessionListResponse:
+    """List open/recent campus attendance sessions (hmac_secret always masked)."""
+    return await service.list_attendance_sessions(principal=principal, session=session)
+
+
+@router.get(
+    "/api/v1/attendance/sessions/{session_id}/projector",
+    response_model=CreateAttendanceSessionResponse,
+)
+async def get_attendance_projector_route(
+    session_id: UUID,
+    principal: Annotated[
+        AuthPrincipal,
+        Depends(require_roles(RoleTier.FACULTY, RoleTier.HOD_DEAN)),
+    ],
+    session: Annotated[AsyncSession, Depends(get_rls_session)],
+    valkey: Annotated[ValkeyClient, Depends(get_valkey)],
+) -> CreateAttendanceSessionResponse:
+    """Fetch QR HMAC secret and fresh WS ticket strictly for session owner or HOD/Dean."""
+    return await service.get_attendance_projector_payload(
+        principal=principal,
+        session=session,
+        session_id=session_id,
+        valkey=valkey,
+    )
 
 
 @router.post(

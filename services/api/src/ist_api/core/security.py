@@ -260,20 +260,21 @@ def decode_access_token(token: str) -> AuthPrincipal:
 
 
 def extract_bearer_or_cookie_token(request: Request) -> str:
-    """Extract access token from Authorization: Bearer header or HttpOnly cookie."""
+    """Extract access token from Bearer header, or HttpOnly cookie strictly on /sse/* routes."""
     auth_header = request.headers.get("authorization", "")
     if auth_header:
         scheme, _, value = auth_header.partition(" ")
         if scheme.lower() == "bearer" and value.strip():
             return value.strip()
-    cookie_token = request.cookies.get("ist_access_token", "").strip()
-    if cookie_token:
-        return cookie_token
+    if request.url.path.startswith("/sse/"):
+        cookie_token = request.cookies.get("ist_access_token", "").strip()
+        if cookie_token:
+            return cookie_token
     raise AppProblemError(
         status=401,
         code="UNAUTHORIZED",
         title="Authentication Required",
-        detail="Missing bearer token or session cookie.",
+        detail="Missing bearer token or SSE session cookie.",
         headers={"WWW-Authenticate": "Bearer"},
     )
 

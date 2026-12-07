@@ -3,6 +3,56 @@
 import { z } from 'zod';
 
 /**
+ * BatchSummary
+ */
+export const zBatchSummary = z.object({
+    batch_code: z.string(),
+    batch_id: z.string().uuid(),
+    cohort_id: z.string().uuid(),
+    program_name: z.string(),
+    section_code: z.string(),
+    semester: z.number().int()
+});
+
+/**
+ * CourseSummary
+ */
+export const zCourseSummary = z.object({
+    course_code: z.string(),
+    course_id: z.string().uuid(),
+    credits: z.number(),
+    min_attendance: z.union([
+        z.number(),
+        z.null()
+    ]).optional(),
+    title: z.string()
+});
+
+/**
+ * TimetableSlotSummary
+ */
+export const zTimetableSlotSummary = z.object({
+    batch_id: z.string().uuid(),
+    course_id: z.string().uuid(),
+    day_of_week: z.number().int(),
+    end_time: z.string().time(),
+    faculty_id: z.string().uuid(),
+    slot_id: z.string().uuid(),
+    slot_type: z.string(),
+    start_time: z.string().time(),
+    venue_id: z.string().uuid()
+});
+
+/**
+ * AcademicCatalogResponse
+ */
+export const zAcademicCatalogResponse = z.object({
+    batches: z.array(zBatchSummary).optional(),
+    courses: z.array(zCourseSummary).optional(),
+    timetable_slots: z.array(zTimetableSlotSummary).optional()
+});
+
+/**
  * AnonPublicKeyResponse
  */
 export const zAnonPublicKeyResponse = z.object({
@@ -141,6 +191,38 @@ export const zAttendanceCheckInResponse = z.object({
 });
 
 /**
+ * AttendanceSessionSummary
+ */
+export const zAttendanceSessionSummary = z.object({
+    accepted_count: z.number().int(),
+    batch_code: z.string(),
+    batch_id: z.string().uuid(),
+    closed_at: z.union([
+        z.string().datetime(),
+        z.null()
+    ]).optional(),
+    course_code: z.string(),
+    course_id: z.string().uuid(),
+    course_title: z.string(),
+    faculty_id: z.string().uuid(),
+    grace_window_min: z.number().int(),
+    is_locked: z.boolean(),
+    opened_at: z.string().datetime(),
+    qr_rotation_sec: z.number().int(),
+    session_id: z.string().uuid(),
+    venue_code: z.string(),
+    venue_id: z.string().uuid()
+});
+
+/**
+ * AttendanceSessionListResponse
+ */
+export const zAttendanceSessionListResponse = z.object({
+    server_now_epoch_ms: z.number().int(),
+    sessions: z.array(zAttendanceSessionSummary).optional()
+});
+
+/**
  * CourseStandingItem
  */
 export const zCourseStandingItem = z.object({
@@ -169,6 +251,37 @@ export const zAttendanceSimulatorResponse = z.object({
     courses: z.array(zCourseStandingItem),
     eval_mode: z.string(),
     student_id: z.string().uuid()
+});
+
+/**
+ * BroadcastSummary
+ */
+export const zBroadcastSummary = z.object({
+    action_schema: z.object({}),
+    body_md: z.string(),
+    broadcast_id: z.string().uuid(),
+    created_at: z.string().datetime(),
+    expires_at: z.union([
+        z.string().datetime(),
+        z.null()
+    ]).optional(),
+    my_action_taken: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    responded_at: z.union([
+        z.string().datetime(),
+        z.null()
+    ]).optional(),
+    response_count: z.number().int().optional().default(0),
+    title: z.string()
+});
+
+/**
+ * BroadcastListResponse
+ */
+export const zBroadcastListResponse = z.object({
+    broadcasts: z.array(zBroadcastSummary).optional()
 });
 
 /**
@@ -229,6 +342,7 @@ export const zCreateAttendanceSessionResponse = z.object({
     initial_qr_slot: z.number().int(),
     opened_at: z.string().datetime(),
     qr_rotation_sec: z.number().int(),
+    server_now_epoch_ms: z.number().int(),
     session_id: z.string().uuid(),
     venue_id: z.string().uuid(),
     ws_ticket: z.string(),
@@ -424,6 +538,44 @@ export const zDeviceBindResponse = z.object({
     device_id: z.string().uuid(),
     is_primary: z.boolean(),
     platform: z.string()
+});
+
+/**
+ * EventSummary
+ */
+export const zEventSummary = z.object({
+    approval_nodes: z.array(zApprovalNodeSummary).optional(),
+    booking_status: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    budget_inr: z.string(),
+    event_end: z.string().datetime(),
+    event_id: z.string().uuid(),
+    event_start: z.string().datetime(),
+    is_od_eligible: z.boolean(),
+    scope: z.string(),
+    status: z.string(),
+    title: z.string(),
+    venue_code: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    venue_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    venue_name: z.union([
+        z.string(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * EventListResponse
+ */
+export const zEventListResponse = z.object({
+    events: z.array(zEventSummary).optional()
 });
 
 /**
@@ -746,6 +898,13 @@ export const zTicketResponse = z.object({
 });
 
 /**
+ * TicketListResponse
+ */
+export const zTicketListResponse = z.object({
+    tickets: z.array(zTicketResponse).optional()
+});
+
+/**
  * TimetableResolveRequest
  */
 export const zTimetableResolveRequest = z.object({
@@ -786,6 +945,95 @@ export const zTokenPairResponse = z.object({
 });
 
 /**
+ * UIPreferencesPayload
+ */
+export const zUiPreferencesPayload = z.object({
+    density: z.union([
+        z.enum([
+            'compact',
+            'comfortable'
+        ]),
+        z.null()
+    ]).optional(),
+    theme: z.union([
+        z.enum([
+            'dark',
+            'light'
+        ]),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * WorkspaceLens
+ * Canonical UI operational lenses.
+ */
+export const zWorkspaceLens = z.enum([
+    'DEFAULT',
+    'EXAM_FOCUS',
+    'BUILDER'
+]);
+
+/**
+ * UpdatePreferencesRequest
+ */
+export const zUpdatePreferencesRequest = z.object({
+    active_lens: z.union([
+        zWorkspaceLens,
+        z.null()
+    ]).optional(),
+    ui_preferences: z.union([
+        zUiPreferencesPayload,
+        z.null()
+    ]).optional()
+});
+
+/**
+ * UpdatePreferencesResponse
+ */
+export const zUpdatePreferencesResponse = z.object({
+    active_lens: zWorkspaceLens,
+    ui_preferences: z.object({}),
+    user_id: z.string().uuid()
+});
+
+/**
+ * UserProfileResponse
+ */
+export const zUserProfileResponse = z.object({
+    active_jit_scopes: z.array(z.string()),
+    active_lens: zWorkspaceLens,
+    behavioral_profiling_enabled: z.boolean(),
+    campus_code: z.string(),
+    campus_id: z.string().uuid(),
+    campus_name: z.string(),
+    email: z.string(),
+    full_name: z.string(),
+    has_lawful_guardian: z.boolean(),
+    is_minor: z.boolean(),
+    role: zRoleTier,
+    ui_preferences: z.object({}),
+    user_id: z.string().uuid()
+});
+
+/**
+ * VenueSummary
+ */
+export const zVenueSummary = z.object({
+    capacity: z.number().int(),
+    code: z.string(),
+    name: z.string(),
+    venue_id: z.string().uuid()
+});
+
+/**
+ * VenueListResponse
+ */
+export const zVenueListResponse = z.object({
+    venues: z.array(zVenueSummary).optional()
+});
+
+/**
  * WSTicketRequest
  */
 export const zWsTicketRequest = z.object({
@@ -799,6 +1047,11 @@ export const zWsTicketResponse = z.object({
     expires_in: z.number().int(),
     ws_ticket: z.string()
 });
+
+/**
+ * Successful Response
+ */
+export const zListCoursesRouteApiV1AcademicsCoursesGetResponse = zAcademicCatalogResponse;
 
 export const zResolveTimetableRouteApiV1AcademicsTimetablesResolvePostData = zTimetableResolveRequest;
 
@@ -818,6 +1071,11 @@ export const zDecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostParameterNod
  * Successful Response
  */
 export const zDecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostResponse = zDecideApprovalResponse;
+
+/**
+ * Successful Response
+ */
+export const zListEventsRouteApiV1ArenaEventsGetResponse = zEventListResponse;
 
 export const zCreateEventRouteApiV1ArenaEventsPostData = zCreateEventRequest;
 
@@ -863,6 +1121,11 @@ export const zCheckinEventPassRouteApiV1ArenaEventsEventIdPassesPassIdCheckinPos
  */
 export const zCheckinEventPassRouteApiV1ArenaEventsEventIdPassesPassIdCheckinPostResponse = zEventPassResponse;
 
+/**
+ * Successful Response
+ */
+export const zListVenuesRouteApiV1ArenaVenuesGetResponse = zVenueListResponse;
+
 export const zAttendanceCheckinRouteApiV1AttendanceCheckinPostData = zAttendanceCheckInRequest;
 
 /**
@@ -876,6 +1139,11 @@ export const zAttendanceExemptionRouteApiV1AttendanceExemptionsPostData = zExemp
  * Successful Response
  */
 export const zAttendanceExemptionRouteApiV1AttendanceExemptionsPostResponse = zExemptionRequestResponse;
+
+/**
+ * Successful Response
+ */
+export const zListAttendanceSessionsRouteApiV1AttendanceSessionsGetResponse = zAttendanceSessionListResponse;
 
 export const zCreateAttendanceSessionRouteApiV1AttendanceSessionsPostData = zCreateAttendanceSessionRequest;
 
@@ -895,6 +1163,16 @@ export const zAttendanceOverrideRouteApiV1AttendanceSessionsSessionIdOverridePos
  * Successful Response
  */
 export const zAttendanceOverrideRouteApiV1AttendanceSessionsSessionIdOverridePostResponse = zManualOverrideResponse;
+
+/**
+ * Session Id
+ */
+export const zGetAttendanceProjectorRouteApiV1AttendanceSessionsSessionIdProjectorGetParameterSessionId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zGetAttendanceProjectorRouteApiV1AttendanceSessionsSessionIdProjectorGetResponse = zCreateAttendanceSessionResponse;
 
 /**
  * Successful Response
@@ -1004,12 +1282,29 @@ export const zDpdpPulseEntitlementRouteApiV1IdentityDpdpEntitlementsPulseSocialG
  */
 export const zJitMarshalCheckRouteApiV1IdentityJitCheckGetResponse = zJitCheckResponse;
 
+/**
+ * Successful Response
+ */
+export const zGetMeRouteApiV1IdentityMeGetResponse = zUserProfileResponse;
+
+export const zUpdatePreferencesRouteApiV1IdentityPreferencesPatchData = zUpdatePreferencesRequest;
+
+/**
+ * Successful Response
+ */
+export const zUpdatePreferencesRouteApiV1IdentityPreferencesPatchResponse = zUpdatePreferencesResponse;
+
 export const zWsTicketRouteApiV1IdentityWsTicketPostData = zWsTicketRequest;
 
 /**
  * Successful Response
  */
 export const zWsTicketRouteApiV1IdentityWsTicketPostResponse = zWsTicketResponse;
+
+/**
+ * Successful Response
+ */
+export const zListBroadcastsRouteApiV1OpsBroadcastsGetResponse = zBroadcastListResponse;
 
 export const zCreateBroadcastRouteApiV1OpsBroadcastsPostData = zCreateBroadcastRequest;
 
@@ -1039,6 +1334,11 @@ export const zRespondBroadcastRouteApiV1OpsBroadcastsBroadcastIdRespondPostParam
  * Successful Response
  */
 export const zRespondBroadcastRouteApiV1OpsBroadcastsBroadcastIdRespondPostResponse = zBroadcastRespondResponse;
+
+/**
+ * Successful Response
+ */
+export const zListTicketsRouteApiV1OpsTicketsGetResponse = zTicketListResponse;
 
 export const zCreateTicketRouteApiV1OpsTicketsPostData = zCreateTicketRequest;
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import secrets
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -29,8 +30,12 @@ from ist_api.domains.arena.schemas import (
     CreateEventResponse,
     DecideApprovalRequest,
     DecideApprovalResponse,
+    EventListResponse,
     EventPassResponse,
+    EventSummary,
     IssueEventPassRequest,
+    VenueListResponse,
+    VenueSummary,
 )
 from ist_api.domains.audit.models import AuditEvent
 from ist_api.domains.identity.models import Campus, RoleTier
@@ -503,4 +508,95 @@ async def close_event_and_enqueue_certificates(
         event_id=event.id,
         status=event.status,
         certificate_workflow_id=wf_id,
+    )
+
+
+async def list_venues(*, session: AsyncSession) -> VenueListResponse:
+    """List campus venues under RLS."""
+    rows = (
+        await session.execute(
+            text(
+                """
+                SELECT id, code, name, capacity
+                FROM arena_events.venues
+                ORDER BY code ASC
+                """
+            )
+        )
+    ).mappings().all()
+    return VenueListResponse(
+        venues=[
+            VenueSummary(
+                venue_id=r["id"],
+                code=str(r["code"]),
+                name=str(r["name"]),
+                capacity=int(r["capacity"]),
+            )
+            for r in rows
+        ]
+    )
+
+
+async def list_events(*, session: AsyncSession) -> EventListResponse:
+    """List campus events, venue bookings, and parallel approval DAG nodes under RLS."""
+    ev_rows = (
+        await session.execute(
+            text(
+                """
+                SELECT e.id AS event_id, e.title, e.scope, e.status,
+                       e.is_od_eligible, e.budget_inr,
+                       lower(e.event_window) AS event_start,
+                       upper(e.event_window) AS event_end,
+                       vb.status AS booking_status,
+                       v.id AS venue_id, v.code AS venue_code, v.name AS venue_name
+                FROM arena_events.events e
+                LEFT JOIN arena_events.venue_bookings vb ON vb.event_id = e.id
+                LEFT JOIN arena_events.venues v ON v.id = vb.venue_id
+                ORDER BY lower(e.event_window) DESC
+                LIMIT 40
+                """
+            )
+        )
+    ).mappings().all()
+
+    event_ids = [r["event_id"] for r in ev_rows]
+    nodes_by_event: dict[UUID, list[ApprovalNodeSummary]] = {eid: [] for eid in event_ids}
+    if event_ids:
+        node_rows = (
+            await session.execute(
+                select(ApprovalNode)
+                .where(ApprovalNode.event_id.in_(event_ids))
+                .order_by(ApprovalNode.id)
+            )
+        ).scalars().all()
+        for n in node_rows:
+            nodes_by_event.setdefault(n.event_id, []).append(
+                ApprovalNodeSummary(
+                    node_id=n.id,
+                    stage_name=n.stage_name,
+                    approver_role=n.approver_role,
+                    depends_on_node_ids=list(n.depends_on_node_ids),
+                    decision=n.decision,
+                )
+            )
+
+    return EventListResponse(
+        events=[
+            EventSummary(
+                event_id=r["event_id"],
+                title=str(r["title"]),
+                scope=str(r["scope"]),
+                status=str(r["status"]),
+                booking_status=str(r["booking_status"]) if r["booking_status"] else None,
+                venue_id=r["venue_id"],
+                venue_code=str(r["venue_code"]) if r["venue_code"] else None,
+                venue_name=str(r["venue_name"]) if r["venue_name"] else None,
+                event_start=r["event_start"],
+                event_end=r["event_end"],
+                is_od_eligible=bool(r["is_od_eligible"]),
+                budget_inr=Decimal(str(r["budget_inr"])),
+                approval_nodes=nodes_by_event.get(r["event_id"], []),
+            )
+            for r in ev_rows
+        ]
     )

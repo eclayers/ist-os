@@ -15,15 +15,19 @@ from ist_api.core.security import AuthPrincipal
 from ist_api.core.temporal import TemporalSignalClient
 from ist_api.core.valkey import ValkeyClient
 from ist_api.domains.audit.models import AuditEvent
+from ist_api.domains.identity.models import RoleTier
 from ist_api.domains.ops.models import Broadcast, TemporalOutbox, Ticket
 from ist_api.domains.ops.schemas import (
+    BroadcastListResponse,
     BroadcastRespondRequest,
     BroadcastRespondResponse,
+    BroadcastSummary,
     CreateBroadcastRequest,
     CreateBroadcastResponse,
     CreateTicketRequest,
     NudgeUnreadResponse,
     ResolveTicketResponse,
+    TicketListResponse,
     TicketResponse,
 )
 
@@ -341,4 +345,84 @@ async def resolve_sla_ticket(
         ticket_id=ticket_id,
         status=ticket.status,
         resolved_at=now,
+    )
+
+
+async def list_broadcasts(
+    *,
+    principal: AuthPrincipal,
+    session: AsyncSession,
+) -> BroadcastListResponse:
+    """List active campus broadcasts and caller response status under RLS."""
+    rows = (
+        await session.execute(
+            text(
+                """
+                SELECT b.id AS broadcast_id, b.title, b.body_md, b.action_schema,
+                       b.created_at, b.expires_at,
+                       br_me.action_taken AS my_action_taken,
+                       br_me.responded_at AS responded_at,
+                       (
+                           SELECT count(*)::int
+                           FROM ops_sla.broadcast_responses br_all
+                           WHERE br_all.broadcast_id = b.id
+                       ) AS response_count
+                FROM ops_sla.broadcasts b
+                LEFT JOIN ops_sla.broadcast_responses br_me
+                  ON br_me.broadcast_id = b.id AND br_me.user_id = :uid
+                ORDER BY b.created_at DESC
+                LIMIT 30
+                """
+            ),
+            {"uid": principal.user_id},
+        )
+    ).mappings().all()
+
+    return BroadcastListResponse(
+        broadcasts=[
+            BroadcastSummary(
+                broadcast_id=r["broadcast_id"],
+                title=str(r["title"]),
+                body_md=str(r["body_md"]),
+                action_schema=dict(r["action_schema"] or {}),
+                created_at=r["created_at"],
+                expires_at=r["expires_at"],
+                my_action_taken=str(r["my_action_taken"]) if r["my_action_taken"] else None,
+                responded_at=r["responded_at"],
+                response_count=int(r["response_count"]),
+            )
+            for r in rows
+        ]
+    )
+
+
+async def list_tickets(
+    *,
+    principal: AuthPrincipal,
+    session: AsyncSession,
+) -> TicketListResponse:
+    """List SLA tickets; students/non-ops roles see strictly their own reporter_id."""
+    full_campus_roles = {RoleTier.CAMPUS_OPS, RoleTier.HOD_DEAN, RoleTier.EXEC_MANAGEMENT}
+    stmt = select(Ticket)
+    if principal.role not in full_campus_roles:
+        stmt = stmt.where(Ticket.reporter_id == principal.user_id)
+    stmt = stmt.order_by(Ticket.sla_due_at.asc()).limit(50)
+
+    tickets = (await session.execute(stmt)).scalars().all()
+    return TicketListResponse(
+        tickets=[
+            TicketResponse(
+                ticket_id=t.id,
+                campus_id=t.campus_id,
+                category=t.category,
+                severity=t.severity,
+                title=t.title,
+                status=t.status,
+                escalation_level=int(t.escalation_level),
+                sla_due_at=t.sla_due_at,
+                workflow_id=f"ticket-sla-{t.id}",
+                created_at=t.created_at,
+            )
+            for t in tickets
+        ]
     )

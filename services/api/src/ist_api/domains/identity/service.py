@@ -37,6 +37,7 @@ from ist_api.core.valkey import ValkeyClient
 from ist_api.domains.audit.models import AuditEvent
 from ist_api.domains.identity.models import (
     BoundDevice,
+    Campus,
     ParentalConsent,
     Passkey,
     User,
@@ -57,6 +58,9 @@ from ist_api.domains.identity.schemas import (
     PasskeyRegisterVerifyResponse,
     PasskeyVerifyRequest,
     TokenPairResponse,
+    UpdatePreferencesRequest,
+    UpdatePreferencesResponse,
+    UserProfileResponse,
 )
 
 
@@ -894,3 +898,103 @@ def get_anon_public_key_info() -> tuple[str, str]:
     """Return active cycle slug and RSA public key PEM."""
     _priv, pub = get_anon_rsa_keys()
     return settings.anon_active_cycle_slug, serialize_public_key_pem(pub)
+
+
+async def get_current_user_profile(
+    *,
+    principal: AuthPrincipal,
+    session: AsyncSession,
+) -> UserProfileResponse:
+    """Return authenticated caller profile, campus info, active_lens, and active JIT scopes."""
+    user = (
+        await session.execute(
+            select(User).where(User.id == principal.user_id, User.is_active.is_(True))
+        )
+    ).scalar_one_or_none()
+    if user is None:
+        raise AppProblemError(
+            status=404,
+            code="USER_NOT_FOUND",
+            title="User Not Found",
+            detail="Authenticated user record not found in campus tenant.",
+        )
+
+    campus = (
+        await session.execute(select(Campus).where(Campus.id == principal.campus_id))
+    ).scalar_one()
+
+    jit_rows = (
+        await session.execute(
+            text(
+                """
+                SELECT DISTINCT scope_prefix
+                FROM identity.jit_role_grants
+                WHERE user_id = :uid
+                  AND valid_window @> now()
+                  AND NOT revoked_early
+                ORDER BY scope_prefix
+                """
+            ),
+            {"uid": principal.user_id},
+        )
+    ).all()
+
+    return UserProfileResponse(
+        user_id=user.id,
+        campus_id=user.campus_id,
+        campus_code=campus.code,
+        campus_name=campus.name,
+        email=user.email,
+        full_name=user.full_name,
+        role=user.base_role,
+        is_minor=user.is_minor,
+        has_lawful_guardian=user.has_lawful_guardian,
+        behavioral_profiling_enabled=user.behavioral_profiling_enabled,
+        active_lens=user.active_lens,
+        ui_preferences=dict(user.ui_preferences or {}),
+        active_jit_scopes=[str(r[0]) for r in jit_rows],
+    )
+
+
+async def update_user_preferences(
+    *,
+    principal: AuthPrincipal,
+    session: AsyncSession,
+    req: UpdatePreferencesRequest,
+) -> UpdatePreferencesResponse:
+    """Update active_lens and whitelisted ui_preferences keys (theme, density) under RLS."""
+    user = (
+        await session.execute(
+            select(User)
+            .where(User.id == principal.user_id, User.is_active.is_(True))
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if user is None:
+        raise AppProblemError(
+            status=404,
+            code="USER_NOT_FOUND",
+            title="User Not Found",
+            detail="Authenticated user record not found in campus tenant.",
+        )
+
+    if req.active_lens is not None:
+        user.active_lens = req.active_lens
+
+    merged_prefs = dict(user.ui_preferences or {})
+    if req.ui_preferences is not None:
+        if req.ui_preferences.theme is not None:
+            merged_prefs["theme"] = req.ui_preferences.theme
+        if req.ui_preferences.density is not None:
+            merged_prefs["density"] = req.ui_preferences.density
+    # Whitelist strictly safe UI preference keys
+    user.ui_preferences = {
+        k: v for k, v in merged_prefs.items() if k in ("theme", "density")
+    }
+    await session.flush()
+
+    return UpdatePreferencesResponse(
+        user_id=user.id,
+        active_lens=user.active_lens,
+        ui_preferences=dict(user.ui_preferences),
+    )

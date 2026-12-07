@@ -1,0 +1,132 @@
+/* IST OS Neo-Swiss Design System — Tailwind CSS 4.3 CSS-first @theme tokens */
+/* Supports Obsidian (dark) and Alabaster (light) with forced-colors & reduced-motion parity. */
+
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas-light: #F8F7F4;
+  --surface-canvas-dark: #0A0A0C;
+  --surface-elevated-light: #FFFFFF;
+  --surface-elevated-dark: #121418;
+  --surface-subtle-light: #F0EFEA;
+  --surface-subtle-dark: #191C22;
+  --border-crisp-light: #E2E8F0;
+  --border-crisp-dark: #232730;
+  --ink-primary-light: #0F172A;
+  --ink-primary-dark: #F5F5F7;
+  --ink-muted-light: #475569;
+  --ink-muted-dark: #9A9AA3;
+
+  --accent-signal-light: #059669;
+  --accent-signal-dark: #10B981;
+  --accent-warn-light: #D97706;
+  --accent-warn-dark: #F59E0B;
+  --accent-critical-light: #DC2626;
+  --accent-critical-dark: #EF4444;
+
+  /* Fallback defaults (light) */
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --border-crisp: var(--border-crisp-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-muted: var(--ink-muted-light);
+  --accent-signal: var(--accent-signal-light);
+  --accent-warn: var(--accent-warn-light);
+  --accent-critical: var(--accent-critical-light);
+
+  --scrollbar-track: #E2E8F0;
+  --scrollbar-thumb: #64748B;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --border-crisp: var(--border-crisp-dark);
+    --ink-primary: var(--ink-primary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --accent-signal: var(--accent-signal-dark);
+    --accent-warn: var(--accent-warn-dark);
+    --accent-critical: var(--accent-critical-dark);
+    --scrollbar-track: #121418;
+    --scrollbar-thumb: #4B5563;
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --border-crisp: light-dark(var(--border-crisp-light), var(--border-crisp-dark));
+    --ink-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --accent-signal: light-dark(var(--accent-signal-light), var(--accent-signal-dark));
+    --accent-warn: light-dark(var(--accent-warn-light), var(--accent-warn-dark));
+    --accent-critical: light-dark(var(--accent-critical-light), var(--accent-critical-dark));
+    --scrollbar-track: light-dark(#E2E8F0, #121418);
+    --scrollbar-thumb: light-dark(#64748B, #4B5563);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-canvas: var(--surface-canvas-dark);
+  --surface-elevated: var(--surface-elevated-dark);
+  --surface-subtle: var(--surface-subtle-dark);
+  --border-crisp: var(--border-crisp-dark);
+  --ink-primary: var(--ink-primary-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --accent-signal: var(--accent-signal-dark);
+  --accent-warn: var(--accent-warn-dark);
+  --accent-critical: var(--accent-critical-dark);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --border-crisp: var(--border-crisp-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-muted: var(--ink-muted-light);
+  --accent-signal: var(--accent-signal-light);
+  --accent-warn: var(--accent-warn-light);
+  --accent-critical: var(--accent-critical-light);
+}
+
+@media (forced-colors: active) {
+  :root {
+    --surface-canvas: Canvas;
+    --surface-elevated: Canvas;
+    --surface-subtle: Canvas;
+    --border-crisp: CanvasText;
+    --ink-primary: CanvasText;
+    --ink-muted: GrayText;
+    --accent-signal: Highlight;
+    --accent-warn: Highlight;
+    --accent-critical: LinkText;
+  }
+}
+
+@theme {
+  --color-canvas: var(--surface-canvas);
+  --color-elevated: var(--surface-elevated);
+  --color-subtle: var(--surface-subtle);
+  --color-crisp: var(--border-crisp);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-signal: var(--accent-signal);
+  --color-warn: var(--accent-warn);
+  --color-critical: var(--accent-critical);
+
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular-telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

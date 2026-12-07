@@ -1,6 +1,33 @@
 {
   "components": {
     "schemas": {
+      "AcademicCatalogResponse": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchSummary"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/CourseSummary"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "timetable_slots": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableSlotSummary"
+            },
+            "title": "Timetable Slots",
+            "type": "array"
+          }
+        },
+        "title": "AcademicCatalogResponse",
+        "type": "object"
+      },
       "AnonPublicKeyResponse": {
         "properties": {
           "cycle_slug": {
@@ -312,6 +339,122 @@
         "title": "AttendanceCheckInResponse",
         "type": "object"
       },
+      "AttendanceSessionListResponse": {
+        "properties": {
+          "server_now_epoch_ms": {
+            "title": "Server Now Epoch Ms",
+            "type": "integer"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceSessionSummary"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "server_now_epoch_ms"
+        ],
+        "title": "AttendanceSessionListResponse",
+        "type": "object"
+      },
+      "AttendanceSessionSummary": {
+        "properties": {
+          "accepted_count": {
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "batch_code": {
+            "title": "Batch Code",
+            "type": "string"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "course_code": {
+            "title": "Course Code",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "faculty_id": {
+            "format": "uuid",
+            "title": "Faculty Id",
+            "type": "string"
+          },
+          "grace_window_min": {
+            "title": "Grace Window Min",
+            "type": "integer"
+          },
+          "is_locked": {
+            "title": "Is Locked",
+            "type": "boolean"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "qr_rotation_sec": {
+            "title": "Qr Rotation Sec",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "venue_code": {
+            "title": "Venue Code",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "course_id",
+          "course_code",
+          "course_title",
+          "batch_id",
+          "batch_code",
+          "venue_id",
+          "venue_code",
+          "faculty_id",
+          "qr_rotation_sec",
+          "grace_window_min",
+          "opened_at",
+          "is_locked",
+          "accepted_count"
+        ],
+        "title": "AttendanceSessionSummary",
+        "type": "object"
+      },
       "AttendanceSimulatorResponse": {
         "properties": {
           "aggregate_pct": {
@@ -347,6 +490,59 @@
           "courses"
         ],
         "title": "AttendanceSimulatorResponse",
+        "type": "object"
+      },
+      "BatchSummary": {
+        "properties": {
+          "batch_code": {
+            "title": "Batch Code",
+            "type": "string"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "cohort_id": {
+            "format": "uuid",
+            "title": "Cohort Id",
+            "type": "string"
+          },
+          "program_name": {
+            "title": "Program Name",
+            "type": "string"
+          },
+          "section_code": {
+            "title": "Section Code",
+            "type": "string"
+          },
+          "semester": {
+            "title": "Semester",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "cohort_id",
+          "program_name",
+          "semester",
+          "section_code",
+          "batch_code"
+        ],
+        "title": "BatchSummary",
+        "type": "object"
+      },
+      "BroadcastListResponse": {
+        "properties": {
+          "broadcasts": {
+            "items": {
+              "$ref": "#/components/schemas/BroadcastSummary"
+            },
+            "title": "Broadcasts",
+            "type": "array"
+          }
+        },
+        "title": "BroadcastListResponse",
         "type": "object"
       },
       "BroadcastRespondRequest": {
@@ -398,6 +594,82 @@
           "responded_at"
         ],
         "title": "BroadcastRespondResponse",
+        "type": "object"
+      },
+      "BroadcastSummary": {
+        "properties": {
+          "action_schema": {
+            "additionalProperties": true,
+            "title": "Action Schema",
+            "type": "object"
+          },
+          "body_md": {
+            "title": "Body Md",
+            "type": "string"
+          },
+          "broadcast_id": {
+            "format": "uuid",
+            "title": "Broadcast Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "my_action_taken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Action Taken"
+          },
+          "responded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responded At"
+          },
+          "response_count": {
+            "default": 0,
+            "title": "Response Count",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "broadcast_id",
+          "title",
+          "body_md",
+          "action_schema",
+          "created_at"
+        ],
+        "title": "BroadcastSummary",
         "type": "object"
       },
       "CloseEventResponse": {
@@ -486,6 +758,46 @@
           "band_status"
         ],
         "title": "CourseStandingItem",
+        "type": "object"
+      },
+      "CourseSummary": {
+        "properties": {
+          "course_code": {
+            "title": "Course Code",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "credits": {
+            "title": "Credits",
+            "type": "number"
+          },
+          "min_attendance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Attendance"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id",
+          "course_code",
+          "title",
+          "credits"
+        ],
+        "title": "CourseSummary",
         "type": "object"
       },
       "CreateAttendanceSessionRequest": {
@@ -591,6 +903,10 @@
             "title": "Qr Rotation Sec",
             "type": "integer"
           },
+          "server_now_epoch_ms": {
+            "title": "Server Now Epoch Ms",
+            "type": "integer"
+          },
           "session_id": {
             "format": "uuid",
             "title": "Session Id",
@@ -622,7 +938,8 @@
           "initial_qr_slot",
           "initial_qr_hmac",
           "ws_ticket",
-          "ws_url"
+          "ws_url",
+          "server_now_epoch_ms"
         ],
         "title": "CreateAttendanceSessionResponse",
         "type": "object"
@@ -1177,6 +1494,19 @@
         "title": "DeviceBindResponse",
         "type": "object"
       },
+      "EventListResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventSummary"
+            },
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "title": "EventListResponse",
+        "type": "object"
+      },
       "EventPassResponse": {
         "properties": {
           "checked_in_at": {
@@ -1212,6 +1542,109 @@
           "pass_code"
         ],
         "title": "EventPassResponse",
+        "type": "object"
+      },
+      "EventSummary": {
+        "properties": {
+          "approval_nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalNodeSummary"
+            },
+            "title": "Approval Nodes",
+            "type": "array"
+          },
+          "booking_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Status"
+          },
+          "budget_inr": {
+            "title": "Budget Inr",
+            "type": "string"
+          },
+          "event_end": {
+            "format": "date-time",
+            "title": "Event End",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_start": {
+            "format": "date-time",
+            "title": "Event Start",
+            "type": "string"
+          },
+          "is_od_eligible": {
+            "title": "Is Od Eligible",
+            "type": "boolean"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "venue_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Code"
+          },
+          "venue_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Id"
+          },
+          "venue_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Name"
+          }
+        },
+        "required": [
+          "event_id",
+          "title",
+          "scope",
+          "status",
+          "event_start",
+          "event_end",
+          "is_od_eligible",
+          "budget_inr"
+        ],
+        "title": "EventSummary",
         "type": "object"
       },
       "ExemptionRequestCreate": {
@@ -2005,6 +2438,19 @@
         "title": "RoleTier",
         "type": "string"
       },
+      "TicketListResponse": {
+        "properties": {
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/TicketResponse"
+            },
+            "title": "Tickets",
+            "type": "array"
+          }
+        },
+        "title": "TicketListResponse",
+        "type": "object"
+      },
       "TicketResponse": {
         "properties": {
           "campus_id": {
@@ -2138,6 +2584,66 @@
         "title": "TimetableResolveResponse",
         "type": "object"
       },
+      "TimetableSlotSummary": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "day_of_week": {
+            "title": "Day Of Week",
+            "type": "integer"
+          },
+          "end_time": {
+            "format": "time",
+            "title": "End Time",
+            "type": "string"
+          },
+          "faculty_id": {
+            "format": "uuid",
+            "title": "Faculty Id",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "slot_type": {
+            "title": "Slot Type",
+            "type": "string"
+          },
+          "start_time": {
+            "format": "time",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot_id",
+          "course_id",
+          "batch_id",
+          "faculty_id",
+          "venue_id",
+          "slot_type",
+          "day_of_week",
+          "start_time",
+          "end_time"
+        ],
+        "title": "TimetableSlotSummary",
+        "type": "object"
+      },
       "TokenPairResponse": {
         "properties": {
           "access_token": {
@@ -2193,6 +2699,171 @@
         "title": "TokenPairResponse",
         "type": "object"
       },
+      "UIPreferencesPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "density": {
+            "anyOf": [
+              {
+                "enum": [
+                  "compact",
+                  "comfortable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dark",
+                  "light"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme"
+          }
+        },
+        "title": "UIPreferencesPayload",
+        "type": "object"
+      },
+      "UpdatePreferencesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "active_lens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceLens"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ui_preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UIPreferencesPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "UpdatePreferencesRequest",
+        "type": "object"
+      },
+      "UpdatePreferencesResponse": {
+        "properties": {
+          "active_lens": {
+            "$ref": "#/components/schemas/WorkspaceLens"
+          },
+          "ui_preferences": {
+            "additionalProperties": true,
+            "title": "Ui Preferences",
+            "type": "object"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "active_lens",
+          "ui_preferences"
+        ],
+        "title": "UpdatePreferencesResponse",
+        "type": "object"
+      },
+      "UserProfileResponse": {
+        "properties": {
+          "active_jit_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Active Jit Scopes",
+            "type": "array"
+          },
+          "active_lens": {
+            "$ref": "#/components/schemas/WorkspaceLens"
+          },
+          "behavioral_profiling_enabled": {
+            "title": "Behavioral Profiling Enabled",
+            "type": "boolean"
+          },
+          "campus_code": {
+            "title": "Campus Code",
+            "type": "string"
+          },
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "campus_name": {
+            "title": "Campus Name",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "has_lawful_guardian": {
+            "title": "Has Lawful Guardian",
+            "type": "boolean"
+          },
+          "is_minor": {
+            "title": "Is Minor",
+            "type": "boolean"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleTier"
+          },
+          "ui_preferences": {
+            "additionalProperties": true,
+            "title": "Ui Preferences",
+            "type": "object"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "campus_id",
+          "campus_code",
+          "campus_name",
+          "email",
+          "full_name",
+          "role",
+          "is_minor",
+          "has_lawful_guardian",
+          "behavioral_profiling_enabled",
+          "active_lens",
+          "ui_preferences",
+          "active_jit_scopes"
+        ],
+        "title": "UserProfileResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2233,6 +2904,48 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VenueListResponse": {
+        "properties": {
+          "venues": {
+            "items": {
+              "$ref": "#/components/schemas/VenueSummary"
+            },
+            "title": "Venues",
+            "type": "array"
+          }
+        },
+        "title": "VenueListResponse",
+        "type": "object"
+      },
+      "VenueSummary": {
+        "properties": {
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "venue_id",
+          "code",
+          "name",
+          "capacity"
+        ],
+        "title": "VenueSummary",
+        "type": "object"
+      },
       "WSTicketRequest": {
         "properties": {
           "session_id": {
@@ -2264,6 +2977,16 @@
         ],
         "title": "WSTicketResponse",
         "type": "object"
+      },
+      "WorkspaceLens": {
+        "description": "Canonical UI operational lenses.",
+        "enum": [
+          "DEFAULT",
+          "EXAM_FOCUS",
+          "BUILDER"
+        ],
+        "title": "WorkspaceLens",
+        "type": "string"
       }
     }
   },
@@ -2273,6 +2996,28 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/academics/courses": {
+      "get": {
+        "description": "List campus courses, student batches, and recurring timetable slots.",
+        "operationId": "list_courses_route_api_v1_academics_courses_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademicCatalogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Courses Route",
+        "tags": [
+          "academics"
+        ]
+      }
+    },
     "/api/v1/academics/timetables/resolve": {
       "post": {
         "description": "Merge cohort theory lectures, split-lab sub-batches, and room overrides.",
@@ -2370,6 +3115,26 @@
       }
     },
     "/api/v1/arena/events": {
+      "get": {
+        "description": "List campus events, venue bookings, and parallel approval DAG nodes.",
+        "operationId": "list_events_route_api_v1_arena_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Events Route",
+        "tags": [
+          "arena"
+        ]
+      },
       "post": {
         "description": "Create event, acquire atomic PG 18 Partial GiST venue lock, and enqueue ApprovalDAG.",
         "operationId": "create_event_route_api_v1_arena_events_post",
@@ -2563,6 +3328,28 @@
         ]
       }
     },
+    "/api/v1/arena/venues": {
+      "get": {
+        "description": "List campus venues inside SET LOCAL RLS scope.",
+        "operationId": "list_venues_route_api_v1_arena_venues_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Venues Route",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
     "/api/v1/attendance/checkin": {
       "post": {
         "description": "Execute Triple-Signal anti-proxy verification and post-commit live broadcast.",
@@ -2648,6 +3435,26 @@
       }
     },
     "/api/v1/attendance/sessions": {
+      "get": {
+        "description": "List open/recent campus attendance sessions (hmac_secret always masked).",
+        "operationId": "list_attendance_sessions_route_api_v1_attendance_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceSessionListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Attendance Sessions Route",
+        "tags": [
+          "attendance"
+        ]
+      },
       "post": {
         "description": "Open a live attendance session and return 5s QR HMAC secret + single-use WS ticket.",
         "operationId": "create_attendance_session_route_api_v1_attendance_sessions_post",
@@ -2738,6 +3545,50 @@
           }
         },
         "summary": "Attendance Override Route",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/sessions/{session_id}/projector": {
+      "get": {
+        "description": "Fetch QR HMAC secret and fresh WS ticket strictly for session owner or HOD/Dean.",
+        "operationId": "get_attendance_projector_route_api_v1_attendance_sessions__session_id__projector_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAttendanceSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Attendance Projector Route",
         "tags": [
           "attendance"
         ]
@@ -3308,6 +4159,70 @@
         ]
       }
     },
+    "/api/v1/identity/me": {
+      "get": {
+        "description": "Return authenticated user profile, active operational lens, and JIT grants.",
+        "operationId": "get_me_route_api_v1_identity_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Me Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/identity/preferences": {
+      "patch": {
+        "description": "Persist user's operational lens and whitelisted UI preferences.",
+        "operationId": "update_preferences_route_api_v1_identity_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatePreferencesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Preferences Route",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/identity/ws-ticket": {
       "post": {
         "description": "Mint a 30s single-use opaque Valkey ticket for WebSocket authentication.",
@@ -3351,6 +4266,26 @@
       }
     },
     "/api/v1/ops/broadcasts": {
+      "get": {
+        "description": "List actionable campus broadcast cards and caller acknowledgement status.",
+        "operationId": "list_broadcasts_route_api_v1_ops_broadcasts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Broadcasts Route",
+        "tags": [
+          "ops"
+        ]
+      },
       "post": {
         "description": "Create actionable JSON broadcast card.",
         "operationId": "create_broadcast_route_api_v1_ops_broadcasts_post",
@@ -3491,6 +4426,26 @@
       }
     },
     "/api/v1/ops/tickets": {
+      "get": {
+        "description": "List SLA tickets (reporter-scoped for students; full campus for Ops/HOD/Exec).",
+        "operationId": "list_tickets_route_api_v1_ops_tickets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Tickets Route",
+        "tags": [
+          "ops"
+        ]
+      },
       "post": {
         "description": "Open SLA-tracked ticket (P1:4h, P2:24h, P3:72h) and enqueue TicketSLAWorkflow.",
         "operationId": "create_ticket_route_api_v1_ops_tickets_post",

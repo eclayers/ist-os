@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import json
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -108,6 +112,13 @@ def create_anon_app(
     )
     application.add_middleware(StripIdentityHeadersMiddleware)
     application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
+    application.add_middleware(
         TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts, www_redirect=False
     )
 
@@ -166,3 +177,16 @@ def create_anon_app(
 
 
 app = create_anon_app()
+
+
+def export_openapi(output_path: Path) -> None:
+    """Export air-gapped anon-pulse OpenAPI 3.1 schema deterministically."""
+    schema = app.openapi()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    rendered = json.dumps(schema, indent=2, sort_keys=True) + "\n"
+    output_path.write_text(rendered, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--export-openapi":
+        export_openapi(Path(sys.argv[2]))

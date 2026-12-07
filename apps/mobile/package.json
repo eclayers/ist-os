@@ -4,21 +4,33 @@
   "private": true,
   "main": "App.tsx",
   "scripts": {
-    "start": "expo start",
+    "start": "expo start --dev-client",
+    "prebuild": "expo prebuild",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@ist-os/contracts": "workspace:*",
     "@ist-os/ui-tokens": "workspace:*",
+    "@noble/curves": "^2.5.0",
+    "@tanstack/react-query": "^5.108.6",
     "expo": "~58.0.0",
+    "expo-camera": "~58.0.14",
+    "expo-crypto": "~58.0.9",
+    "expo-local-authentication": "~58.0.3",
+    "expo-secure-store": "~58.0.3",
+    "expo-sqlite": "~58.0.18",
     "react": "catalog:",
-    "react-native": "0.88.0"
+    "react-native": "0.88.0",
+    "react-native-ble-plx": "^3.5.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@ist-os/eslint-config": "workspace:*",
     "@types/react": "catalog:",
     "eslint": "^9.39.0",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "^5.1.2"
   }
 }

@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "contracts:generate": "uv --directory ../../ run --package ist-api python -m ist_api.main --export-openapi packages/contracts/openapi.json && openapi-ts",
+    "contracts:generate": "uv --directory ../../ run --package ist-api python -m ist_api.main --export-openapi packages/contracts/openapi.json && uv --directory ../../ run --package ist-anon-pulse python -m ist_anon_pulse.main --export-openapi packages/contracts/openapi-anon.json && openapi-ts && openapi-ts -f openapi-ts.anon.config.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
