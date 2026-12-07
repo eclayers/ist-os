@@ -199,6 +199,44 @@ def issue_access_token(
     return token, ttl
 
 
+def issue_hocuspocus_room_token(
+    *,
+    user_id: UUID,
+    user_campus_id: UUID,
+    room_id: UUID,
+    room_campus_id: UUID,
+    room_mode: str,
+    can_write: bool = True,
+    is_cross_campus: bool = False,
+    ttl_seconds: int = 3600,
+) -> tuple[str, int]:
+    """Mint a short-lived Ed25519 JWT for Hocuspocus 4.9.0 authentication & RLS persistence."""
+    ring = get_ed25519_keyring()
+    now = datetime.now(UTC)
+    exp = now + timedelta(seconds=ttl_seconds)
+    claims: dict[str, Any] = {
+        "aud": "hocuspocus-room",
+        "sub": str(user_id),
+        "cid": str(user_campus_id),
+        "room_id": str(room_id),
+        "room_campus_id": str(room_campus_id),
+        "room_mode": room_mode,
+        "can_write": can_write,
+        "xc": is_cross_campus,
+        "dpdp_verified": True,
+        "iat": int(now.timestamp()),
+        "exp": int(exp.timestamp()),
+        "jti": uuid4().hex,
+    }
+    token = jwt.encode(
+        claims,
+        ring.private_key,
+        algorithm="EdDSA",
+        headers={"kid": ring.kid, "typ": "JWT"},
+    )
+    return token, ttl_seconds
+
+
 def decode_access_token(token: str) -> AuthPrincipal:
     """Strictly verify an Ed25519 JWT; reject HS*, UTF-8 BOM, and deep JSON with clean 401."""
     try:

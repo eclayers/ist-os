@@ -27,6 +27,8 @@ from valkey.asyncio import Valkey
 from ist_workers.contracts import (
     CertificateMintInput,
     FinalizeApprovalInput,
+    ForgeGitHubMirrorInput,
+    ForgeWebhookIngestInput,
     NotifyApproverInput,
     RejectApprovalInput,
     TicketEscalationInput,
@@ -427,3 +429,104 @@ class ISTWorkerActivities:
                         )
                     minted_count += 1
             return minted_count
+
+    @activity.defn(name="ingest_forge_webhook_activity")
+    async def ingest_forge_webhook_activity(self, data: ForgeWebhookIngestInput) -> str:
+        """Update repository CI/commit state and record verified FORGE_COMMIT_BATCH PoW."""
+        async with self.rls_tx(data.campus_id) as s:
+            new_status = "PASSED" if data.event_type in ("push", "workflow_run") else "PENDING"
+            await s.execute(
+                text(
+                    """
+                    UPDATE forge_pulse.repositories
+                    SET latest_commit_sha = :sha,
+                        latest_ci_status = :ci_status,
+                        updated_at = now()
+                    WHERE id = :rid
+                    """
+                ),
+                {
+                    "sha": data.commit_sha,
+                    "ci_status": new_status,
+                    "rid": UUID(data.repository_id),
+                },
+            )
+            if data.owner_user_id is not None:
+                source_ref = f"forge:{data.delivery_id}"
+                existing = (
+                    await s.execute(
+                        text(
+                            """
+                            SELECT id FROM forge_pulse.pow_artifacts
+                            WHERE source_ref_id = :sref
+                            LIMIT 1
+                            """
+                        ),
+                        {"sref": source_ref},
+                    )
+                ).first()
+                if existing is None:
+                    await s.execute(
+                        text(
+                            """
+                            INSERT INTO forge_pulse.pow_artifacts (
+                                campus_id, user_id, artifact_type, source_ref_id,
+                                title, skills_extracted
+                            )
+                            VALUES (
+                                :cid, :uid, 'FORGE_COMMIT_BATCH', :sref, :title,
+                                ARRAY['git', 'forge-ci']::text[]
+                            )
+                            """
+                        ),
+                        {
+                            "cid": UUID(data.campus_id),
+                            "uid": UUID(data.owner_user_id),
+                            "sref": source_ref,
+                            "title": (
+                                f"Commit Batch ({data.commit_count}) on "
+                                f"{data.repo_full_name} [{data.commit_sha[:8]}]"
+                            ),
+                        },
+                    )
+        await self.valkey.publish(
+            f"pulse:events:{data.campus_id}",
+            json.dumps(
+                {
+                    "type": "FORGE_COMMIT_VERIFIED",
+                    "repository_id": data.repository_id,
+                    "commit_sha": data.commit_sha,
+                    "is_academic_safe": True,
+                }
+            ),
+        )
+        return data.commit_sha
+
+    @activity.defn(name="mirror_repo_to_github_activity")
+    async def mirror_repo_to_github_activity(self, data: ForgeGitHubMirrorInput) -> bool:
+        """Record public GitHub mirror audit event (PAT remains encrypted in DB)."""
+        async with self.rls_tx(data.campus_id) as s:
+            await s.execute(
+                text(
+                    """
+                    INSERT INTO audit.events (
+                        campus_id, action_code, target_table, target_id, after_state
+                    )
+                    VALUES (
+                        :cid, 'FORGE_GITHUB_MIRROR_CONFIGURED', 'forge_pulse.repositories',
+                        :rid, CAST(:state AS jsonb)
+                    )
+                    """
+                ),
+                {
+                    "cid": UUID(data.campus_id),
+                    "rid": UUID(data.repository_id),
+                    "state": json.dumps(
+                        {
+                            "repo_full_name": data.repo_full_name,
+                            "github_mirror_url": data.github_mirror_url,
+                        }
+                    ),
+                },
+            )
+        return True

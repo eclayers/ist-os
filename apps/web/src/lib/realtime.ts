@@ -1,7 +1,12 @@
 "use client";
 
+import {
+  getRoomClockRouteApiV1RoomsRoomIdClockGet,
+  type RoomClockStateResponse,
+} from "@ist-os/contracts";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "./apiClient";
 
 export interface AttendanceLiveEvent {
   type: "CHECKIN_ACCEPTED" | "ping";
@@ -167,4 +172,147 @@ export function useOpsSlaRadarStream(enabled: boolean): {
   }, [enabled, queryClient]);
 
   return { streamStatus, snapshotTickets, lastTickIso };
+}
+
+export interface RoomSseEvent {
+  type: "MODE_SWITCHED" | "CLOCK_SYNC" | "QUEUE_UPDATED";
+  room_id: string;
+  active_mode?: string;
+  track_id?: string;
+  track_title?: string;
+  started_at_ms?: number;
+  offset_ms?: number;
+  state?: string;
+  pomodoro_phase?: string;
+  pomodoro_duration_ms?: number;
+  active_singer_id?: string;
+}
+
+export function useRoomEventsStream(
+  roomId: string | null,
+  enabled: boolean,
+  onEvent: (ev: RoomSseEvent) => void,
+  onSnapshot?: (clock: RoomClockStateResponse) => void
+): { connected: boolean } {
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    if (!roomId || !enabled) {
+      setConnected(false);
+      return;
+    }
+
+    const es = new EventSource(`/sse/v1/rooms/${roomId}/events`, {
+      withCredentials: true,
+    });
+
+    es.onopen = () => setConnected(true);
+    es.onerror = () => setConnected(false);
+
+    es.addEventListener("room_snapshot", (ev) => {
+      try {
+        const parsed = JSON.parse(
+          (ev as MessageEvent<string>).data
+        ) as RoomClockStateResponse;
+        onSnapshot?.(parsed);
+      } catch {
+        // ignore malformed snapshot
+      }
+    });
+
+    es.addEventListener("room_event", (ev) => {
+      try {
+        const parsed = JSON.parse(
+          (ev as MessageEvent<string>).data
+        ) as RoomSseEvent;
+        onEvent(parsed);
+      } catch {
+        // ignore malformed event
+      }
+    });
+
+    return () => {
+      es.close();
+      setConnected(false);
+    };
+  }, [roomId, enabled, onEvent, onSnapshot]);
+
+  return { connected };
+}
+
+export function usePulseEventsStream(
+  enabled: boolean,
+  onSuppressed: () => void
+): void {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const es = new EventSource("/sse/v1/pulse/stream", {
+      withCredentials: true,
+    });
+
+    es.addEventListener("pulse_post", () => {
+      void queryClient.invalidateQueries({ queryKey: ["pulse", "feed"] });
+    });
+
+    es.addEventListener("suppressed", () => {
+      onSuppressed();
+    });
+
+    return () => {
+      es.close();
+    };
+  }, [enabled, onSuppressed, queryClient]);
+}
+
+export interface ClockSyncEstimate {
+  clockOffsetMs: number;
+  minRttMs: number;
+  latestClock: RoomClockStateResponse;
+}
+
+/**
+ * 3-ping NTP RTT clock-skew estimator against Valkey room:clock:{room_id}.
+ * Selects minimum-RTT sample to bound asymmetry and compute target_playhead:
+ * target_playhead = (Date.now() + clockOffsetMs - started_at_ms) + offset_ms.
+ */
+export async function measureClockSkew3Ping(
+  roomId: string
+): Promise<ClockSyncEstimate> {
+  let bestRtt = Number.POSITIVE_INFINITY;
+  let bestOffset = 0;
+  let latestClock: RoomClockStateResponse | null = null;
+
+  for (let i = 0; i < 3; i += 1) {
+    const t0Epoch = Date.now();
+    const t0Perf = performance.now();
+    const res = await getRoomClockRouteApiV1RoomsRoomIdClockGet({
+      client: apiClient,
+      path: { room_id: roomId },
+      throwOnError: true,
+    });
+    const t1Perf = performance.now();
+    const rttMs = Math.max(0, t1Perf - t0Perf);
+    const localEndMs = t0Epoch + rttMs;
+    const estServerMs = res.data.server_now_ms + rttMs / 2;
+    const offset = estServerMs - localEndMs;
+    latestClock = res.data;
+
+    if (rttMs < bestRtt) {
+      bestRtt = rttMs;
+      bestOffset = offset;
+    }
+  }
+
+  if (!latestClock) {
+    throw new Error("Unable to fetch room clock state.");
+  }
+
+  return {
+    clockOffsetMs: Math.round(bestOffset),
+    minRttMs: Math.round(bestRtt * 100) / 100,
+    latestClock,
+  };
 }

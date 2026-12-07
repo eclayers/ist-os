@@ -1,0 +1,20 @@
+[Unit]
+Description=IST OS Forgejo Runner v13.1 (Firecracker v1.18 MicroVM Sandbox)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fc-runner
+Group=kvm
+Environment=IST_SANDBOX_DRIVER=firecracker
+Environment=IST_FIRECRACKER_HARD_KILL_SEC=90
+ExecStart=/usr/local/bin/forgejo-runner daemon --config /etc/ist-os/forgejo-runner-config.yaml
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/forgejo-runner /var/lib/firecracker-sandboxes
+
+[Install]
+WantedBy=multi-user.target

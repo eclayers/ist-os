@@ -28,12 +28,15 @@ from ist_api.domains.attendance import models as _attendance_models  # noqa: F40
 from ist_api.domains.attendance.router import router as attendance_router
 from ist_api.domains.audit import models as _audit_models  # noqa: F401
 from ist_api.domains.forge import models as _forge_models  # noqa: F401
+from ist_api.domains.forge.router import router as forge_router
 from ist_api.domains.identity import models as _identity_models  # noqa: F401
 from ist_api.domains.identity.router import router as identity_router
 from ist_api.domains.ops import models as _ops_models  # noqa: F401
 from ist_api.domains.ops.router import router as ops_router
 from ist_api.domains.pulse import models as _pulse_models  # noqa: F401
+from ist_api.domains.pulse.router import router as pulse_router
 from ist_api.domains.rooms import models as _rooms_models  # noqa: F401
+from ist_api.domains.rooms.router import router as rooms_router
 from ist_api.domains.storage.router import router as storage_router
 
 
@@ -94,6 +97,9 @@ def create_app() -> FastAPI:
     application.include_router(arena_router)
     application.include_router(ops_router)
     application.include_router(storage_router)
+    application.include_router(forge_router)
+    application.include_router(pulse_router)
+    application.include_router(rooms_router)
 
     return application
 

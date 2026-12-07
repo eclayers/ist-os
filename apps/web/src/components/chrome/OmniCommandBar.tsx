@@ -153,11 +153,11 @@ export function OmniCommandBar({
               ) : null}
               {allowedRooms.includes("ecosystem") ? (
                 <Command.Item
-                  value="forge pulse live rooms ecosystem"
+                  value="forge pulse live rooms ecosystem build karaoke gaming study"
                   onSelect={() => navigateAndClose("/ecosystem")}
                   className="px-3 py-2 text-sm cursor-pointer aria-selected:bg-subtle aria-selected:text-signal flex justify-between"
                 >
-                  <span>05. Forge &amp; Pulse (Phase 3 Stub)</span>
+                  <span>05. Forge, Pulse &amp; Live Rooms</span>
                   <span className="font-mono text-xs text-muted">/ecosystem</span>
                 </Command.Item>
               ) : null}

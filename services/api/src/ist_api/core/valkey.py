@@ -271,6 +271,74 @@ class ValkeyClient:
         await _resolve(self._client.hset(key, mapping=fields))
         return await self.hexpire(key, ttl_seconds, list(fields.keys()))
 
+    async def get_room_clock(self, room_id: str) -> dict[str, str]:
+        """Fetch master-clock NTP state hash for a Live Room."""
+        raw = await _resolve(self._client.hgetall(self.room_clock_key(room_id)))
+        return {str(k): str(v) for k, v in dict(raw or {}).items()}
+
+    @staticmethod
+    def room_events_channel(room_id: str) -> str:
+        return f"room:events:{room_id}"
+
+    async def publish_room_event(self, room_id: str, payload: str) -> int:
+        """Publish room mode/clock/stage events to Valkey Pub/Sub."""
+        res = await self._client.publish(self.room_events_channel(room_id), payload)
+        return int(res)
+
+    # 6b. Phase 4A: Forge webhook delivery dedup + Pulse feed fan-out (max 200, 24h TTL)
+    @staticmethod
+    def forge_delivery_key(delivery_uuid: str) -> str:
+        return f"forge:webhook:delivery:{delivery_uuid}"
+
+    async def claim_forge_delivery_id(
+        self, delivery_uuid: str, ttl_seconds: int = 86_400
+    ) -> bool:
+        """Atomically deduplicate X-Forgejo-Delivery UUID for 24h via SET NX EX."""
+        res = await self._client.set(
+            self.forge_delivery_key(delivery_uuid),
+            "1",
+            nx=True,
+            ex=ttl_seconds,
+        )
+        return bool(res)
+
+    @staticmethod
+    def pulse_feed_key(user_id: str) -> str:
+        return f"pulse:feed:{user_id}"
+
+    @staticmethod
+    def pulse_events_channel(campus_id: str) -> str:
+        return f"pulse:events:{campus_id}"
+
+    async def push_pulse_feed_item(
+        self,
+        user_id: str,
+        post_id: str,
+        score_ms: float,
+        *,
+        max_items: int = 200,
+        ttl_seconds: int = 86_400,
+    ) -> None:
+        """Cache up to 200 post IDs per user in Valkey with 24h TTL."""
+        key = self.pulse_feed_key(user_id)
+        pipe = self._client.pipeline(transaction=True)
+        pipe.zadd(key, {post_id: score_ms})
+        pipe.zremrangebyrank(key, 0, -(max_items + 1))
+        pipe.expire(key, ttl_seconds)
+        await pipe.execute()
+
+    async def get_pulse_feed_ids(self, user_id: str, limit: int = 50) -> list[str]:
+        """Return newest cached post IDs for user from Valkey."""
+        res = await _resolve(
+            self._client.zrevrange(self.pulse_feed_key(user_id), 0, max(0, limit - 1))
+        )
+        return [str(item) for item in (res or [])]
+
+    async def publish_pulse_event(self, campus_id: str, payload: str) -> int:
+        """Publish IST Pulse fan-out event to campus Valkey Pub/Sub channel."""
+        res = await self._client.publish(self.pulse_events_channel(campus_id), payload)
+        return int(res)
+
     # 7. rate:limit:{route}:{id} (Sliding Window ZSET)
     @staticmethod
     def rate_limit_key(route: str, identifier: str) -> str:

@@ -415,6 +415,73 @@ export const zCreateEventResponse = z.object({
 });
 
 /**
+ * CreateGuildRequest
+ * Create a cross-campus engineering or creative Guild.
+ */
+export const zCreateGuildRequest = z.object({
+    description: z.string().min(4).max(500),
+    forge_org_slug: z.union([
+        z.string().max(64),
+        z.null()
+    ]).optional(),
+    name: z.string().min(2).max(100),
+    slug: z.string().min(2).max(48)
+});
+
+/**
+ * CreatePulsePostRequest
+ * Publish a typed builder post onto IST Pulse.
+ */
+export const zCreatePulsePostRequest = z.object({
+    body_md: z.string().min(3).max(8000),
+    guild_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    is_academic_safe: z.boolean().optional().default(false),
+    is_cross_campus: z.boolean().optional().default(true),
+    lfb_roles_needed: z.array(z.string()).max(12).optional(),
+    linked_repo_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    live_demo_url: z.union([
+        z.string().max(300),
+        z.null()
+    ]).optional(),
+    post_type: z.enum([
+        'SHIPPED',
+        'TEARDOWN_TIL',
+        'LOOKING_FOR_BUILDERS',
+        'CAMPUS_CULTURE'
+    ]),
+    title: z.string().min(3).max(180)
+});
+
+/**
+ * CreateRoomRequest
+ * Create a Multi-Mode Live Room backed by LiveKit v1.9 + Hocuspocus 4.9.0.
+ */
+export const zCreateRoomRequest = z.object({
+    active_mode: z.enum([
+        'BUILD',
+        'KARAOKE_JAM',
+        'GAMING',
+        'STUDY_LIBRARY'
+    ]).optional(),
+    guild_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    is_cross_campus: z.boolean().optional().default(true),
+    slug: z.union([
+        z.string().max(64),
+        z.null()
+    ]).optional(),
+    title: z.string().min(2).max(120)
+});
+
+/**
  * CreateTicketRequest
  */
 export const zCreateTicketRequest = z.object({
@@ -631,6 +698,146 @@ export const zExemptionRequestResponse = z.object({
 });
 
 /**
+ * ForgeWebhookAckResponse
+ * 202 Accepted acknowledgement for HMAC-verified Forgejo webhooks.
+ */
+export const zForgeWebhookAckResponse = z.object({
+    delivery_id: z.string(),
+    event_type: z.string(),
+    status: z.enum([
+        'accepted',
+        'duplicate'
+    ])
+});
+
+/**
+ * PowArtifactSummary
+ * Verified Proof-of-Work artifact feeding IST Pulse & builder profiles.
+ */
+export const zPowArtifactSummary = z.object({
+    artifact_type: z.string(),
+    campus_id: z.string().uuid(),
+    id: z.string().uuid(),
+    recruiter_visible: z.boolean(),
+    skills_extracted: z.array(z.string()),
+    source_ref_id: z.string(),
+    title: z.string(),
+    user_id: z.string().uuid(),
+    verified_at: z.string().datetime()
+});
+
+/**
+ * RepositorySummary
+ * Repository telemetry card (never exposes encrypted PAT secrets).
+ */
+export const zRepositorySummary = z.object({
+    campus_id: z.string().uuid(),
+    ci_score_pct: z.union([
+        z.string(),
+        z.null()
+    ]),
+    course_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]),
+    default_branch: z.string(),
+    forgejo_repo_id: z.number().int(),
+    github_mirror_url: z.union([
+        z.string(),
+        z.null()
+    ]),
+    id: z.string().uuid(),
+    latest_ci_status: z.union([
+        z.enum([
+            'PENDING',
+            'PASSED',
+            'FAILED'
+        ]),
+        z.null()
+    ]),
+    latest_commit_sha: z.union([
+        z.string(),
+        z.null()
+    ]),
+    owner_user_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]),
+    repo_full_name: z.string(),
+    template_slug: z.union([
+        z.string(),
+        z.null()
+    ]),
+    updated_at: z.string().datetime(),
+    visibility: z.enum([
+        'PRIVATE',
+        'CAMPUS',
+        'CROSS_CAMPUS',
+        'PUBLIC_MIRROR'
+    ])
+});
+
+/**
+ * ForgeWorkspaceResponse
+ * Caller's IST Forge repositories and verified PoW artifacts.
+ */
+export const zForgeWorkspaceResponse = z.object({
+    pow_artifacts: z.array(zPowArtifactSummary),
+    repositories: z.array(zRepositorySummary)
+});
+
+/**
+ * GitHubMirrorRequest
+ * 1-click public GitHub mirror configuration with scoped personal access token.
+ */
+export const zGitHubMirrorRequest = z.object({
+    github_pat: z.string().min(8).max(256),
+    github_repo_url: z.string().min(12).max(300)
+});
+
+/**
+ * GitHubMirrorResponse
+ * Mirror status response (encrypted PAT is strictly write-only).
+ */
+export const zGitHubMirrorResponse = z.object({
+    github_mirror_url: z.string(),
+    queued: z.boolean(),
+    repository_id: z.string().uuid(),
+    visibility: z.enum([
+        'PRIVATE',
+        'CAMPUS',
+        'CROSS_CAMPUS',
+        'PUBLIC_MIRROR'
+    ])
+});
+
+/**
+ * GuildSummary
+ * Cross-campus Guild summary.
+ */
+export const zGuildSummary = z.object({
+    created_at: z.string().datetime(),
+    description: z.string(),
+    forge_org_slug: z.union([
+        z.string(),
+        z.null()
+    ]),
+    id: z.string().uuid(),
+    is_member: z.boolean(),
+    member_count: z.number().int(),
+    name: z.string(),
+    slug: z.string()
+});
+
+/**
+ * GuildListResponse
+ * List of cross-campus Guilds.
+ */
+export const zGuildListResponse = z.object({
+    guilds: z.array(zGuildSummary)
+});
+
+/**
  * ValidationError
  */
 export const zValidationError = z.object({
@@ -686,6 +893,65 @@ export const zJitCheckResponse = z.object({
 });
 
 /**
+ * KaraokeQueueAddRequest
+ * Enqueue a song into Karaoke/Jam stage queue.
+ */
+export const zKaraokeQueueAddRequest = z.object({
+    artist: z.string().max(120).optional().default('IST Backing Track'),
+    duration_ms: z.number().int().gte(5000).lte(900000).optional().default(180000),
+    track_id: z.string().min(1).max(80),
+    track_title: z.string().min(1).max(160)
+});
+
+/**
+ * KaraokeQueueItemSummary
+ * Karaoke stage queue entry.
+ */
+export const zKaraokeQueueItemSummary = z.object({
+    artist: z.string(),
+    created_at: z.string().datetime(),
+    display_name: z.string(),
+    duration_ms: z.number().int(),
+    id: z.string().uuid(),
+    room_id: z.string().uuid(),
+    status: z.string(),
+    track_id: z.string(),
+    track_title: z.string(),
+    user_id: z.string().uuid()
+});
+
+/**
+ * KaraokeQueueResponse
+ * Current Karaoke/Jam queue for a room.
+ */
+export const zKaraokeQueueResponse = z.object({
+    items: z.array(zKaraokeQueueItemSummary),
+    room_id: z.string().uuid()
+});
+
+/**
+ * LinkedForgeTelemetry
+ * Live IST Forge repository & CI telemetry attached to Pulse builder cards.
+ */
+export const zLinkedForgeTelemetry = z.object({
+    ci_score_pct: z.union([
+        z.string(),
+        z.null()
+    ]),
+    latest_ci_status: z.union([
+        z.string(),
+        z.null()
+    ]),
+    latest_commit_sha: z.union([
+        z.string(),
+        z.null()
+    ]),
+    repo_full_name: z.string(),
+    repository_id: z.string().uuid(),
+    updated_at: z.string().datetime()
+});
+
+/**
  * LogoutRequest
  */
 export const zLogoutRequest = z.object({
@@ -711,6 +977,18 @@ export const zManualOverrideResponse = z.object({
     source: zMarkSource,
     status: zMarkStatus,
     student_id: z.string().uuid()
+});
+
+/**
+ * MatchmakingCandidate
+ * pgvector 0.8.7 iterative HNSW cross-campus matchmaking recommendation.
+ */
+export const zMatchmakingCandidate = z.object({
+    content_text: z.string(),
+    section_title: z.string(),
+    similarity_score: z.number(),
+    source_id: z.string().uuid(),
+    source_type: z.string()
 });
 
 /**
@@ -812,6 +1090,38 @@ export const zPasskeyVerifyRequest = z.object({
 });
 
 /**
+ * PrRubricRequest
+ * Faculty / Industry Mentor inline PR rubric grading request.
+ */
+export const zPrRubricRequest = z.object({
+    criteria: z.object({}).optional(),
+    feedback_md: z.string().min(1).max(4000),
+    repository_id: z.string().uuid(),
+    rubric_score_pct: z.union([
+        z.number().gte(0).lte(100),
+        z.string()
+    ]),
+    skills: z.array(z.string()).max(20).optional(),
+    student_user_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * PrRubricResponse
+ * Recorded faculty PR rubric + minted CI_ASSIGNMENT_PASS PoW artifact.
+ */
+export const zPrRubricResponse = z.object({
+    created_at: z.string().datetime(),
+    pow_artifact_id: z.string().uuid(),
+    pr_number: z.number().int(),
+    repository_id: z.string().uuid(),
+    rubric_id: z.string().uuid(),
+    rubric_score_pct: z.string()
+});
+
+/**
  * PresignUploadRequest
  */
 export const zPresignUploadRequest = z.object({
@@ -836,6 +1146,90 @@ export const zPresignUploadResponse = z.object({
     method: z.literal('PUT').optional().default('PUT'),
     object_key: z.string(),
     upload_url: z.string()
+});
+
+/**
+ * ProvisionRepoRequest
+ * Request to auto-provision a headless Forgejo v15 repository.
+ */
+export const zProvisionRepoRequest = z.object({
+    course_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    description: z.string().max(300).optional().default('IST OS Builder Repository'),
+    repo_name: z.string().min(2).max(64),
+    template_slug: z.string().max(64).optional().default('ist-starter-python'),
+    visibility: z.enum([
+        'PRIVATE',
+        'CAMPUS',
+        'CROSS_CAMPUS',
+        'PUBLIC_MIRROR'
+    ]).optional()
+});
+
+/**
+ * PulsePostSummary
+ * Typed IST Pulse post card with optional attached Forge telemetry.
+ */
+export const zPulsePostSummary = z.object({
+    author_campus_code: z.string(),
+    author_display_name: z.string(),
+    author_id: z.string().uuid(),
+    body_md: z.string(),
+    campus_id: z.string().uuid(),
+    created_at: z.string().datetime(),
+    forge_telemetry: z.union([
+        zLinkedForgeTelemetry,
+        z.null()
+    ]).optional(),
+    guild_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]),
+    id: z.string().uuid(),
+    is_academic_safe: z.boolean(),
+    is_cross_campus: z.boolean(),
+    lfb_roles_needed: z.array(z.string()),
+    linked_repo_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]),
+    post_type: z.enum([
+        'SHIPPED',
+        'TEARDOWN_TIL',
+        'LOOKING_FOR_BUILDERS',
+        'CAMPUS_CULTURE'
+    ]),
+    title: z.string()
+});
+
+/**
+ * PulseFeedResponse
+ * DPDP-compliant, Exam-Lens-aware Pulse feed response.
+ */
+export const zPulseFeedResponse = z.object({
+    behavioral_profiling_active: z.boolean(),
+    cached_post_ids_count: z.number().int(),
+    exam_focus_muted: z.boolean(),
+    posts: z.array(zPulsePostSummary),
+    ranking_mode: z.enum([
+        'CHRONOLOGICAL_ONLY',
+        'VECTOR_ITERATIVE'
+    ])
+});
+
+/**
+ * PulseMatchmakingResponse
+ * Cross-campus LFB & Guild matchmaking results (strictly disabled for minors).
+ */
+export const zPulseMatchmakingResponse = z.object({
+    behavioral_profiling_active: z.boolean(),
+    candidates: z.array(zMatchmakingCandidate),
+    ranking_mode: z.enum([
+        'CHRONOLOGICAL_ONLY',
+        'VECTOR_ITERATIVE'
+    ])
 });
 
 /**
@@ -879,6 +1273,185 @@ export const zResolvedTimetableEntry = z.object({
     start_time: z.string().time(),
     venue_code: z.string(),
     venue_id: z.string().uuid()
+});
+
+/**
+ * RoomClockStateResponse
+ * Server-authoritative Valkey Master-Clock state with server_now_ms for RTT skew sync.
+ */
+export const zRoomClockStateResponse = z.object({
+    active_singer_id: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    mode: z.enum([
+        'BUILD',
+        'KARAOKE_JAM',
+        'GAMING',
+        'STUDY_LIBRARY'
+    ]),
+    offset_ms: z.number().int().optional().default(0),
+    pomodoro_duration_ms: z.number().int().optional().default(1500000),
+    pomodoro_phase: z.enum([
+        'FOCUS_25',
+        'BREAK_5',
+        'FOCUS_50',
+        'BREAK_10'
+    ]).optional(),
+    room_id: z.string().uuid(),
+    server_now_ms: z.number().int(),
+    started_at_ms: z.number().int().optional().default(0),
+    state: z.enum([
+        'STOPPED',
+        'PLAYING',
+        'PAUSED'
+    ]),
+    track_id: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    track_title: z.union([
+        z.string(),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * RoomClockUpdateRequest
+ * Update Valkey Master Clock for Karaoke backing track or Study Pomodoro.
+ */
+export const zRoomClockUpdateRequest = z.object({
+    offset_ms: z.number().int().gte(0).optional().default(0),
+    pomodoro_duration_ms: z.number().int().gte(60000).lte(3600000).optional().default(1500000),
+    pomodoro_phase: z.enum([
+        'FOCUS_25',
+        'BREAK_5',
+        'FOCUS_50',
+        'BREAK_10'
+    ]).optional(),
+    state: z.enum([
+        'STOPPED',
+        'PLAYING',
+        'PAUSED'
+    ]).optional(),
+    track_id: z.union([
+        z.string().max(80),
+        z.null()
+    ]).optional(),
+    track_title: z.union([
+        z.string().max(160),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * RoomSummary
+ * Live Room metadata record.
+ */
+export const zRoomSummary = z.object({
+    active_mode: z.enum([
+        'BUILD',
+        'KARAOKE_JAM',
+        'GAMING',
+        'STUDY_LIBRARY'
+    ]),
+    campus_id: z.string().uuid(),
+    created_at: z.string().datetime(),
+    guild_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]),
+    host_user_id: z.string().uuid(),
+    id: z.string().uuid(),
+    is_active: z.boolean(),
+    is_cross_campus: z.boolean(),
+    livekit_room_name: z.string(),
+    slug: z.string(),
+    title: z.string()
+});
+
+/**
+ * RoomJoinResponse
+ * Credentials & endpoints to connect to LiveKit SFU and Hocuspocus 4.9.0 CRDT.
+ */
+export const zRoomJoinResponse = z.object({
+    can_publish: z.boolean(),
+    clock: zRoomClockStateResponse,
+    hocuspocus_token: z.string(),
+    hocuspocus_ws_urls: z.array(z.string()),
+    is_stage_performer: z.boolean(),
+    livekit_token: z.string(),
+    livekit_ws_url: z.string(),
+    room: zRoomSummary
+});
+
+/**
+ * RoomListResponse
+ * List of active campus & cross-campus Live Rooms.
+ */
+export const zRoomListResponse = z.object({
+    rooms: z.array(zRoomSummary)
+});
+
+/**
+ * SandboxGradeRequest
+ * Trigger isolated CI grading run inside Firecracker (prod) or Hardened Docker (dev).
+ */
+export const zSandboxGradeRequest = z.object({
+    script_source: z.string().min(1).max(32000),
+    skills: z.array(z.string()).max(20).optional(),
+    timeout_sec: z.number().int().gte(1).lte(90).optional().default(10)
+});
+
+/**
+ * SandboxGradeResponse
+ * Result of isolated sandbox grading execution.
+ */
+export const zSandboxGradeResponse = z.object({
+    driver: z.string(),
+    duration_ms: z.number().int(),
+    exit_code: z.number().int(),
+    pow_artifact_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    repository_id: z.string().uuid(),
+    status: z.enum([
+        'PASSED',
+        'FAILED'
+    ]),
+    stderr: z.string(),
+    stdout: z.string(),
+    timed_out: z.boolean()
+});
+
+/**
+ * SwitchRoomModeRequest
+ * Atomically swap active_mode (BUILD / KARAOKE_JAM / GAMING / STUDY_LIBRARY).
+ */
+export const zSwitchRoomModeRequest = z.object({
+    active_mode: z.enum([
+        'BUILD',
+        'KARAOKE_JAM',
+        'GAMING',
+        'STUDY_LIBRARY'
+    ])
+});
+
+/**
+ * SwitchRoomModeResponse
+ * Updated room mode broadcast state.
+ */
+export const zSwitchRoomModeResponse = z.object({
+    active_mode: z.enum([
+        'BUILD',
+        'KARAOKE_JAM',
+        'GAMING',
+        'STUDY_LIBRARY'
+    ]),
+    livekit_dispatched: z.boolean(),
+    room_id: z.string().uuid(),
+    switched_at_ms: z.number().int()
 });
 
 /**
@@ -1179,6 +1752,80 @@ export const zGetAttendanceProjectorRouteApiV1AttendanceSessionsSessionIdProject
  */
 export const zAttendanceSimulatorRouteApiV1AttendanceSimulatorGetResponse = zAttendanceSimulatorResponse;
 
+export const zPrRubricRouteApiV1ForgePrsPrIdRubricPostData = zPrRubricRequest;
+
+/**
+ * Pr Id
+ */
+export const zPrRubricRouteApiV1ForgePrsPrIdRubricPostParameterPrId = z.number().int();
+
+/**
+ * Successful Response
+ */
+export const zPrRubricRouteApiV1ForgePrsPrIdRubricPostResponse = zPrRubricResponse;
+
+/**
+ * Successful Response
+ */
+export const zListForgeWorkspaceRouteApiV1ForgeReposGetResponse = zForgeWorkspaceResponse;
+
+export const zProvisionRepoRouteApiV1ForgeReposProvisionPostData = zProvisionRepoRequest;
+
+/**
+ * Successful Response
+ */
+export const zProvisionRepoRouteApiV1ForgeReposProvisionPostResponse = zRepositorySummary;
+
+export const zSandboxGradeRouteApiV1ForgeReposRepoIdGradePostData = zSandboxGradeRequest;
+
+/**
+ * Repo Id
+ */
+export const zSandboxGradeRouteApiV1ForgeReposRepoIdGradePostParameterRepoId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zSandboxGradeRouteApiV1ForgeReposRepoIdGradePostResponse = zSandboxGradeResponse;
+
+export const zMirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostData = zGitHubMirrorRequest;
+
+/**
+ * Repo Id
+ */
+export const zMirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostParameterRepoId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zMirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostResponse = zGitHubMirrorResponse;
+
+/**
+ * X-Forgejo-Signature
+ */
+export const zForgeWebhookRouteApiV1ForgeWebhooksPostParameterXForgejoSignature = z.union([
+    z.string(),
+    z.null()
+]);
+
+/**
+ * X-Forgejo-Delivery
+ */
+export const zForgeWebhookRouteApiV1ForgeWebhooksPostParameterXForgejoDelivery = z.union([
+    z.string(),
+    z.null()
+]);
+
+/**
+ * X-Forgejo-Event
+ */
+export const zForgeWebhookRouteApiV1ForgeWebhooksPostParameterXForgejoEvent = z.string().default('push');
+
+/**
+ * Successful Response
+ */
+export const zForgeWebhookRouteApiV1ForgeWebhooksPostResponse = zForgeWebhookAckResponse;
+
 export const zAnonTokenIssueRouteApiV1IdentityAnonTokenIssuePostData = zAnonTokenIssueRequest;
 
 /**
@@ -1367,6 +2014,190 @@ export const zResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostParameterTicke
  */
 export const zResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostResponse = zResolveTicketResponse;
 
+/**
+ * Campus
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetParameterCampus = z.union([
+    z.string(),
+    z.null()
+]);
+
+/**
+ * Guild Id
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetParameterGuildId = z.union([
+    z.string().uuid(),
+    z.null()
+]);
+
+/**
+ * Post Type
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetParameterPostType = z.union([
+    z.string(),
+    z.null()
+]);
+
+/**
+ * Lens
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetParameterLens = z.union([
+    zWorkspaceLens,
+    z.null()
+]);
+
+/**
+ * Mode
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetParameterMode = z.string().default('chronological');
+
+/**
+ * Limit
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetParameterLimit = z.number().int().gte(1).lte(100).default(30);
+
+/**
+ * Successful Response
+ */
+export const zGetPulseFeedRouteApiV1PulseFeedGetResponse = zPulseFeedResponse;
+
+/**
+ * Successful Response
+ */
+export const zListGuildsRouteApiV1PulseGuildsGetResponse = zGuildListResponse;
+
+export const zCreateGuildRouteApiV1PulseGuildsPostData = zCreateGuildRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateGuildRouteApiV1PulseGuildsPostResponse = zGuildSummary;
+
+/**
+ * Guild Id
+ */
+export const zJoinGuildRouteApiV1PulseGuildsGuildIdJoinPostParameterGuildId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zJoinGuildRouteApiV1PulseGuildsGuildIdJoinPostResponse = zGuildSummary;
+
+/**
+ * Q
+ */
+export const zPulseMatchmakingRouteApiV1PulseMatchmakingGetParameterQ = z.string().min(2).max(200).default('distributed systems python react');
+
+/**
+ * Limit
+ */
+export const zPulseMatchmakingRouteApiV1PulseMatchmakingGetParameterLimit = z.number().int().gte(1).lte(30).default(10);
+
+/**
+ * Successful Response
+ */
+export const zPulseMatchmakingRouteApiV1PulseMatchmakingGetResponse = zPulseMatchmakingResponse;
+
+export const zCreatePulsePostRouteApiV1PulsePostsPostData = zCreatePulsePostRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreatePulsePostRouteApiV1PulsePostsPostResponse = zPulsePostSummary;
+
+/**
+ * Successful Response
+ */
+export const zListRoomsRouteApiV1RoomsGetResponse = zRoomListResponse;
+
+export const zCreateRoomRouteApiV1RoomsPostData = zCreateRoomRequest;
+
+/**
+ * Successful Response
+ */
+export const zCreateRoomRouteApiV1RoomsPostResponse = zRoomJoinResponse;
+
+/**
+ * Room Id
+ */
+export const zGetRoomClockRouteApiV1RoomsRoomIdClockGetParameterRoomId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zGetRoomClockRouteApiV1RoomsRoomIdClockGetResponse = zRoomClockStateResponse;
+
+export const zUpdateRoomClockRouteApiV1RoomsRoomIdClockPostData = zRoomClockUpdateRequest;
+
+/**
+ * Room Id
+ */
+export const zUpdateRoomClockRouteApiV1RoomsRoomIdClockPostParameterRoomId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zUpdateRoomClockRouteApiV1RoomsRoomIdClockPostResponse = zRoomClockStateResponse;
+
+/**
+ * Room Id
+ */
+export const zJoinRoomRouteApiV1RoomsRoomIdJoinPostParameterRoomId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zJoinRoomRouteApiV1RoomsRoomIdJoinPostResponse = zRoomJoinResponse;
+
+/**
+ * Room Id
+ */
+export const zListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetParameterRoomId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetResponse = zKaraokeQueueResponse;
+
+export const zAddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostData = zKaraokeQueueAddRequest;
+
+/**
+ * Room Id
+ */
+export const zAddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostParameterRoomId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zAddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostResponse = zKaraokeQueueItemSummary;
+
+/**
+ * Room Id
+ */
+export const zActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostParameterRoomId = z.string().uuid();
+
+/**
+ * Item Id
+ */
+export const zActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostParameterItemId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostResponse = zRoomClockStateResponse;
+
+export const zSwitchRoomModeRouteApiV1RoomsRoomIdModePatchData = zSwitchRoomModeRequest;
+
+/**
+ * Room Id
+ */
+export const zSwitchRoomModeRouteApiV1RoomsRoomIdModePatchParameterRoomId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zSwitchRoomModeRouteApiV1RoomsRoomIdModePatchResponse = zSwitchRoomModeResponse;
+
 export const zPresignUploadRouteApiV1StoragePresignUploadPostData = zPresignUploadRequest;
 
 /**
@@ -1383,6 +2214,27 @@ export const zHealthzHealthzGetResponse = zHealthResponse;
  * Max Events
  */
 export const zOpsSlaRadarSseSseV1OpsSlaRadarGetParameterMaxEvents = z.union([
+    z.number().int().gte(1).lte(100),
+    z.null()
+]);
+
+/**
+ * Max Events
+ */
+export const zPulseEventsSseSseV1PulseStreamGetParameterMaxEvents = z.union([
+    z.number().int().gte(1).lte(100),
+    z.null()
+]);
+
+/**
+ * Room Id
+ */
+export const zRoomEventsSseSseV1RoomsRoomIdEventsGetParameterRoomId = z.string().uuid();
+
+/**
+ * Max Events
+ */
+export const zRoomEventsSseSseV1RoomsRoomIdEventsGetParameterMaxEvents = z.union([
     z.number().int().gte(1).lte(100),
     z.null()
 ]);

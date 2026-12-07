@@ -11,12 +11,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hocuspocus/extension-redis": "4.9.0",
     "@hocuspocus/server": "4.9.0",
+    "jose": "^6.0.11",
+    "pg": "^8.14.1",
     "yjs": "^13.6.20"
   },
   "devDependencies": {
     "@ist-os/eslint-config": "workspace:*",
     "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.11",
     "eslint": "^9.39.0",
     "tsx": "^4.19.0",
     "typescript": "catalog:"

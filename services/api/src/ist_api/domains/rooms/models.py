@@ -11,6 +11,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     LargeBinary,
     Text,
     text,
@@ -86,5 +87,48 @@ class YjsSnapshot(Base):
     )
     state_vector: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class KaraokeQueueItem(Base):
+    """Stage singer queue for Multi-Mode Live Rooms KARAOKE_JAM mode."""
+
+    __tablename__ = "karaoke_queue"
+    __table_args__ = (
+        CheckConstraint("duration_ms > 0", name="duration_ms"),
+        CheckConstraint(
+            "status IN ('QUEUED', 'ON_STAGE', 'DONE', 'SKIPPED')",
+            name="status",
+        ),
+        Index("ix_karaoke_queue_room_status", "room_id", "status", "created_at"),
+        {"schema": "live_rooms"},
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=text("uuidv7()")
+    )
+    campus_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("identity.campuses.id"), nullable=False
+    )
+    room_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("live_rooms.rooms.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("identity.users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    display_name: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    track_id: Mapped[str] = mapped_column(Text, nullable=False)
+    track_title: Mapped[str] = mapped_column(Text, nullable=False)
+    artist: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    duration_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("180000")
+    )
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'QUEUED'"))
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("now()")
     )

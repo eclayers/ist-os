@@ -556,6 +556,8 @@ dependencies = [
     { name = "asyncpg" },
     { name = "cryptography" },
     { name = "fastapi" },
+    { name = "httpx" },
+    { name = "livekit-api" },
     { name = "opentelemetry-api" },
     { name = "opentelemetry-sdk" },
     { name = "pgvector" },
@@ -579,6 +581,8 @@ requires-dist = [
     { name = "asyncpg", specifier = "==0.32.0" },
     { name = "cryptography", specifier = ">=44.0.0" },
     { name = "fastapi", specifier = "==0.165.1" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "livekit-api", specifier = "==2.0.1" },
     { name = "opentelemetry-api", specifier = ">=1.29.0" },
     { name = "opentelemetry-sdk", specifier = ">=1.29.0" },
     { name = "pgvector", specifier = "==0.5.1" },
@@ -637,6 +641,7 @@ source = { editable = "services/workers" }
 dependencies = [
     { name = "aioboto3" },
     { name = "asyncpg" },
+    { name = "httpx" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
@@ -648,6 +653,7 @@ dependencies = [
 requires-dist = [
     { name = "aioboto3", specifier = "==15.5.0" },
     { name = "asyncpg", specifier = "==0.32.0" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.7.0" },
     { name = "sqlalchemy", specifier = "==2.0.59" },
@@ -711,6 +717,37 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/4f/71/0478531d6ea379d8b6b95598311b26d291a653f541b9ea2c469ca885b02a/libvalkey-4.2.1-cp313-cp313-win32.whl", hash = "sha256:d696ef0706551b359939f1f47555c3575f826c1a50a0addaf0bd708e028b5251", size = 57009, upload-time = "2026-10-12T08:56:19.286Z" },
     { url = "https://files.pythonhosted.org/packages/bb/36/5f776abc34826b749701ec7c5e0508ceb224e0752d04cc8e805b84e25bec/libvalkey-4.2.1-cp313-cp313-win_amd64.whl", hash = "sha256:74164ab1115b92e1b9490153e3c5f3d9bd84336aa39b41651ed1f0e215946896", size = 61651, upload-time = "2026-10-12T08:56:20.492Z" },
     { url = "https://files.pythonhosted.org/packages/2a/e8/c56e57948a5f252f2a6a1e5c9931c6cb808110689d65d08432794a50713e/libvalkey-4.2.1-cp313-cp313-win_arm64.whl", hash = "sha256:5e48932147f22080f7dafb4a2509397884d01b1acc273e7d00bc3a986a919c91", size = 59742, upload-time = "2026-10-12T08:56:21.761Z" },
+]
+
+[[package]]
+name = "livekit-api"
+version = "2.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "idna" },
+    { name = "livekit-protocol" },
+    { name = "multidict" },
+    { name = "protobuf" },
+    { name = "pyjwt" },
+    { name = "types-protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/65/91/3d59e712481fe8da8c7b6420655af4e405b05efa4d993e75817652c0a91e/livekit_api-2.0.1.tar.gz", hash = "sha256:7c6fba7f3a145c8f81481b43246c2d74110b7f3573d73288666935354d9b8427", size = 23734, upload-time = "2026-11-18T08:04:48.092Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/12/60/0a0616935560afa982a6b0e61fd065080faba6c9011af78f951979e73969/livekit_api-2.0.1-py3-none-any.whl", hash = "sha256:f843e727fe72bf6005ffec2506fc46a9aa5247c1509288f36182e77bedf929c6", size = 29531, upload-time = "2026-11-18T08:04:46.899Z" },
+]
+
+[[package]]
+name = "livekit-protocol"
+version = "2.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "protobuf" },
+    { name = "types-protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/58/91/a82699753877b7a8278a64eb01e207c1c4ff504181ee07f28d3275b9b8de/livekit_protocol-2.0.1.tar.gz", hash = "sha256:4e81b7f416302e9cbecd986f802be212df54eb9be522a9fea991bc2d1c6bda7a", size = 136019, upload-time = "2026-11-16T04:17:46.782Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/90/a847d7b9b23fb8679d8afb476ca192440fb0ad3a71130f9bf4c6dc0cfa53/livekit_protocol-2.0.1-py3-none-any.whl", hash = "sha256:b9c2e647b7863be74d8320093c991b6f23610638ea83392054d2ac1804bba903", size = 163861, upload-time = "2026-11-16T04:17:45.138Z" },
 ]
 
 [[package]]

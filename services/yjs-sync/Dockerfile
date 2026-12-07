@@ -7,7 +7,7 @@ COPY src ./src
 
 RUN node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.devDependencies;fs.writeFileSync('package.json',JSON.stringify(p,null,2));" \
   && npm install --omit=dev --no-audit --no-fund \
-  && npm install --no-save typescript@^5.8.3 @types/node@^22.10.0 \
+  && npm install --no-save typescript@^5.8.3 @types/node@^22.10.0 @types/pg@^8.11.11 \
   && npx tsc -p tsconfig.build.json
 
 FROM node:22.14.0-alpine3.21

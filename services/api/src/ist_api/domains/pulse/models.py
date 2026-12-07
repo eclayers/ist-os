@@ -7,7 +7,17 @@ from typing import Any
 from uuid import UUID
 
 from pgvector.sqlalchemy import HALFVEC
-from sqlalchemy import Boolean, CheckConstraint, Computed, DateTime, ForeignKey, Index, Text, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Computed,
+    DateTime,
+    ForeignKey,
+    Index,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -75,7 +85,49 @@ class PulsePost(Base):
     is_academic_safe: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
+    is_cross_campus: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    author_display_name: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("''")
+    )
+    author_campus_code: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("''")
+    )
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class GuildMembership(Base):
+    """Student/faculty membership in cross-campus engineering Guilds."""
+
+    __tablename__ = "guild_memberships"
+    __table_args__ = (
+        CheckConstraint("role IN ('MEMBER', 'LEAD')", name="role"),
+        UniqueConstraint("guild_id", "user_id"),
+        Index("ix_guild_memberships_campus_user", "campus_id", "user_id"),
+        {"schema": "forge_pulse"},
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=text("uuidv7()")
+    )
+    campus_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("identity.campuses.id"), nullable=False
+    )
+    guild_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("forge_pulse.guilds.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("identity.users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    role: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'MEMBER'"))
+    joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("now()")
     )
 

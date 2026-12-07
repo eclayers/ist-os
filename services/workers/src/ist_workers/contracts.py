@@ -73,3 +73,23 @@ class CertificateMintInput:
     event_id: str
     campus_id: str
     event_title: str
+
+
+@dataclass
+class ForgeWebhookIngestInput:
+    campus_id: str
+    repository_id: str
+    owner_user_id: str | None
+    delivery_id: str
+    event_type: str
+    commit_sha: str
+    commit_count: int
+    repo_full_name: str
+
+
+@dataclass
+class ForgeGitHubMirrorInput:
+    campus_id: str
+    repository_id: str
+    repo_full_name: str
+    github_mirror_url: str

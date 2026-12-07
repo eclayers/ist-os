@@ -22,6 +22,8 @@ from ist_workers.contracts import (
     ApprovalDAGInput,
     ApprovalNodeSpec,
     CertificateMintInput,
+    ForgeGitHubMirrorInput,
+    ForgeWebhookIngestInput,
     TicketSLAInput,
 )
 
@@ -90,6 +92,26 @@ class OutboxRelayWorker:
                 event_title=str(payload["event_title"]),
             )
             return "CertificateMintWorkflow", arg
+        if workflow_type == "ForgeWebhookIngestWorkflow":
+            arg = ForgeWebhookIngestInput(
+                campus_id=str(payload["campus_id"]),
+                repository_id=str(payload["repository_id"]),
+                owner_user_id=payload.get("owner_user_id"),
+                delivery_id=str(payload["delivery_id"]),
+                event_type=str(payload["event_type"]),
+                commit_sha=str(payload["commit_sha"]),
+                commit_count=int(payload.get("commit_count", 1)),
+                repo_full_name=str(payload.get("repo_full_name", "")),
+            )
+            return "ForgeWebhookIngestWorkflow", arg
+        if workflow_type == "ForgeGitHubMirrorWorkflow":
+            arg = ForgeGitHubMirrorInput(
+                campus_id=str(payload["campus_id"]),
+                repository_id=str(payload["repository_id"]),
+                repo_full_name=str(payload["repo_full_name"]),
+                github_mirror_url=str(payload["github_mirror_url"]),
+            )
+            return "ForgeGitHubMirrorWorkflow", arg
         raise ValueError(f"Unsupported outbox workflow_type: {workflow_type}")
 
     async def _dispatch_single_row(self, row: dict[str, Any]) -> Exception | None:

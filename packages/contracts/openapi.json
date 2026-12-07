@@ -1146,6 +1146,192 @@
         "title": "CreateEventResponse",
         "type": "object"
       },
+      "CreateGuildRequest": {
+        "description": "Create a cross-campus engineering or creative Guild.",
+        "properties": {
+          "description": {
+            "maxLength": 500,
+            "minLength": 4,
+            "title": "Description",
+            "type": "string"
+          },
+          "forge_org_slug": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forge Org Slug"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 48,
+            "minLength": 2,
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description"
+        ],
+        "title": "CreateGuildRequest",
+        "type": "object"
+      },
+      "CreatePulsePostRequest": {
+        "description": "Publish a typed builder post onto IST Pulse.",
+        "properties": {
+          "body_md": {
+            "maxLength": 8000,
+            "minLength": 3,
+            "title": "Body Md",
+            "type": "string"
+          },
+          "guild_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guild Id"
+          },
+          "is_academic_safe": {
+            "default": false,
+            "title": "Is Academic Safe",
+            "type": "boolean"
+          },
+          "is_cross_campus": {
+            "default": true,
+            "title": "Is Cross Campus",
+            "type": "boolean"
+          },
+          "lfb_roles_needed": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Lfb Roles Needed",
+            "type": "array"
+          },
+          "linked_repo_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Repo Id"
+          },
+          "live_demo_url": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Demo Url"
+          },
+          "post_type": {
+            "enum": [
+              "SHIPPED",
+              "TEARDOWN_TIL",
+              "LOOKING_FOR_BUILDERS",
+              "CAMPUS_CULTURE"
+            ],
+            "title": "Post Type",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 180,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post_type",
+          "title",
+          "body_md"
+        ],
+        "title": "CreatePulsePostRequest",
+        "type": "object"
+      },
+      "CreateRoomRequest": {
+        "description": "Create a Multi-Mode Live Room backed by LiveKit v1.9 + Hocuspocus 4.9.0.",
+        "properties": {
+          "active_mode": {
+            "default": "BUILD",
+            "enum": [
+              "BUILD",
+              "KARAOKE_JAM",
+              "GAMING",
+              "STUDY_LIBRARY"
+            ],
+            "title": "Active Mode",
+            "type": "string"
+          },
+          "guild_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guild Id"
+          },
+          "is_cross_campus": {
+            "default": true,
+            "title": "Is Cross Campus",
+            "type": "boolean"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CreateRoomRequest",
+        "type": "object"
+      },
       "CreateTicketRequest": {
         "properties": {
           "category": {
@@ -1754,6 +1940,193 @@
         "title": "ExemptionRequestResponse",
         "type": "object"
       },
+      "ForgeWebhookAckResponse": {
+        "description": "202 Accepted acknowledgement for HMAC-verified Forgejo webhooks.",
+        "properties": {
+          "delivery_id": {
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "duplicate"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "delivery_id",
+          "event_type"
+        ],
+        "title": "ForgeWebhookAckResponse",
+        "type": "object"
+      },
+      "ForgeWorkspaceResponse": {
+        "description": "Caller's IST Forge repositories and verified PoW artifacts.",
+        "properties": {
+          "pow_artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/PowArtifactSummary"
+            },
+            "title": "Pow Artifacts",
+            "type": "array"
+          },
+          "repositories": {
+            "items": {
+              "$ref": "#/components/schemas/RepositorySummary"
+            },
+            "title": "Repositories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "repositories",
+          "pow_artifacts"
+        ],
+        "title": "ForgeWorkspaceResponse",
+        "type": "object"
+      },
+      "GitHubMirrorRequest": {
+        "description": "1-click public GitHub mirror configuration with scoped personal access token.",
+        "properties": {
+          "github_pat": {
+            "maxLength": 256,
+            "minLength": 8,
+            "title": "Github Pat",
+            "type": "string"
+          },
+          "github_repo_url": {
+            "maxLength": 300,
+            "minLength": 12,
+            "title": "Github Repo Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "github_repo_url",
+          "github_pat"
+        ],
+        "title": "GitHubMirrorRequest",
+        "type": "object"
+      },
+      "GitHubMirrorResponse": {
+        "description": "Mirror status response (encrypted PAT is strictly write-only).",
+        "properties": {
+          "github_mirror_url": {
+            "title": "Github Mirror Url",
+            "type": "string"
+          },
+          "queued": {
+            "title": "Queued",
+            "type": "boolean"
+          },
+          "repository_id": {
+            "format": "uuid",
+            "title": "Repository Id",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "PRIVATE",
+              "CAMPUS",
+              "CROSS_CAMPUS",
+              "PUBLIC_MIRROR"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository_id",
+          "github_mirror_url",
+          "visibility",
+          "queued"
+        ],
+        "title": "GitHubMirrorResponse",
+        "type": "object"
+      },
+      "GuildListResponse": {
+        "description": "List of cross-campus Guilds.",
+        "properties": {
+          "guilds": {
+            "items": {
+              "$ref": "#/components/schemas/GuildSummary"
+            },
+            "title": "Guilds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "guilds"
+        ],
+        "title": "GuildListResponse",
+        "type": "object"
+      },
+      "GuildSummary": {
+        "description": "Cross-campus Guild summary.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "forge_org_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forge Org Slug"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_member": {
+            "title": "Is Member",
+            "type": "boolean"
+          },
+          "member_count": {
+            "title": "Member Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "forge_org_slug",
+          "member_count",
+          "is_member",
+          "created_at"
+        ],
+        "title": "GuildSummary",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1849,6 +2222,190 @@
           "user_id"
         ],
         "title": "JitCheckResponse",
+        "type": "object"
+      },
+      "KaraokeQueueAddRequest": {
+        "description": "Enqueue a song into Karaoke/Jam stage queue.",
+        "properties": {
+          "artist": {
+            "default": "IST Backing Track",
+            "maxLength": 120,
+            "title": "Artist",
+            "type": "string"
+          },
+          "duration_ms": {
+            "default": 180000,
+            "maximum": 900000.0,
+            "minimum": 5000.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "track_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Track Id",
+            "type": "string"
+          },
+          "track_title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Track Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "track_id",
+          "track_title"
+        ],
+        "title": "KaraokeQueueAddRequest",
+        "type": "object"
+      },
+      "KaraokeQueueItemSummary": {
+        "description": "Karaoke stage queue entry.",
+        "properties": {
+          "artist": {
+            "title": "Artist",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "room_id": {
+            "format": "uuid",
+            "title": "Room Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "track_id": {
+            "title": "Track Id",
+            "type": "string"
+          },
+          "track_title": {
+            "title": "Track Title",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "room_id",
+          "user_id",
+          "display_name",
+          "track_id",
+          "track_title",
+          "artist",
+          "duration_ms",
+          "status",
+          "created_at"
+        ],
+        "title": "KaraokeQueueItemSummary",
+        "type": "object"
+      },
+      "KaraokeQueueResponse": {
+        "description": "Current Karaoke/Jam queue for a room.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KaraokeQueueItemSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "room_id": {
+            "format": "uuid",
+            "title": "Room Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_id",
+          "items"
+        ],
+        "title": "KaraokeQueueResponse",
+        "type": "object"
+      },
+      "LinkedForgeTelemetry": {
+        "description": "Live IST Forge repository & CI telemetry attached to Pulse builder cards.",
+        "properties": {
+          "ci_score_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Score Pct"
+          },
+          "latest_ci_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Ci Status"
+          },
+          "latest_commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Commit Sha"
+          },
+          "repo_full_name": {
+            "title": "Repo Full Name",
+            "type": "string"
+          },
+          "repository_id": {
+            "format": "uuid",
+            "title": "Repository Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository_id",
+          "repo_full_name",
+          "latest_ci_status",
+          "ci_score_pct",
+          "latest_commit_sha",
+          "updated_at"
+        ],
+        "title": "LinkedForgeTelemetry",
         "type": "object"
       },
       "LogoutRequest": {
@@ -1953,6 +2510,41 @@
         ],
         "title": "MarkStatus",
         "type": "string"
+      },
+      "MatchmakingCandidate": {
+        "description": "pgvector 0.8.7 iterative HNSW cross-campus matchmaking recommendation.",
+        "properties": {
+          "content_text": {
+            "title": "Content Text",
+            "type": "string"
+          },
+          "section_title": {
+            "title": "Section Title",
+            "type": "string"
+          },
+          "similarity_score": {
+            "title": "Similarity Score",
+            "type": "number"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_type",
+          "source_id",
+          "section_title",
+          "content_text",
+          "similarity_score"
+        ],
+        "title": "MatchmakingCandidate",
+        "type": "object"
       },
       "NudgeUnreadResponse": {
         "properties": {
@@ -2219,6 +2811,171 @@
         "title": "PasskeyVerifyRequest",
         "type": "object"
       },
+      "PowArtifactSummary": {
+        "description": "Verified Proof-of-Work artifact feeding IST Pulse & builder profiles.",
+        "properties": {
+          "artifact_type": {
+            "title": "Artifact Type",
+            "type": "string"
+          },
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "recruiter_visible": {
+            "title": "Recruiter Visible",
+            "type": "boolean"
+          },
+          "skills_extracted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills Extracted",
+            "type": "array"
+          },
+          "source_ref_id": {
+            "title": "Source Ref Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "verified_at": {
+            "format": "date-time",
+            "title": "Verified At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "user_id",
+          "artifact_type",
+          "source_ref_id",
+          "title",
+          "skills_extracted",
+          "recruiter_visible",
+          "verified_at"
+        ],
+        "title": "PowArtifactSummary",
+        "type": "object"
+      },
+      "PrRubricRequest": {
+        "description": "Faculty / Industry Mentor inline PR rubric grading request.",
+        "properties": {
+          "criteria": {
+            "additionalProperties": true,
+            "title": "Criteria",
+            "type": "object"
+          },
+          "feedback_md": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Feedback Md",
+            "type": "string"
+          },
+          "repository_id": {
+            "format": "uuid",
+            "title": "Repository Id",
+            "type": "string"
+          },
+          "rubric_score_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rubric Score Pct"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Skills",
+            "type": "array"
+          },
+          "student_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student User Id"
+          }
+        },
+        "required": [
+          "repository_id",
+          "rubric_score_pct",
+          "feedback_md"
+        ],
+        "title": "PrRubricRequest",
+        "type": "object"
+      },
+      "PrRubricResponse": {
+        "description": "Recorded faculty PR rubric + minted CI_ASSIGNMENT_PASS PoW artifact.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "pow_artifact_id": {
+            "format": "uuid",
+            "title": "Pow Artifact Id",
+            "type": "string"
+          },
+          "pr_number": {
+            "title": "Pr Number",
+            "type": "integer"
+          },
+          "repository_id": {
+            "format": "uuid",
+            "title": "Repository Id",
+            "type": "string"
+          },
+          "rubric_id": {
+            "format": "uuid",
+            "title": "Rubric Id",
+            "type": "string"
+          },
+          "rubric_score_pct": {
+            "title": "Rubric Score Pct",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rubric_id",
+          "repository_id",
+          "pr_number",
+          "rubric_score_pct",
+          "pow_artifact_id",
+          "created_at"
+        ],
+        "title": "PrRubricResponse",
+        "type": "object"
+      },
       "PresignUploadRequest": {
         "properties": {
           "content_type": {
@@ -2283,6 +3040,247 @@
         "title": "PresignUploadResponse",
         "type": "object"
       },
+      "ProvisionRepoRequest": {
+        "description": "Request to auto-provision a headless Forgejo v15 repository.",
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "description": {
+            "default": "IST OS Builder Repository",
+            "maxLength": 300,
+            "title": "Description",
+            "type": "string"
+          },
+          "repo_name": {
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Repo Name",
+            "type": "string"
+          },
+          "template_slug": {
+            "default": "ist-starter-python",
+            "maxLength": 64,
+            "title": "Template Slug",
+            "type": "string"
+          },
+          "visibility": {
+            "default": "CAMPUS",
+            "enum": [
+              "PRIVATE",
+              "CAMPUS",
+              "CROSS_CAMPUS",
+              "PUBLIC_MIRROR"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo_name"
+        ],
+        "title": "ProvisionRepoRequest",
+        "type": "object"
+      },
+      "PulseFeedResponse": {
+        "description": "DPDP-compliant, Exam-Lens-aware Pulse feed response.",
+        "properties": {
+          "behavioral_profiling_active": {
+            "title": "Behavioral Profiling Active",
+            "type": "boolean"
+          },
+          "cached_post_ids_count": {
+            "title": "Cached Post Ids Count",
+            "type": "integer"
+          },
+          "exam_focus_muted": {
+            "title": "Exam Focus Muted",
+            "type": "boolean"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PulsePostSummary"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "ranking_mode": {
+            "enum": [
+              "CHRONOLOGICAL_ONLY",
+              "VECTOR_ITERATIVE"
+            ],
+            "title": "Ranking Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "posts",
+          "ranking_mode",
+          "exam_focus_muted",
+          "behavioral_profiling_active",
+          "cached_post_ids_count"
+        ],
+        "title": "PulseFeedResponse",
+        "type": "object"
+      },
+      "PulseMatchmakingResponse": {
+        "description": "Cross-campus LFB & Guild matchmaking results (strictly disabled for minors).",
+        "properties": {
+          "behavioral_profiling_active": {
+            "title": "Behavioral Profiling Active",
+            "type": "boolean"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MatchmakingCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "ranking_mode": {
+            "enum": [
+              "CHRONOLOGICAL_ONLY",
+              "VECTOR_ITERATIVE"
+            ],
+            "title": "Ranking Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ranking_mode",
+          "behavioral_profiling_active",
+          "candidates"
+        ],
+        "title": "PulseMatchmakingResponse",
+        "type": "object"
+      },
+      "PulsePostSummary": {
+        "description": "Typed IST Pulse post card with optional attached Forge telemetry.",
+        "properties": {
+          "author_campus_code": {
+            "title": "Author Campus Code",
+            "type": "string"
+          },
+          "author_display_name": {
+            "title": "Author Display Name",
+            "type": "string"
+          },
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "body_md": {
+            "title": "Body Md",
+            "type": "string"
+          },
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "forge_telemetry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkedForgeTelemetry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "guild_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guild Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_academic_safe": {
+            "title": "Is Academic Safe",
+            "type": "boolean"
+          },
+          "is_cross_campus": {
+            "title": "Is Cross Campus",
+            "type": "boolean"
+          },
+          "lfb_roles_needed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lfb Roles Needed",
+            "type": "array"
+          },
+          "linked_repo_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Repo Id"
+          },
+          "post_type": {
+            "enum": [
+              "SHIPPED",
+              "TEARDOWN_TIL",
+              "LOOKING_FOR_BUILDERS",
+              "CAMPUS_CULTURE"
+            ],
+            "title": "Post Type",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "author_id",
+          "author_display_name",
+          "author_campus_code",
+          "guild_id",
+          "post_type",
+          "title",
+          "body_md",
+          "linked_repo_id",
+          "lfb_roles_needed",
+          "is_academic_safe",
+          "is_cross_campus",
+          "created_at"
+        ],
+        "title": "PulsePostSummary",
+        "type": "object"
+      },
       "RefreshTokenRequest": {
         "properties": {
           "refresh_token": {
@@ -2298,6 +3296,150 @@
           }
         },
         "title": "RefreshTokenRequest",
+        "type": "object"
+      },
+      "RepositorySummary": {
+        "description": "Repository telemetry card (never exposes encrypted PAT secrets).",
+        "properties": {
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "ci_score_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Score Pct"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "default_branch": {
+            "title": "Default Branch",
+            "type": "string"
+          },
+          "forgejo_repo_id": {
+            "title": "Forgejo Repo Id",
+            "type": "integer"
+          },
+          "github_mirror_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Github Mirror Url"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_ci_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PENDING",
+                  "PASSED",
+                  "FAILED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Ci Status"
+          },
+          "latest_commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Commit Sha"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "repo_full_name": {
+            "title": "Repo Full Name",
+            "type": "string"
+          },
+          "template_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Slug"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "PRIVATE",
+              "CAMPUS",
+              "CROSS_CAMPUS",
+              "PUBLIC_MIRROR"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "forgejo_repo_id",
+          "owner_user_id",
+          "course_id",
+          "repo_full_name",
+          "visibility",
+          "github_mirror_url",
+          "default_branch",
+          "template_slug",
+          "latest_commit_sha",
+          "latest_ci_status",
+          "ci_score_pct",
+          "updated_at"
+        ],
+        "title": "RepositorySummary",
         "type": "object"
       },
       "ResolveTicketResponse": {
@@ -2437,6 +3579,473 @@
         ],
         "title": "RoleTier",
         "type": "string"
+      },
+      "RoomClockStateResponse": {
+        "description": "Server-authoritative Valkey Master-Clock state with server_now_ms for RTT skew sync.",
+        "properties": {
+          "active_singer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Singer Id"
+          },
+          "mode": {
+            "enum": [
+              "BUILD",
+              "KARAOKE_JAM",
+              "GAMING",
+              "STUDY_LIBRARY"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "offset_ms": {
+            "default": 0,
+            "title": "Offset Ms",
+            "type": "integer"
+          },
+          "pomodoro_duration_ms": {
+            "default": 1500000,
+            "title": "Pomodoro Duration Ms",
+            "type": "integer"
+          },
+          "pomodoro_phase": {
+            "default": "FOCUS_25",
+            "enum": [
+              "FOCUS_25",
+              "BREAK_5",
+              "FOCUS_50",
+              "BREAK_10"
+            ],
+            "title": "Pomodoro Phase",
+            "type": "string"
+          },
+          "room_id": {
+            "format": "uuid",
+            "title": "Room Id",
+            "type": "string"
+          },
+          "server_now_ms": {
+            "title": "Server Now Ms",
+            "type": "integer"
+          },
+          "started_at_ms": {
+            "default": 0,
+            "title": "Started At Ms",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "STOPPED",
+              "PLAYING",
+              "PAUSED"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
+          },
+          "track_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Title"
+          }
+        },
+        "required": [
+          "room_id",
+          "server_now_ms",
+          "mode",
+          "state"
+        ],
+        "title": "RoomClockStateResponse",
+        "type": "object"
+      },
+      "RoomClockUpdateRequest": {
+        "description": "Update Valkey Master Clock for Karaoke backing track or Study Pomodoro.",
+        "properties": {
+          "offset_ms": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Offset Ms",
+            "type": "integer"
+          },
+          "pomodoro_duration_ms": {
+            "default": 1500000,
+            "maximum": 3600000.0,
+            "minimum": 60000.0,
+            "title": "Pomodoro Duration Ms",
+            "type": "integer"
+          },
+          "pomodoro_phase": {
+            "default": "FOCUS_25",
+            "enum": [
+              "FOCUS_25",
+              "BREAK_5",
+              "FOCUS_50",
+              "BREAK_10"
+            ],
+            "title": "Pomodoro Phase",
+            "type": "string"
+          },
+          "state": {
+            "default": "PLAYING",
+            "enum": [
+              "STOPPED",
+              "PLAYING",
+              "PAUSED"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
+          },
+          "track_title": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Title"
+          }
+        },
+        "title": "RoomClockUpdateRequest",
+        "type": "object"
+      },
+      "RoomJoinResponse": {
+        "description": "Credentials & endpoints to connect to LiveKit SFU and Hocuspocus 4.9.0 CRDT.",
+        "properties": {
+          "can_publish": {
+            "title": "Can Publish",
+            "type": "boolean"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/RoomClockStateResponse"
+          },
+          "hocuspocus_token": {
+            "title": "Hocuspocus Token",
+            "type": "string"
+          },
+          "hocuspocus_ws_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hocuspocus Ws Urls",
+            "type": "array"
+          },
+          "is_stage_performer": {
+            "title": "Is Stage Performer",
+            "type": "boolean"
+          },
+          "livekit_token": {
+            "title": "Livekit Token",
+            "type": "string"
+          },
+          "livekit_ws_url": {
+            "title": "Livekit Ws Url",
+            "type": "string"
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomSummary"
+          }
+        },
+        "required": [
+          "room",
+          "livekit_ws_url",
+          "livekit_token",
+          "can_publish",
+          "is_stage_performer",
+          "hocuspocus_token",
+          "hocuspocus_ws_urls",
+          "clock"
+        ],
+        "title": "RoomJoinResponse",
+        "type": "object"
+      },
+      "RoomListResponse": {
+        "description": "List of active campus & cross-campus Live Rooms.",
+        "properties": {
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/RoomSummary"
+            },
+            "title": "Rooms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rooms"
+        ],
+        "title": "RoomListResponse",
+        "type": "object"
+      },
+      "RoomSummary": {
+        "description": "Live Room metadata record.",
+        "properties": {
+          "active_mode": {
+            "enum": [
+              "BUILD",
+              "KARAOKE_JAM",
+              "GAMING",
+              "STUDY_LIBRARY"
+            ],
+            "title": "Active Mode",
+            "type": "string"
+          },
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "guild_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guild Id"
+          },
+          "host_user_id": {
+            "format": "uuid",
+            "title": "Host User Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_cross_campus": {
+            "title": "Is Cross Campus",
+            "type": "boolean"
+          },
+          "livekit_room_name": {
+            "title": "Livekit Room Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "host_user_id",
+          "guild_id",
+          "slug",
+          "title",
+          "active_mode",
+          "is_cross_campus",
+          "livekit_room_name",
+          "is_active",
+          "created_at"
+        ],
+        "title": "RoomSummary",
+        "type": "object"
+      },
+      "SandboxGradeRequest": {
+        "description": "Trigger isolated CI grading run inside Firecracker (prod) or Hardened Docker (dev).",
+        "properties": {
+          "script_source": {
+            "maxLength": 32000,
+            "minLength": 1,
+            "title": "Script Source",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Skills",
+            "type": "array"
+          },
+          "timeout_sec": {
+            "default": 10,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Timeout Sec",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "script_source"
+        ],
+        "title": "SandboxGradeRequest",
+        "type": "object"
+      },
+      "SandboxGradeResponse": {
+        "description": "Result of isolated sandbox grading execution.",
+        "properties": {
+          "driver": {
+            "title": "Driver",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "exit_code": {
+            "title": "Exit Code",
+            "type": "integer"
+          },
+          "pow_artifact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pow Artifact Id"
+          },
+          "repository_id": {
+            "format": "uuid",
+            "title": "Repository Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASSED",
+              "FAILED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stderr": {
+            "title": "Stderr",
+            "type": "string"
+          },
+          "stdout": {
+            "title": "Stdout",
+            "type": "string"
+          },
+          "timed_out": {
+            "title": "Timed Out",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "repository_id",
+          "status",
+          "exit_code",
+          "stdout",
+          "stderr",
+          "timed_out",
+          "duration_ms",
+          "driver"
+        ],
+        "title": "SandboxGradeResponse",
+        "type": "object"
+      },
+      "SwitchRoomModeRequest": {
+        "description": "Atomically swap active_mode (BUILD / KARAOKE_JAM / GAMING / STUDY_LIBRARY).",
+        "properties": {
+          "active_mode": {
+            "enum": [
+              "BUILD",
+              "KARAOKE_JAM",
+              "GAMING",
+              "STUDY_LIBRARY"
+            ],
+            "title": "Active Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active_mode"
+        ],
+        "title": "SwitchRoomModeRequest",
+        "type": "object"
+      },
+      "SwitchRoomModeResponse": {
+        "description": "Updated room mode broadcast state.",
+        "properties": {
+          "active_mode": {
+            "enum": [
+              "BUILD",
+              "KARAOKE_JAM",
+              "GAMING",
+              "STUDY_LIBRARY"
+            ],
+            "title": "Active Mode",
+            "type": "string"
+          },
+          "livekit_dispatched": {
+            "title": "Livekit Dispatched",
+            "type": "boolean"
+          },
+          "room_id": {
+            "format": "uuid",
+            "title": "Room Id",
+            "type": "string"
+          },
+          "switched_at_ms": {
+            "title": "Switched At Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "room_id",
+          "active_mode",
+          "livekit_dispatched",
+          "switched_at_ms"
+        ],
+        "title": "SwitchRoomModeResponse",
+        "type": "object"
       },
       "TicketListResponse": {
         "properties": {
@@ -3616,6 +5225,307 @@
         ]
       }
     },
+    "/api/v1/forge/prs/{pr_id}/rubric": {
+      "post": {
+        "description": "Attach inline faculty/mentor rubric to PR diff and mint CI_ASSIGNMENT_PASS.",
+        "operationId": "pr_rubric_route_api_v1_forge_prs__pr_id__rubric_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pr_id",
+            "required": true,
+            "schema": {
+              "title": "Pr Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrRubricRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrRubricResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pr Rubric Route",
+        "tags": [
+          "forge"
+        ]
+      }
+    },
+    "/api/v1/forge/repos": {
+      "get": {
+        "description": "List IST Forge repositories and verified Proof-of-Work artifacts.",
+        "operationId": "list_forge_workspace_route_api_v1_forge_repos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgeWorkspaceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Forge Workspace Route",
+        "tags": [
+          "forge"
+        ]
+      }
+    },
+    "/api/v1/forge/repos/provision": {
+      "post": {
+        "description": "Auto-provision a Forgejo v15 repository with branch protection and webhook.",
+        "operationId": "provision_repo_route_api_v1_forge_repos_provision_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionRepoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositorySummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Provision Repo Route",
+        "tags": [
+          "forge"
+        ]
+      }
+    },
+    "/api/v1/forge/repos/{repo_id}/grade": {
+      "post": {
+        "description": "Run isolated CI submission inside Firecracker (prod) or Hardened Docker (dev).",
+        "operationId": "sandbox_grade_route_api_v1_forge_repos__repo_id__grade_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Repo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxGradeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxGradeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sandbox Grade Route",
+        "tags": [
+          "forge"
+        ]
+      }
+    },
+    "/api/v1/forge/repos/{repo_id}/mirror": {
+      "post": {
+        "description": "Encrypt scoped GitHub PAT and mirror IST Forge repository publicly.",
+        "operationId": "mirror_github_route_api_v1_forge_repos__repo_id__mirror_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Repo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubMirrorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubMirrorResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mirror Github Route",
+        "tags": [
+          "forge"
+        ]
+      }
+    },
+    "/api/v1/forge/webhooks": {
+      "post": {
+        "description": "Ingest HMAC-SHA256 signed Forgejo webhooks with 24h Valkey delivery deduplication.",
+        "operationId": "forge_webhook_route_api_v1_forge_webhooks_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Forgejo-Signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forgejo-Signature"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forgejo-Delivery",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forgejo-Delivery"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forgejo-Event",
+            "required": false,
+            "schema": {
+              "default": "push",
+              "title": "X-Forgejo-Event",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgeWebhookAckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forge Webhook Route",
+        "tags": [
+          "forge"
+        ]
+      }
+    },
     "/api/v1/identity/anon-token/issue": {
       "post": {
         "description": "Sign an RSABSSA-SHA384-PSS blinded token commitment (max 1 per student per cycle).",
@@ -4575,6 +6485,739 @@
         ]
       }
     },
+    "/api/v1/pulse/feed": {
+      "get": {
+        "description": "Return DPDP-safe, Exam-Lens-filtered cross-campus Pulse feed.",
+        "operationId": "get_pulse_feed_route_api_v1_pulse_feed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "campus",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Campus"
+            }
+          },
+          {
+            "in": "query",
+            "name": "guild_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Guild Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "post_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Post Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lens",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/WorkspaceLens"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lens"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "default": "chronological",
+              "title": "Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PulseFeedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pulse Feed Route",
+        "tags": [
+          "pulse"
+        ]
+      }
+    },
+    "/api/v1/pulse/guilds": {
+      "get": {
+        "description": "List cross-campus engineering Guilds (DPDP PULSE_SOCIAL gated).",
+        "operationId": "list_guilds_route_api_v1_pulse_guilds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Guilds Route",
+        "tags": [
+          "pulse"
+        ]
+      },
+      "post": {
+        "description": "Create a cross-campus Guild (DPDP PULSE_SOCIAL gated).",
+        "operationId": "create_guild_route_api_v1_pulse_guilds_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGuildRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Guild Route",
+        "tags": [
+          "pulse"
+        ]
+      }
+    },
+    "/api/v1/pulse/guilds/{guild_id}/join": {
+      "post": {
+        "description": "Join a cross-campus Guild (DPDP PULSE_SOCIAL gated).",
+        "operationId": "join_guild_route_api_v1_pulse_guilds__guild_id__join_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "guild_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Guild Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join Guild Route",
+        "tags": [
+          "pulse"
+        ]
+      }
+    },
+    "/api/v1/pulse/matchmaking": {
+      "get": {
+        "description": "pgvector 0.8.7 iterative HNSW matchmaking (zero profiling for minors).",
+        "operationId": "pulse_matchmaking_route_api_v1_pulse_matchmaking_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "distributed systems python react",
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PulseMatchmakingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pulse Matchmaking Route",
+        "tags": [
+          "pulse"
+        ]
+      }
+    },
+    "/api/v1/pulse/posts": {
+      "post": {
+        "description": "Publish a typed IST Pulse post and fan out to Valkey Guild feeds.",
+        "operationId": "create_pulse_post_route_api_v1_pulse_posts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePulsePostRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PulsePostSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Pulse Post Route",
+        "tags": [
+          "pulse"
+        ]
+      }
+    },
+    "/api/v1/rooms": {
+      "get": {
+        "description": "List active Multi-Mode Live Rooms (DPDP LIVE_ROOMS gated).",
+        "operationId": "list_rooms_route_api_v1_rooms_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Rooms Route",
+        "tags": [
+          "rooms"
+        ]
+      },
+      "post": {
+        "description": "Create LiveKit + Hocuspocus 4.9.0 Live Room and return signed session tokens.",
+        "operationId": "create_room_route_api_v1_rooms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoomRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomJoinResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Room Route",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/clock": {
+      "get": {
+        "description": "Get authoritative Valkey Master Clock + server_now_ms for 3-ping RTT alignment.",
+        "operationId": "get_room_clock_route_api_v1_rooms__room_id__clock_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomClockStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Room Clock Route",
+        "tags": [
+          "rooms"
+        ]
+      },
+      "post": {
+        "description": "Update Valkey room:clock:{room_id} for Karaoke or Study Pomodoro sync.",
+        "operationId": "update_room_clock_route_api_v1_rooms__room_id__clock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomClockUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomClockStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Room Clock Route",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/join": {
+      "post": {
+        "description": "Mint Stage/Audience LiveKit JWT + Hocuspocus Ed25519 room token.",
+        "operationId": "join_room_route_api_v1_rooms__room_id__join_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomJoinResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join Room Route",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/karaoke/queue": {
+      "get": {
+        "description": "List Karaoke/Jam stage singer queue.",
+        "operationId": "list_karaoke_queue_route_api_v1_rooms__room_id__karaoke_queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaraokeQueueResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Karaoke Queue Route",
+        "tags": [
+          "rooms"
+        ]
+      },
+      "post": {
+        "description": "Add track to Karaoke/Jam stage queue.",
+        "operationId": "add_karaoke_queue_route_api_v1_rooms__room_id__karaoke_queue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KaraokeQueueAddRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KaraokeQueueItemSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Karaoke Queue Route",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/karaoke/stage/{item_id}/activate": {
+      "post": {
+        "description": "Promote queued singer to Stage and start Valkey Master Clock.",
+        "operationId": "activate_karaoke_stage_route_api_v1_rooms__room_id__karaoke_stage__item_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomClockStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate Karaoke Stage Route",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
+    "/api/v1/rooms/{room_id}/mode": {
+      "patch": {
+        "description": "Atomically swap active_mode and broadcast over LiveKit DataChannel & Valkey.",
+        "operationId": "switch_room_mode_route_api_v1_rooms__room_id__mode_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchRoomModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchRoomModeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Room Mode Route",
+        "tags": [
+          "rooms"
+        ]
+      }
+    },
     "/api/v1/storage/presign-upload": {
       "post": {
         "description": "Issue a short-lived presigned PUT URL against RustFS (dev) or AWS S3 ap-south-1.",
@@ -4686,6 +7329,116 @@
         "summary": "Ops Sla Radar Sse",
         "tags": [
           "ops"
+        ]
+      }
+    },
+    "/sse/v1/pulse/stream": {
+      "get": {
+        "description": "Stream real-time Pulse fan-out events while muting non-academic events in EXAM_FOCUS.",
+        "operationId": "pulse_events_sse_sse_v1_pulse_stream_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_events",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Events"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pulse Events Sse",
+        "tags": [
+          "pulse"
+        ]
+      }
+    },
+    "/sse/v1/rooms/{room_id}/events": {
+      "get": {
+        "description": "SSE stream pushing mode switches, clock sync, and stage updates in < 100ms.",
+        "operationId": "room_events_sse_sse_v1_rooms__room_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Room Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_events",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Events"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Room Events Sse",
+        "tags": [
+          "rooms"
         ]
       }
     }

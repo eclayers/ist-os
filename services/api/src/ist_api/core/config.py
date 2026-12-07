@@ -15,7 +15,13 @@ class Settings(BaseSettings):
 
     service_name: str = "ist-api"
     environment: str = "development"
-    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver", "*.ist.edu.in"]
+    allowed_hosts: list[str] = [
+        "localhost",
+        "127.0.0.1",
+        "host.docker.internal",
+        "testserver",
+        "*.ist.edu.in",
+    ]
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     # Runtime services MUST use non-superuser roles via PgBouncer (:6432);
@@ -72,6 +78,27 @@ class Settings(BaseSettings):
     temporal_namespace: str = "default"
     temporal_task_queue: str = "ist-os-main"
 
+    # Phase 4A: IST Forge (Forgejo v15.0.12 LTS + Firecracker v1.18 / Hardened Docker Parity)
+    forgejo_base_url: str = "http://localhost:3001"
+    forgejo_admin_user: str = "ist_forge_admin"
+    forgejo_admin_password: str = "IstForgeDevAdmin!2026"
+    forgejo_admin_token: str | None = None
+    forgejo_webhook_secret: str = "ist_dev_forgejo_webhook_secret_change_me"
+    forgejo_webhook_target_url: str = "http://host.docker.internal:8000/api/v1/forge/webhooks"
+    sandbox_driver: Literal["firecracker", "docker"] = "docker"
+    firecracker_runner_endpoint: str | None = None
+    sandbox_docker_image: str = "python:3.13-alpine"
+    sandbox_timeout_sec: int = 15
+    github_pat_kms_key_id: str | None = None
+    github_pat_dev_key_b64: str | None = None
+
+    # Phase 4A: LiveKit v1.9.12 SFU & Hocuspocus 4.9.0 CRDT
+    livekit_url: str = "http://localhost:7880"
+    livekit_ws_url: str = "ws://localhost:7880"
+    livekit_api_key: str = "devkey"
+    livekit_api_secret: str = "secret_ist_os_dev_livekit_key_32chars"
+    yjs_ws_urls: list[str] = ["ws://localhost:1234", "ws://localhost:1236"]
+
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> Settings:
         if self.environment == "production":
@@ -83,6 +110,16 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires IST_ANON_RSA_PRIVATE_KEY_PEM.")
             if self.s3_secret_key == "ist_rustfs_dev_secret_key_change_me":
                 raise ValueError("Production cannot use default dev S3 secret key.")
+            if self.sandbox_driver != "firecracker":
+                raise ValueError("Production requires Firecracker v1.18 microVM sandbox driver.")
+            if not self.firecracker_runner_endpoint:
+                raise ValueError("Production requires IST_FIRECRACKER_RUNNER_ENDPOINT.")
+            if self.forgejo_webhook_secret == "ist_dev_forgejo_webhook_secret_change_me":
+                raise ValueError("Production cannot use default Forgejo webhook secret.")
+            if not self.github_pat_kms_key_id:
+                raise ValueError("Production requires IST_GITHUB_PAT_KMS_KEY_ID in ap-south-1.")
+            if self.livekit_api_secret == "secret_ist_os_dev_livekit_key_32chars":
+                raise ValueError("Production cannot use default LiveKit API secret.")
         return self
 
 

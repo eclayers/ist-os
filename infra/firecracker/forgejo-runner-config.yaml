@@ -1,0 +1,21 @@
+# Forgejo Runner v13.1 Production Config (AWS EC2 Nitro Metal + Firecracker v1.18)
+log:
+  level: info
+
+runner:
+  file: /var/lib/forgejo-runner/.runner
+  capacity: 16
+  timeout: 90s
+  shutdown_timeout: 15s
+  insecure: false
+  fetch_timeout: 5s
+  fetch_interval: 2s
+  labels:
+    - "ist-firecracker-v1.18:host"
+
+cache:
+  enabled: true
+  dir: /var/cache/forgejo-runner
+
+host:
+  workdir_parent: /var/lib/firecracker-sandboxes

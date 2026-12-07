@@ -13,6 +13,8 @@ from ist_workers.outbox_relay import OutboxRelayWorker
 from ist_workers.workflows import (
     ApprovalDAGWorkflow,
     CertificateMintWorkflow,
+    ForgeGitHubMirrorWorkflow,
+    ForgeWebhookIngestWorkflow,
     TicketSLAWorkflow,
 )
 
@@ -51,7 +53,13 @@ async def run_worker_and_relay() -> None:
     worker = Worker(
         client,
         task_queue=w_settings.task_queue,
-        workflows=[ApprovalDAGWorkflow, TicketSLAWorkflow, CertificateMintWorkflow],
+        workflows=[
+            ApprovalDAGWorkflow,
+            TicketSLAWorkflow,
+            CertificateMintWorkflow,
+            ForgeWebhookIngestWorkflow,
+            ForgeGitHubMirrorWorkflow,
+        ],
         activities=[
             activities.notify_approver_node,
             activities.release_venue_booking_and_cancel_event,
@@ -59,6 +67,8 @@ async def run_worker_and_relay() -> None:
             activities.escalate_ticket_80pct,
             activities.escalate_ticket_100pct,
             activities.mint_checked_in_certificates,
+            activities.ingest_forge_webhook_activity,
+            activities.mirror_repo_to_github_activity,
         ],
     )
 

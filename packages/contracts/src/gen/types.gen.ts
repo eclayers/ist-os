@@ -725,6 +725,99 @@ export type CreateEventResponse = {
 };
 
 /**
+ * CreateGuildRequest
+ * Create a cross-campus engineering or creative Guild.
+ */
+export type CreateGuildRequest = {
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Forge Org Slug
+     */
+    forge_org_slug?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Slug
+     */
+    slug: string;
+};
+
+/**
+ * CreatePulsePostRequest
+ * Publish a typed builder post onto IST Pulse.
+ */
+export type CreatePulsePostRequest = {
+    /**
+     * Body Md
+     */
+    body_md: string;
+    /**
+     * Guild Id
+     */
+    guild_id?: string | null;
+    /**
+     * Is Academic Safe
+     */
+    is_academic_safe?: boolean;
+    /**
+     * Is Cross Campus
+     */
+    is_cross_campus?: boolean;
+    /**
+     * Lfb Roles Needed
+     */
+    lfb_roles_needed?: Array<string>;
+    /**
+     * Linked Repo Id
+     */
+    linked_repo_id?: string | null;
+    /**
+     * Live Demo Url
+     */
+    live_demo_url?: string | null;
+    /**
+     * Post Type
+     */
+    post_type: 'SHIPPED' | 'TEARDOWN_TIL' | 'LOOKING_FOR_BUILDERS' | 'CAMPUS_CULTURE';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * CreateRoomRequest
+ * Create a Multi-Mode Live Room backed by LiveKit v1.9 + Hocuspocus 4.9.0.
+ */
+export type CreateRoomRequest = {
+    /**
+     * Active Mode
+     */
+    active_mode?: 'BUILD' | 'KARAOKE_JAM' | 'GAMING' | 'STUDY_LIBRARY';
+    /**
+     * Guild Id
+     */
+    guild_id?: string | null;
+    /**
+     * Is Cross Campus
+     */
+    is_cross_campus?: boolean;
+    /**
+     * Slug
+     */
+    slug?: string | null;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * CreateTicketRequest
  */
 export type CreateTicketRequest = {
@@ -1077,6 +1170,128 @@ export type ExemptionRequestResponse = {
 };
 
 /**
+ * ForgeWebhookAckResponse
+ * 202 Accepted acknowledgement for HMAC-verified Forgejo webhooks.
+ */
+export type ForgeWebhookAckResponse = {
+    /**
+     * Delivery Id
+     */
+    delivery_id: string;
+    /**
+     * Event Type
+     */
+    event_type: string;
+    /**
+     * Status
+     */
+    status: 'accepted' | 'duplicate';
+};
+
+/**
+ * ForgeWorkspaceResponse
+ * Caller's IST Forge repositories and verified PoW artifacts.
+ */
+export type ForgeWorkspaceResponse = {
+    /**
+     * Pow Artifacts
+     */
+    pow_artifacts: Array<PowArtifactSummary>;
+    /**
+     * Repositories
+     */
+    repositories: Array<RepositorySummary>;
+};
+
+/**
+ * GitHubMirrorRequest
+ * 1-click public GitHub mirror configuration with scoped personal access token.
+ */
+export type GitHubMirrorRequest = {
+    /**
+     * Github Pat
+     */
+    github_pat: string;
+    /**
+     * Github Repo Url
+     */
+    github_repo_url: string;
+};
+
+/**
+ * GitHubMirrorResponse
+ * Mirror status response (encrypted PAT is strictly write-only).
+ */
+export type GitHubMirrorResponse = {
+    /**
+     * Github Mirror Url
+     */
+    github_mirror_url: string;
+    /**
+     * Queued
+     */
+    queued: boolean;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Visibility
+     */
+    visibility: 'PRIVATE' | 'CAMPUS' | 'CROSS_CAMPUS' | 'PUBLIC_MIRROR';
+};
+
+/**
+ * GuildListResponse
+ * List of cross-campus Guilds.
+ */
+export type GuildListResponse = {
+    /**
+     * Guilds
+     */
+    guilds: Array<GuildSummary>;
+};
+
+/**
+ * GuildSummary
+ * Cross-campus Guild summary.
+ */
+export type GuildSummary = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Forge Org Slug
+     */
+    forge_org_slug: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Member
+     */
+    is_member: boolean;
+    /**
+     * Member Count
+     */
+    member_count: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Slug
+     */
+    slug: string;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -1142,6 +1357,122 @@ export type JitCheckResponse = {
 };
 
 /**
+ * KaraokeQueueAddRequest
+ * Enqueue a song into Karaoke/Jam stage queue.
+ */
+export type KaraokeQueueAddRequest = {
+    /**
+     * Artist
+     */
+    artist?: string;
+    /**
+     * Duration Ms
+     */
+    duration_ms?: number;
+    /**
+     * Track Id
+     */
+    track_id: string;
+    /**
+     * Track Title
+     */
+    track_title: string;
+};
+
+/**
+ * KaraokeQueueItemSummary
+ * Karaoke stage queue entry.
+ */
+export type KaraokeQueueItemSummary = {
+    /**
+     * Artist
+     */
+    artist: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Display Name
+     */
+    display_name: string;
+    /**
+     * Duration Ms
+     */
+    duration_ms: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Room Id
+     */
+    room_id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Track Id
+     */
+    track_id: string;
+    /**
+     * Track Title
+     */
+    track_title: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * KaraokeQueueResponse
+ * Current Karaoke/Jam queue for a room.
+ */
+export type KaraokeQueueResponse = {
+    /**
+     * Items
+     */
+    items: Array<KaraokeQueueItemSummary>;
+    /**
+     * Room Id
+     */
+    room_id: string;
+};
+
+/**
+ * LinkedForgeTelemetry
+ * Live IST Forge repository & CI telemetry attached to Pulse builder cards.
+ */
+export type LinkedForgeTelemetry = {
+    /**
+     * Ci Score Pct
+     */
+    ci_score_pct: string | null;
+    /**
+     * Latest Ci Status
+     */
+    latest_ci_status: string | null;
+    /**
+     * Latest Commit Sha
+     */
+    latest_commit_sha: string | null;
+    /**
+     * Repo Full Name
+     */
+    repo_full_name: string;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
  * LogoutRequest
  */
 export type LogoutRequest = {
@@ -1201,6 +1532,33 @@ export type MarkSource = 'QR_BLE' | 'QR_WIFI' | 'OFFLINE_SYNC' | 'FACULTY_MANUAL
  * Canonical attendance record status enum.
  */
 export type MarkStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'ON_DUTY' | 'MEDICAL_EXCUSED';
+
+/**
+ * MatchmakingCandidate
+ * pgvector 0.8.7 iterative HNSW cross-campus matchmaking recommendation.
+ */
+export type MatchmakingCandidate = {
+    /**
+     * Content Text
+     */
+    content_text: string;
+    /**
+     * Section Title
+     */
+    section_title: string;
+    /**
+     * Similarity Score
+     */
+    similarity_score: number;
+    /**
+     * Source Id
+     */
+    source_id: string;
+    /**
+     * Source Type
+     */
+    source_type: string;
+};
 
 /**
  * NudgeUnreadResponse
@@ -1376,6 +1734,113 @@ export type PasskeyVerifyRequest = {
 };
 
 /**
+ * PowArtifactSummary
+ * Verified Proof-of-Work artifact feeding IST Pulse & builder profiles.
+ */
+export type PowArtifactSummary = {
+    /**
+     * Artifact Type
+     */
+    artifact_type: string;
+    /**
+     * Campus Id
+     */
+    campus_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Recruiter Visible
+     */
+    recruiter_visible: boolean;
+    /**
+     * Skills Extracted
+     */
+    skills_extracted: Array<string>;
+    /**
+     * Source Ref Id
+     */
+    source_ref_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Verified At
+     */
+    verified_at: string;
+};
+
+/**
+ * PrRubricRequest
+ * Faculty / Industry Mentor inline PR rubric grading request.
+ */
+export type PrRubricRequest = {
+    /**
+     * Criteria
+     */
+    criteria?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Feedback Md
+     */
+    feedback_md: string;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Rubric Score Pct
+     */
+    rubric_score_pct: number | string;
+    /**
+     * Skills
+     */
+    skills?: Array<string>;
+    /**
+     * Student User Id
+     */
+    student_user_id?: string | null;
+};
+
+/**
+ * PrRubricResponse
+ * Recorded faculty PR rubric + minted CI_ASSIGNMENT_PASS PoW artifact.
+ */
+export type PrRubricResponse = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Pow Artifact Id
+     */
+    pow_artifact_id: string;
+    /**
+     * Pr Number
+     */
+    pr_number: number;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Rubric Id
+     */
+    rubric_id: string;
+    /**
+     * Rubric Score Pct
+     */
+    rubric_score_pct: string;
+};
+
+/**
  * PresignUploadRequest
  */
 export type PresignUploadRequest = {
@@ -1416,6 +1881,143 @@ export type PresignUploadResponse = {
 };
 
 /**
+ * ProvisionRepoRequest
+ * Request to auto-provision a headless Forgejo v15 repository.
+ */
+export type ProvisionRepoRequest = {
+    /**
+     * Course Id
+     */
+    course_id?: string | null;
+    /**
+     * Description
+     */
+    description?: string;
+    /**
+     * Repo Name
+     */
+    repo_name: string;
+    /**
+     * Template Slug
+     */
+    template_slug?: string;
+    /**
+     * Visibility
+     */
+    visibility?: 'PRIVATE' | 'CAMPUS' | 'CROSS_CAMPUS' | 'PUBLIC_MIRROR';
+};
+
+/**
+ * PulseFeedResponse
+ * DPDP-compliant, Exam-Lens-aware Pulse feed response.
+ */
+export type PulseFeedResponse = {
+    /**
+     * Behavioral Profiling Active
+     */
+    behavioral_profiling_active: boolean;
+    /**
+     * Cached Post Ids Count
+     */
+    cached_post_ids_count: number;
+    /**
+     * Exam Focus Muted
+     */
+    exam_focus_muted: boolean;
+    /**
+     * Posts
+     */
+    posts: Array<PulsePostSummary>;
+    /**
+     * Ranking Mode
+     */
+    ranking_mode: 'CHRONOLOGICAL_ONLY' | 'VECTOR_ITERATIVE';
+};
+
+/**
+ * PulseMatchmakingResponse
+ * Cross-campus LFB & Guild matchmaking results (strictly disabled for minors).
+ */
+export type PulseMatchmakingResponse = {
+    /**
+     * Behavioral Profiling Active
+     */
+    behavioral_profiling_active: boolean;
+    /**
+     * Candidates
+     */
+    candidates: Array<MatchmakingCandidate>;
+    /**
+     * Ranking Mode
+     */
+    ranking_mode: 'CHRONOLOGICAL_ONLY' | 'VECTOR_ITERATIVE';
+};
+
+/**
+ * PulsePostSummary
+ * Typed IST Pulse post card with optional attached Forge telemetry.
+ */
+export type PulsePostSummary = {
+    /**
+     * Author Campus Code
+     */
+    author_campus_code: string;
+    /**
+     * Author Display Name
+     */
+    author_display_name: string;
+    /**
+     * Author Id
+     */
+    author_id: string;
+    /**
+     * Body Md
+     */
+    body_md: string;
+    /**
+     * Campus Id
+     */
+    campus_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    forge_telemetry?: LinkedForgeTelemetry | null;
+    /**
+     * Guild Id
+     */
+    guild_id: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Academic Safe
+     */
+    is_academic_safe: boolean;
+    /**
+     * Is Cross Campus
+     */
+    is_cross_campus: boolean;
+    /**
+     * Lfb Roles Needed
+     */
+    lfb_roles_needed: Array<string>;
+    /**
+     * Linked Repo Id
+     */
+    linked_repo_id: string | null;
+    /**
+     * Post Type
+     */
+    post_type: 'SHIPPED' | 'TEARDOWN_TIL' | 'LOOKING_FOR_BUILDERS' | 'CAMPUS_CULTURE';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * RefreshTokenRequest
  */
 export type RefreshTokenRequest = {
@@ -1423,6 +2025,69 @@ export type RefreshTokenRequest = {
      * Refresh Token
      */
     refresh_token?: string | null;
+};
+
+/**
+ * RepositorySummary
+ * Repository telemetry card (never exposes encrypted PAT secrets).
+ */
+export type RepositorySummary = {
+    /**
+     * Campus Id
+     */
+    campus_id: string;
+    /**
+     * Ci Score Pct
+     */
+    ci_score_pct: string | null;
+    /**
+     * Course Id
+     */
+    course_id: string | null;
+    /**
+     * Default Branch
+     */
+    default_branch: string;
+    /**
+     * Forgejo Repo Id
+     */
+    forgejo_repo_id: number;
+    /**
+     * Github Mirror Url
+     */
+    github_mirror_url: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Latest Ci Status
+     */
+    latest_ci_status: ('PENDING' | 'PASSED' | 'FAILED') | null;
+    /**
+     * Latest Commit Sha
+     */
+    latest_commit_sha: string | null;
+    /**
+     * Owner User Id
+     */
+    owner_user_id: string | null;
+    /**
+     * Repo Full Name
+     */
+    repo_full_name: string;
+    /**
+     * Template Slug
+     */
+    template_slug: string | null;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Visibility
+     */
+    visibility: 'PRIVATE' | 'CAMPUS' | 'CROSS_CAMPUS' | 'PUBLIC_MIRROR';
 };
 
 /**
@@ -1514,6 +2179,279 @@ export type ResolvedTimetableEntry = {
  * Canonical 8-tier RBAC roles across IST OS.
  */
 export type RoleTier = 'STUDENT' | 'CR_LEAD' | 'FACULTY' | 'INDUSTRY_MENTOR' | 'CAMPUS_OPS' | 'HOD_DEAN' | 'EXEC_MANAGEMENT' | 'EXTERNAL_SCOPED';
+
+/**
+ * RoomClockStateResponse
+ * Server-authoritative Valkey Master-Clock state with server_now_ms for RTT skew sync.
+ */
+export type RoomClockStateResponse = {
+    /**
+     * Active Singer Id
+     */
+    active_singer_id?: string | null;
+    /**
+     * Mode
+     */
+    mode: 'BUILD' | 'KARAOKE_JAM' | 'GAMING' | 'STUDY_LIBRARY';
+    /**
+     * Offset Ms
+     */
+    offset_ms?: number;
+    /**
+     * Pomodoro Duration Ms
+     */
+    pomodoro_duration_ms?: number;
+    /**
+     * Pomodoro Phase
+     */
+    pomodoro_phase?: 'FOCUS_25' | 'BREAK_5' | 'FOCUS_50' | 'BREAK_10';
+    /**
+     * Room Id
+     */
+    room_id: string;
+    /**
+     * Server Now Ms
+     */
+    server_now_ms: number;
+    /**
+     * Started At Ms
+     */
+    started_at_ms?: number;
+    /**
+     * State
+     */
+    state: 'STOPPED' | 'PLAYING' | 'PAUSED';
+    /**
+     * Track Id
+     */
+    track_id?: string | null;
+    /**
+     * Track Title
+     */
+    track_title?: string | null;
+};
+
+/**
+ * RoomClockUpdateRequest
+ * Update Valkey Master Clock for Karaoke backing track or Study Pomodoro.
+ */
+export type RoomClockUpdateRequest = {
+    /**
+     * Offset Ms
+     */
+    offset_ms?: number;
+    /**
+     * Pomodoro Duration Ms
+     */
+    pomodoro_duration_ms?: number;
+    /**
+     * Pomodoro Phase
+     */
+    pomodoro_phase?: 'FOCUS_25' | 'BREAK_5' | 'FOCUS_50' | 'BREAK_10';
+    /**
+     * State
+     */
+    state?: 'STOPPED' | 'PLAYING' | 'PAUSED';
+    /**
+     * Track Id
+     */
+    track_id?: string | null;
+    /**
+     * Track Title
+     */
+    track_title?: string | null;
+};
+
+/**
+ * RoomJoinResponse
+ * Credentials & endpoints to connect to LiveKit SFU and Hocuspocus 4.9.0 CRDT.
+ */
+export type RoomJoinResponse = {
+    /**
+     * Can Publish
+     */
+    can_publish: boolean;
+    clock: RoomClockStateResponse;
+    /**
+     * Hocuspocus Token
+     */
+    hocuspocus_token: string;
+    /**
+     * Hocuspocus Ws Urls
+     */
+    hocuspocus_ws_urls: Array<string>;
+    /**
+     * Is Stage Performer
+     */
+    is_stage_performer: boolean;
+    /**
+     * Livekit Token
+     */
+    livekit_token: string;
+    /**
+     * Livekit Ws Url
+     */
+    livekit_ws_url: string;
+    room: RoomSummary;
+};
+
+/**
+ * RoomListResponse
+ * List of active campus & cross-campus Live Rooms.
+ */
+export type RoomListResponse = {
+    /**
+     * Rooms
+     */
+    rooms: Array<RoomSummary>;
+};
+
+/**
+ * RoomSummary
+ * Live Room metadata record.
+ */
+export type RoomSummary = {
+    /**
+     * Active Mode
+     */
+    active_mode: 'BUILD' | 'KARAOKE_JAM' | 'GAMING' | 'STUDY_LIBRARY';
+    /**
+     * Campus Id
+     */
+    campus_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Guild Id
+     */
+    guild_id: string | null;
+    /**
+     * Host User Id
+     */
+    host_user_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Is Cross Campus
+     */
+    is_cross_campus: boolean;
+    /**
+     * Livekit Room Name
+     */
+    livekit_room_name: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * SandboxGradeRequest
+ * Trigger isolated CI grading run inside Firecracker (prod) or Hardened Docker (dev).
+ */
+export type SandboxGradeRequest = {
+    /**
+     * Script Source
+     */
+    script_source: string;
+    /**
+     * Skills
+     */
+    skills?: Array<string>;
+    /**
+     * Timeout Sec
+     */
+    timeout_sec?: number;
+};
+
+/**
+ * SandboxGradeResponse
+ * Result of isolated sandbox grading execution.
+ */
+export type SandboxGradeResponse = {
+    /**
+     * Driver
+     */
+    driver: string;
+    /**
+     * Duration Ms
+     */
+    duration_ms: number;
+    /**
+     * Exit Code
+     */
+    exit_code: number;
+    /**
+     * Pow Artifact Id
+     */
+    pow_artifact_id?: string | null;
+    /**
+     * Repository Id
+     */
+    repository_id: string;
+    /**
+     * Status
+     */
+    status: 'PASSED' | 'FAILED';
+    /**
+     * Stderr
+     */
+    stderr: string;
+    /**
+     * Stdout
+     */
+    stdout: string;
+    /**
+     * Timed Out
+     */
+    timed_out: boolean;
+};
+
+/**
+ * SwitchRoomModeRequest
+ * Atomically swap active_mode (BUILD / KARAOKE_JAM / GAMING / STUDY_LIBRARY).
+ */
+export type SwitchRoomModeRequest = {
+    /**
+     * Active Mode
+     */
+    active_mode: 'BUILD' | 'KARAOKE_JAM' | 'GAMING' | 'STUDY_LIBRARY';
+};
+
+/**
+ * SwitchRoomModeResponse
+ * Updated room mode broadcast state.
+ */
+export type SwitchRoomModeResponse = {
+    /**
+     * Active Mode
+     */
+    active_mode: 'BUILD' | 'KARAOKE_JAM' | 'GAMING' | 'STUDY_LIBRARY';
+    /**
+     * Livekit Dispatched
+     */
+    livekit_dispatched: boolean;
+    /**
+     * Room Id
+     */
+    room_id: string;
+    /**
+     * Switched At Ms
+     */
+    switched_at_ms: number;
+};
 
 /**
  * TicketListResponse
@@ -2264,6 +3202,176 @@ export type AttendanceSimulatorRouteApiV1AttendanceSimulatorGetResponses = {
 
 export type AttendanceSimulatorRouteApiV1AttendanceSimulatorGetResponse = AttendanceSimulatorRouteApiV1AttendanceSimulatorGetResponses[keyof AttendanceSimulatorRouteApiV1AttendanceSimulatorGetResponses];
 
+export type PrRubricRouteApiV1ForgePrsPrIdRubricPostData = {
+    body: PrRubricRequest;
+    path: {
+        /**
+         * Pr Id
+         */
+        pr_id: number;
+    };
+    query?: never;
+    url: '/api/v1/forge/prs/{pr_id}/rubric';
+};
+
+export type PrRubricRouteApiV1ForgePrsPrIdRubricPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PrRubricRouteApiV1ForgePrsPrIdRubricPostError = PrRubricRouteApiV1ForgePrsPrIdRubricPostErrors[keyof PrRubricRouteApiV1ForgePrsPrIdRubricPostErrors];
+
+export type PrRubricRouteApiV1ForgePrsPrIdRubricPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PrRubricResponse;
+};
+
+export type PrRubricRouteApiV1ForgePrsPrIdRubricPostResponse = PrRubricRouteApiV1ForgePrsPrIdRubricPostResponses[keyof PrRubricRouteApiV1ForgePrsPrIdRubricPostResponses];
+
+export type ListForgeWorkspaceRouteApiV1ForgeReposGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/forge/repos';
+};
+
+export type ListForgeWorkspaceRouteApiV1ForgeReposGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ForgeWorkspaceResponse;
+};
+
+export type ListForgeWorkspaceRouteApiV1ForgeReposGetResponse = ListForgeWorkspaceRouteApiV1ForgeReposGetResponses[keyof ListForgeWorkspaceRouteApiV1ForgeReposGetResponses];
+
+export type ProvisionRepoRouteApiV1ForgeReposProvisionPostData = {
+    body: ProvisionRepoRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/forge/repos/provision';
+};
+
+export type ProvisionRepoRouteApiV1ForgeReposProvisionPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ProvisionRepoRouteApiV1ForgeReposProvisionPostError = ProvisionRepoRouteApiV1ForgeReposProvisionPostErrors[keyof ProvisionRepoRouteApiV1ForgeReposProvisionPostErrors];
+
+export type ProvisionRepoRouteApiV1ForgeReposProvisionPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RepositorySummary;
+};
+
+export type ProvisionRepoRouteApiV1ForgeReposProvisionPostResponse = ProvisionRepoRouteApiV1ForgeReposProvisionPostResponses[keyof ProvisionRepoRouteApiV1ForgeReposProvisionPostResponses];
+
+export type SandboxGradeRouteApiV1ForgeReposRepoIdGradePostData = {
+    body: SandboxGradeRequest;
+    path: {
+        /**
+         * Repo Id
+         */
+        repo_id: string;
+    };
+    query?: never;
+    url: '/api/v1/forge/repos/{repo_id}/grade';
+};
+
+export type SandboxGradeRouteApiV1ForgeReposRepoIdGradePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SandboxGradeRouteApiV1ForgeReposRepoIdGradePostError = SandboxGradeRouteApiV1ForgeReposRepoIdGradePostErrors[keyof SandboxGradeRouteApiV1ForgeReposRepoIdGradePostErrors];
+
+export type SandboxGradeRouteApiV1ForgeReposRepoIdGradePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: SandboxGradeResponse;
+};
+
+export type SandboxGradeRouteApiV1ForgeReposRepoIdGradePostResponse = SandboxGradeRouteApiV1ForgeReposRepoIdGradePostResponses[keyof SandboxGradeRouteApiV1ForgeReposRepoIdGradePostResponses];
+
+export type MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostData = {
+    body: GitHubMirrorRequest;
+    path: {
+        /**
+         * Repo Id
+         */
+        repo_id: string;
+    };
+    query?: never;
+    url: '/api/v1/forge/repos/{repo_id}/mirror';
+};
+
+export type MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostError = MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostErrors[keyof MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostErrors];
+
+export type MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: GitHubMirrorResponse;
+};
+
+export type MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostResponse = MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostResponses[keyof MirrorGithubRouteApiV1ForgeReposRepoIdMirrorPostResponses];
+
+export type ForgeWebhookRouteApiV1ForgeWebhooksPostData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Forgejo-Signature
+         */
+        'X-Forgejo-Signature'?: string | null;
+        /**
+         * X-Forgejo-Delivery
+         */
+        'X-Forgejo-Delivery'?: string | null;
+        /**
+         * X-Forgejo-Event
+         */
+        'X-Forgejo-Event'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/forge/webhooks';
+};
+
+export type ForgeWebhookRouteApiV1ForgeWebhooksPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ForgeWebhookRouteApiV1ForgeWebhooksPostError = ForgeWebhookRouteApiV1ForgeWebhooksPostErrors[keyof ForgeWebhookRouteApiV1ForgeWebhooksPostErrors];
+
+export type ForgeWebhookRouteApiV1ForgeWebhooksPostResponses = {
+    /**
+     * Successful Response
+     */
+    202: ForgeWebhookAckResponse;
+};
+
+export type ForgeWebhookRouteApiV1ForgeWebhooksPostResponse = ForgeWebhookRouteApiV1ForgeWebhooksPostResponses[keyof ForgeWebhookRouteApiV1ForgeWebhooksPostResponses];
+
 export type AnonTokenIssueRouteApiV1IdentityAnonTokenIssuePostData = {
     body: AnonTokenIssueRequest;
     path?: never;
@@ -2871,6 +3979,441 @@ export type ResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostResponses = {
 
 export type ResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostResponse = ResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostResponses[keyof ResolveTicketRouteApiV1OpsTicketsTicketIdResolvePostResponses];
 
+export type GetPulseFeedRouteApiV1PulseFeedGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Campus
+         */
+        campus?: string | null;
+        /**
+         * Guild Id
+         */
+        guild_id?: string | null;
+        /**
+         * Post Type
+         */
+        post_type?: string | null;
+        /**
+         * Lens
+         */
+        lens?: WorkspaceLens | null;
+        /**
+         * Mode
+         */
+        mode?: string;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/pulse/feed';
+};
+
+export type GetPulseFeedRouteApiV1PulseFeedGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPulseFeedRouteApiV1PulseFeedGetError = GetPulseFeedRouteApiV1PulseFeedGetErrors[keyof GetPulseFeedRouteApiV1PulseFeedGetErrors];
+
+export type GetPulseFeedRouteApiV1PulseFeedGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PulseFeedResponse;
+};
+
+export type GetPulseFeedRouteApiV1PulseFeedGetResponse = GetPulseFeedRouteApiV1PulseFeedGetResponses[keyof GetPulseFeedRouteApiV1PulseFeedGetResponses];
+
+export type ListGuildsRouteApiV1PulseGuildsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/pulse/guilds';
+};
+
+export type ListGuildsRouteApiV1PulseGuildsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuildListResponse;
+};
+
+export type ListGuildsRouteApiV1PulseGuildsGetResponse = ListGuildsRouteApiV1PulseGuildsGetResponses[keyof ListGuildsRouteApiV1PulseGuildsGetResponses];
+
+export type CreateGuildRouteApiV1PulseGuildsPostData = {
+    body: CreateGuildRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/pulse/guilds';
+};
+
+export type CreateGuildRouteApiV1PulseGuildsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateGuildRouteApiV1PulseGuildsPostError = CreateGuildRouteApiV1PulseGuildsPostErrors[keyof CreateGuildRouteApiV1PulseGuildsPostErrors];
+
+export type CreateGuildRouteApiV1PulseGuildsPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuildSummary;
+};
+
+export type CreateGuildRouteApiV1PulseGuildsPostResponse = CreateGuildRouteApiV1PulseGuildsPostResponses[keyof CreateGuildRouteApiV1PulseGuildsPostResponses];
+
+export type JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostData = {
+    body?: never;
+    path: {
+        /**
+         * Guild Id
+         */
+        guild_id: string;
+    };
+    query?: never;
+    url: '/api/v1/pulse/guilds/{guild_id}/join';
+};
+
+export type JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostError = JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostErrors[keyof JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostErrors];
+
+export type JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuildSummary;
+};
+
+export type JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostResponse = JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostResponses[keyof JoinGuildRouteApiV1PulseGuildsGuildIdJoinPostResponses];
+
+export type PulseMatchmakingRouteApiV1PulseMatchmakingGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/pulse/matchmaking';
+};
+
+export type PulseMatchmakingRouteApiV1PulseMatchmakingGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PulseMatchmakingRouteApiV1PulseMatchmakingGetError = PulseMatchmakingRouteApiV1PulseMatchmakingGetErrors[keyof PulseMatchmakingRouteApiV1PulseMatchmakingGetErrors];
+
+export type PulseMatchmakingRouteApiV1PulseMatchmakingGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PulseMatchmakingResponse;
+};
+
+export type PulseMatchmakingRouteApiV1PulseMatchmakingGetResponse = PulseMatchmakingRouteApiV1PulseMatchmakingGetResponses[keyof PulseMatchmakingRouteApiV1PulseMatchmakingGetResponses];
+
+export type CreatePulsePostRouteApiV1PulsePostsPostData = {
+    body: CreatePulsePostRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/pulse/posts';
+};
+
+export type CreatePulsePostRouteApiV1PulsePostsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreatePulsePostRouteApiV1PulsePostsPostError = CreatePulsePostRouteApiV1PulsePostsPostErrors[keyof CreatePulsePostRouteApiV1PulsePostsPostErrors];
+
+export type CreatePulsePostRouteApiV1PulsePostsPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: PulsePostSummary;
+};
+
+export type CreatePulsePostRouteApiV1PulsePostsPostResponse = CreatePulsePostRouteApiV1PulsePostsPostResponses[keyof CreatePulsePostRouteApiV1PulsePostsPostResponses];
+
+export type ListRoomsRouteApiV1RoomsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms';
+};
+
+export type ListRoomsRouteApiV1RoomsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomListResponse;
+};
+
+export type ListRoomsRouteApiV1RoomsGetResponse = ListRoomsRouteApiV1RoomsGetResponses[keyof ListRoomsRouteApiV1RoomsGetResponses];
+
+export type CreateRoomRouteApiV1RoomsPostData = {
+    body: CreateRoomRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rooms';
+};
+
+export type CreateRoomRouteApiV1RoomsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRoomRouteApiV1RoomsPostError = CreateRoomRouteApiV1RoomsPostErrors[keyof CreateRoomRouteApiV1RoomsPostErrors];
+
+export type CreateRoomRouteApiV1RoomsPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomJoinResponse;
+};
+
+export type CreateRoomRouteApiV1RoomsPostResponse = CreateRoomRouteApiV1RoomsPostResponses[keyof CreateRoomRouteApiV1RoomsPostResponses];
+
+export type GetRoomClockRouteApiV1RoomsRoomIdClockGetData = {
+    body?: never;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/clock';
+};
+
+export type GetRoomClockRouteApiV1RoomsRoomIdClockGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRoomClockRouteApiV1RoomsRoomIdClockGetError = GetRoomClockRouteApiV1RoomsRoomIdClockGetErrors[keyof GetRoomClockRouteApiV1RoomsRoomIdClockGetErrors];
+
+export type GetRoomClockRouteApiV1RoomsRoomIdClockGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomClockStateResponse;
+};
+
+export type GetRoomClockRouteApiV1RoomsRoomIdClockGetResponse = GetRoomClockRouteApiV1RoomsRoomIdClockGetResponses[keyof GetRoomClockRouteApiV1RoomsRoomIdClockGetResponses];
+
+export type UpdateRoomClockRouteApiV1RoomsRoomIdClockPostData = {
+    body: RoomClockUpdateRequest;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/clock';
+};
+
+export type UpdateRoomClockRouteApiV1RoomsRoomIdClockPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRoomClockRouteApiV1RoomsRoomIdClockPostError = UpdateRoomClockRouteApiV1RoomsRoomIdClockPostErrors[keyof UpdateRoomClockRouteApiV1RoomsRoomIdClockPostErrors];
+
+export type UpdateRoomClockRouteApiV1RoomsRoomIdClockPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomClockStateResponse;
+};
+
+export type UpdateRoomClockRouteApiV1RoomsRoomIdClockPostResponse = UpdateRoomClockRouteApiV1RoomsRoomIdClockPostResponses[keyof UpdateRoomClockRouteApiV1RoomsRoomIdClockPostResponses];
+
+export type JoinRoomRouteApiV1RoomsRoomIdJoinPostData = {
+    body?: never;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/join';
+};
+
+export type JoinRoomRouteApiV1RoomsRoomIdJoinPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type JoinRoomRouteApiV1RoomsRoomIdJoinPostError = JoinRoomRouteApiV1RoomsRoomIdJoinPostErrors[keyof JoinRoomRouteApiV1RoomsRoomIdJoinPostErrors];
+
+export type JoinRoomRouteApiV1RoomsRoomIdJoinPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomJoinResponse;
+};
+
+export type JoinRoomRouteApiV1RoomsRoomIdJoinPostResponse = JoinRoomRouteApiV1RoomsRoomIdJoinPostResponses[keyof JoinRoomRouteApiV1RoomsRoomIdJoinPostResponses];
+
+export type ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetData = {
+    body?: never;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/karaoke/queue';
+};
+
+export type ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetError = ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetErrors[keyof ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetErrors];
+
+export type ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: KaraokeQueueResponse;
+};
+
+export type ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetResponse = ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetResponses[keyof ListKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGetResponses];
+
+export type AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostData = {
+    body: KaraokeQueueAddRequest;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/karaoke/queue';
+};
+
+export type AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostError = AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostErrors[keyof AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostErrors];
+
+export type AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: KaraokeQueueItemSummary;
+};
+
+export type AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostResponse = AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostResponses[keyof AddKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePostResponses];
+
+export type ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostData = {
+    body?: never;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/karaoke/stage/{item_id}/activate';
+};
+
+export type ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostError = ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostErrors[keyof ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostErrors];
+
+export type ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoomClockStateResponse;
+};
+
+export type ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostResponse = ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostResponses[keyof ActivateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePostResponses];
+
+export type SwitchRoomModeRouteApiV1RoomsRoomIdModePatchData = {
+    body: SwitchRoomModeRequest;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rooms/{room_id}/mode';
+};
+
+export type SwitchRoomModeRouteApiV1RoomsRoomIdModePatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SwitchRoomModeRouteApiV1RoomsRoomIdModePatchError = SwitchRoomModeRouteApiV1RoomsRoomIdModePatchErrors[keyof SwitchRoomModeRouteApiV1RoomsRoomIdModePatchErrors];
+
+export type SwitchRoomModeRouteApiV1RoomsRoomIdModePatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: SwitchRoomModeResponse;
+};
+
+export type SwitchRoomModeRouteApiV1RoomsRoomIdModePatchResponse = SwitchRoomModeRouteApiV1RoomsRoomIdModePatchResponses[keyof SwitchRoomModeRouteApiV1RoomsRoomIdModePatchResponses];
+
 export type PresignUploadRouteApiV1StoragePresignUploadPostData = {
     body: PresignUploadRequest;
     path?: never;
@@ -2934,6 +4477,67 @@ export type OpsSlaRadarSseSseV1OpsSlaRadarGetErrors = {
 export type OpsSlaRadarSseSseV1OpsSlaRadarGetError = OpsSlaRadarSseSseV1OpsSlaRadarGetErrors[keyof OpsSlaRadarSseSseV1OpsSlaRadarGetErrors];
 
 export type OpsSlaRadarSseSseV1OpsSlaRadarGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type PulseEventsSseSseV1PulseStreamGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Max Events
+         */
+        max_events?: number | null;
+    };
+    url: '/sse/v1/pulse/stream';
+};
+
+export type PulseEventsSseSseV1PulseStreamGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PulseEventsSseSseV1PulseStreamGetError = PulseEventsSseSseV1PulseStreamGetErrors[keyof PulseEventsSseSseV1PulseStreamGetErrors];
+
+export type PulseEventsSseSseV1PulseStreamGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type RoomEventsSseSseV1RoomsRoomIdEventsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: {
+        /**
+         * Max Events
+         */
+        max_events?: number | null;
+    };
+    url: '/sse/v1/rooms/{room_id}/events';
+};
+
+export type RoomEventsSseSseV1RoomsRoomIdEventsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RoomEventsSseSseV1RoomsRoomIdEventsGetError = RoomEventsSseSseV1RoomsRoomIdEventsGetErrors[keyof RoomEventsSseSseV1RoomsRoomIdEventsGetErrors];
+
+export type RoomEventsSseSseV1RoomsRoomIdEventsGetResponses = {
     /**
      * Successful Response
      */
