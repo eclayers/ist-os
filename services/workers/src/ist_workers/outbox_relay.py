@@ -22,6 +22,7 @@ from ist_workers.contracts import (
     ApprovalDAGInput,
     ApprovalNodeSpec,
     CertificateMintInput,
+    ExemptionOcrInput,
     ForgeGitHubMirrorInput,
     ForgeWebhookIngestInput,
     TicketSLAInput,
@@ -112,6 +113,12 @@ class OutboxRelayWorker:
                 github_mirror_url=str(payload["github_mirror_url"]),
             )
             return "ForgeGitHubMirrorWorkflow", arg
+        if workflow_type == "ExemptionOcrWorkflow":
+            arg = ExemptionOcrInput(
+                exemption_id=str(payload["exemption_id"]),
+                campus_id=str(payload["campus_id"]),
+            )
+            return "ExemptionOcrWorkflow", arg
         raise ValueError(f"Unsupported outbox workflow_type: {workflow_type}")
 
     async def _dispatch_single_row(self, row: dict[str, Any]) -> Exception | None:

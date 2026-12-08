@@ -312,6 +312,135 @@ export const zCloseEventResponse = z.object({
 });
 
 /**
+ * CopilotExecuteRequest
+ */
+export const zCopilotExecuteRequest = z.object({
+    confirm: z.boolean().optional().default(true),
+    proposal_id: z.string().uuid()
+});
+
+/**
+ * CopilotExecuteResponse
+ */
+export const zCopilotExecuteResponse = z.object({
+    action_type: z.enum([
+        'VENUE_BOOKING',
+        'OD_EXEMPTION',
+        'SLA_TICKET',
+        'ACTION_BROADCAST'
+    ]),
+    proposal_id: z.string().uuid(),
+    result_id: z.union([
+        z.string().uuid(),
+        z.null()
+    ]).optional(),
+    result_payload: z.object({}).optional(),
+    result_summary: z.string(),
+    status: z.enum([
+        'EXECUTED',
+        'CANCELLED'
+    ])
+});
+
+/**
+ * WorkspaceLens
+ * Canonical UI operational lenses.
+ */
+export const zWorkspaceLens = z.enum([
+    'DEFAULT',
+    'EXAM_FOCUS',
+    'BUILDER'
+]);
+
+/**
+ * CopilotPlanRequest
+ */
+export const zCopilotPlanRequest = z.object({
+    active_lens: z.union([
+        zWorkspaceLens,
+        z.null()
+    ]).optional(),
+    context_room: z.union([
+        z.string().max(32),
+        z.null()
+    ]).optional(),
+    query: z.string().min(1).max(2000)
+});
+
+/**
+ * ProposedActionCard
+ */
+export const zProposedActionCard = z.object({
+    action_type: z.enum([
+        'VENUE_BOOKING',
+        'OD_EXEMPTION',
+        'SLA_TICKET',
+        'ACTION_BROADCAST'
+    ]),
+    expires_at: z.string().datetime(),
+    proposal_id: z.string().uuid(),
+    requires_confirmation: z.literal(true).optional().default(true),
+    summary: z.string(),
+    target_endpoint: z.string(),
+    thread_id: z.string(),
+    title: z.string(),
+    tool_args: z.object({}).optional(),
+    warnings: z.array(z.string()).optional()
+});
+
+/**
+ * RagCitation
+ */
+export const zRagCitation = z.object({
+    embedding_id: z.string().uuid(),
+    ordinance_ref: z.string(),
+    rrf_score: z.number(),
+    section_title: z.string(),
+    similarity: z.number(),
+    snippet: z.string(),
+    source_type: z.string()
+});
+
+/**
+ * CopilotReadResult
+ */
+export const zCopilotReadResult = z.object({
+    answer_md: z.string(),
+    citations: z.array(zRagCitation).optional(),
+    fallback_mode: z.boolean().optional().default(false),
+    grounded: z.boolean().optional().default(true),
+    intent: z.string(),
+    telemetry: z.union([
+        z.object({}),
+        z.null()
+    ]).optional(),
+    title: z.string()
+});
+
+/**
+ * CopilotPlanResponse
+ */
+export const zCopilotPlanResponse = z.object({
+    intent: z.string(),
+    latency_ms: z.number().int(),
+    model_used: z.string(),
+    proposed_action: z.union([
+        zProposedActionCard,
+        z.null()
+    ]).optional(),
+    read_result: z.union([
+        zCopilotReadResult,
+        z.null()
+    ]).optional(),
+    safety_verdict: z.literal('PASSED').optional().default('PASSED'),
+    status: z.enum([
+        'READ_COMPLETE',
+        'AWAITING_CONFIRMATION',
+        'DEGRADED_FALLBACK'
+    ])
+});
+
+/**
  * CreateAttendanceSessionRequest
  */
 export const zCreateAttendanceSessionRequest = z.object({
@@ -1029,6 +1158,44 @@ export const zOidcBootstrapResponse = z.object({
 });
 
 /**
+ * OcrExtractRequest
+ */
+export const zOcrExtractRequest = z.object({
+    exemption_id: z.string().uuid(),
+    s3_object_key: z.union([
+        z.string().max(512),
+        z.null()
+    ]).optional()
+});
+
+/**
+ * OcrExtractionPayload
+ */
+export const zOcrExtractionPayload = z.object({
+    anomalies: z.array(z.string()).optional(),
+    clinic_name: z.string(),
+    doctor_name: z.string(),
+    rest_from: z.string(),
+    rest_to: z.string(),
+    tamper_risk_score: z.number().gte(0).lte(1)
+});
+
+/**
+ * OcrExtractResponse
+ */
+export const zOcrExtractResponse = z.object({
+    exemption_id: z.string().uuid(),
+    extracted: zOcrExtractionPayload,
+    latency_ms: z.number().int(),
+    model_used: z.string(),
+    status: z.enum([
+        'PENDING',
+        'APPROVED',
+        'REJECTED'
+    ])
+});
+
+/**
  * PasskeyLoginOptionsRequest
  */
 export const zPasskeyLoginOptionsRequest = z.object({
@@ -1230,6 +1397,52 @@ export const zPulseMatchmakingResponse = z.object({
         'CHRONOLOGICAL_ONLY',
         'VECTOR_ITERATIVE'
     ])
+});
+
+/**
+ * RadarBriefSummary
+ */
+export const zRadarBriefSummary = z.object({
+    anon_pulse_themes: z.array(z.object({})).optional(),
+    brief_date: z.string().date(),
+    brief_id: z.string().uuid(),
+    campus_id: z.string().uuid(),
+    created_at: z.string().datetime(),
+    detainment_alerts: z.array(z.object({})).optional(),
+    dpdp_minors_excluded: z.number().int(),
+    exam_focus_suppressed: z.boolean(),
+    model_used: z.string(),
+    sla_anomalies: z.array(z.object({})).optional(),
+    summary_points: z.array(z.string()).optional(),
+    venue_utilization: z.array(z.object({})).optional()
+});
+
+/**
+ * RadarBriefListResponse
+ */
+export const zRadarBriefListResponse = z.object({
+    briefs: z.array(zRadarBriefSummary).optional()
+});
+
+/**
+ * RagQueryRequest
+ */
+export const zRagQueryRequest = z.object({
+    query: z.string().min(2).max(1000),
+    top_k: z.number().int().gte(1).lte(10).optional().default(5)
+});
+
+/**
+ * RagQueryResponse
+ */
+export const zRagQueryResponse = z.object({
+    answer_md: z.string(),
+    citations: z.array(zRagCitation).optional(),
+    fallback_mode: z.boolean().optional().default(false),
+    grounded: z.boolean(),
+    latency_ms: z.number().int(),
+    model_used: z.string(),
+    query: z.string()
 });
 
 /**
@@ -1538,16 +1751,6 @@ export const zUiPreferencesPayload = z.object({
 });
 
 /**
- * WorkspaceLens
- * Canonical UI operational lenses.
- */
-export const zWorkspaceLens = z.enum([
-    'DEFAULT',
-    'EXAM_FOCUS',
-    'BUILDER'
-]);
-
-/**
  * UpdatePreferencesRequest
  */
 export const zUpdatePreferencesRequest = z.object({
@@ -1632,6 +1835,39 @@ export const zResolveTimetableRouteApiV1AcademicsTimetablesResolvePostData = zTi
  * Successful Response
  */
 export const zResolveTimetableRouteApiV1AcademicsTimetablesResolvePostResponse = zTimetableResolveResponse;
+
+export const zCopilotExecuteRouteApiV1AiCopilotExecutePostData = zCopilotExecuteRequest;
+
+/**
+ * Successful Response
+ */
+export const zCopilotExecuteRouteApiV1AiCopilotExecutePostResponse = zCopilotExecuteResponse;
+
+export const zCopilotPlanRouteApiV1AiCopilotPlanPostData = zCopilotPlanRequest;
+
+/**
+ * Successful Response
+ */
+export const zCopilotPlanRouteApiV1AiCopilotPlanPostResponse = zCopilotPlanResponse;
+
+export const zOcrExtractRouteApiV1AiOcrExtractPostData = zOcrExtractRequest;
+
+/**
+ * Successful Response
+ */
+export const zOcrExtractRouteApiV1AiOcrExtractPostResponse = zOcrExtractResponse;
+
+/**
+ * Successful Response
+ */
+export const zListRadarBriefsRouteApiV1AiRadarBriefsGetResponse = zRadarBriefListResponse;
+
+export const zRagQueryRouteApiV1AiRagQueryPostData = zRagQueryRequest;
+
+/**
+ * Successful Response
+ */
+export const zRagQueryRouteApiV1AiRagQueryPostResponse = zRagQueryResponse;
 
 export const zDecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostData = zDecideApprovalRequest;
 

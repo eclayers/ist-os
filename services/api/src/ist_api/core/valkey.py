@@ -339,7 +339,27 @@ class ValkeyClient:
         res = await self._client.publish(self.pulse_events_channel(campus_id), payload)
         return int(res)
 
-    # 7. rate:limit:{route}:{id} (Sliding Window ZSET)
+    # 7. rate:limit:{route}:{id} (Sliding Window ZSET) & ai:proposal:{id} (DELIFEQ)
+    @staticmethod
+    def ai_proposal_key(proposal_id: str) -> str:
+        return f"ai:proposal:{proposal_id}"
+
+    async def store_ai_proposal(
+        self, proposal_id: str, payload: str, ttl_seconds: int = 300
+    ) -> None:
+        """Store a single-use HITL AI action proposal with 5-minute TTL."""
+        await self._client.set(self.ai_proposal_key(proposal_id), payload, ex=ttl_seconds)
+
+    async def get_ai_proposal(self, proposal_id: str) -> str | None:
+        """Fetch raw AI action proposal JSON without consuming it."""
+        val = await self._client.get(self.ai_proposal_key(proposal_id))
+        return str(val) if val is not None else None
+
+    async def consume_ai_proposal_if_eq(self, proposal_id: str, expected: str) -> bool:
+        """Atomically consume a single-use HITL AI proposal via native Valkey DELIFEQ."""
+        consumed = await self.del_if_eq(self.ai_proposal_key(proposal_id), expected)
+        return consumed == 1
+
     @staticmethod
     def rate_limit_key(route: str, identifier: str) -> str:
         return f"rate:limit:{route}:{identifier}"

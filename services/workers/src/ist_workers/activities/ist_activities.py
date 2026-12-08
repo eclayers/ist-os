@@ -24,12 +24,21 @@ from sqlalchemy.ext.asyncio import (
 from temporalio import activity
 from valkey.asyncio import Valkey
 
+from ist_workers.activities.ocr import run_extract_exemption_ocr
+from ist_workers.activities.predictive_radar import (
+    discover_active_campuses,
+    run_generate_predictive_radar_brief,
+)
 from ist_workers.contracts import (
+    CampusRadarBriefStats,
     CertificateMintInput,
+    ExemptionOcrInput,
+    ExemptionOcrResult,
     FinalizeApprovalInput,
     ForgeGitHubMirrorInput,
     ForgeWebhookIngestInput,
     NotifyApproverInput,
+    PredictiveRadarInput,
     RejectApprovalInput,
     TicketEscalationInput,
 )
@@ -41,6 +50,9 @@ class ActivityEnvSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="IST_", extra="ignore")
 
     database_url: str = "postgresql+asyncpg://ist_app_rw:ist_dev_app_pw@localhost:6432/ist_os"
+    analytics_database_url: str = (
+        "postgresql+asyncpg://ist_analytics_ro:ist_dev_ro_pw@localhost:6432/ist_os"
+    )
     valkey_url: str = "valkey://localhost:6379/0"
     db_statement_timeout_ms: int = 3000
     s3_endpoint_url: str | None = "http://localhost:9000"
@@ -49,6 +61,11 @@ class ActivityEnvSettings(BaseSettings):
     s3_access_key: str = "ist_rustfs_dev_access"
     s3_secret_key: str = "ist_rustfs_dev_secret_key_change_me"
     s3_addressing_style: str = "path"
+    vertex_project_id: str | None = None
+    vertex_location: str = "asia-south1"
+    gemini_flash_model: str = "gemini-3.5-flash"
+    gemini_ocr_model: str = "gemini-3.1-pro"
+    ai_timeout_sec: float = 12.0
 
 
 def _render_minimal_pdf(*, title: str, pass_id: str, verification_sha256: str) -> bytes:
@@ -97,6 +114,9 @@ class ISTWorkerActivities:
     def __init__(self, env: ActivityEnvSettings | None = None) -> None:
         self.env = env or ActivityEnvSettings()
         self.engine: AsyncEngine = create_async_engine(self.env.database_url, poolclass=NullPool)
+        self.analytics_engine: AsyncEngine = create_async_engine(
+            self.env.analytics_database_url, poolclass=NullPool
+        )
         self.session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
             self.engine, expire_on_commit=False
         )
@@ -113,6 +133,7 @@ class ISTWorkerActivities:
 
     async def close(self) -> None:
         await self.valkey.aclose()
+        await self.analytics_engine.dispose()
         await self.engine.dispose()
 
     @asynccontextmanager
@@ -530,3 +551,51 @@ class ISTWorkerActivities:
                 },
             )
         return True
+
+    @activity.defn(name="extract_exemption_ocr_activity")
+    async def extract_exemption_ocr_activity(self, data: ExemptionOcrInput) -> ExemptionOcrResult:
+        """Fetch exemption PDF/image from RustFS/S3 and populate ocr_extracted_json."""
+        return await run_extract_exemption_ocr(
+            s3_session=self.s3_session,
+            s3_config=self.s3_config,
+            s3_bucket=self.env.s3_bucket,
+            s3_region=self.env.s3_region,
+            s3_endpoint_url=self.env.s3_endpoint_url,
+            rls_tx=self.rls_tx,
+            vertex_project_id=self.env.vertex_project_id,
+            vertex_location=self.env.vertex_location,
+            ocr_model=self.env.gemini_ocr_model,
+            ai_timeout_sec=self.env.ai_timeout_sec,
+            data=data,
+        )
+
+    @activity.defn(name="discover_radar_campuses_activity")
+    async def discover_radar_campuses_activity(self) -> list[str]:
+        """Discover campus IDs via read-only ist_analytics_ro role."""
+        return await discover_active_campuses(
+            analytics_engine=self.analytics_engine,
+            statement_timeout_ms=self.env.db_statement_timeout_ms,
+        )
+
+    @activity.defn(name="generate_predictive_radar_brief_activity")
+    async def generate_predictive_radar_brief_activity(
+        self, data: PredictiveRadarInput
+    ) -> CampusRadarBriefStats:
+        """Run DPDP-safe Predictive Radar & anon_vault brief synthesis for one campus."""
+        if not data.campus_id:
+            raise ValueError("campus_id is required for generate_predictive_radar_brief_activity")
+        minors_excluded, exam_focus_suppressed = await run_generate_predictive_radar_brief(
+            analytics_engine=self.analytics_engine,
+            statement_timeout_ms=self.env.db_statement_timeout_ms,
+            rls_tx=self.rls_tx,
+            campus_id=data.campus_id,
+            brief_date_iso=data.brief_date_iso,
+            vertex_project_id=self.env.vertex_project_id,
+            vertex_location=self.env.vertex_location,
+            flash_model=self.env.gemini_flash_model,
+            ai_timeout_sec=self.env.ai_timeout_sec,
+        )
+        return CampusRadarBriefStats(
+            minors_excluded=minors_excluded,
+            exam_focus_suppressed=exam_focus_suppressed,
+        )

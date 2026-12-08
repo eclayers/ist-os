@@ -5,6 +5,8 @@ import {
   activateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePost,
   addKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePost,
   attendanceSimulatorRouteApiV1AttendanceSimulatorGet,
+  copilotExecuteRouteApiV1AiCopilotExecutePost,
+  copilotPlanRouteApiV1AiCopilotPlanPost,
   createGuildRouteApiV1PulseGuildsPost,
   createPulsePostRouteApiV1PulsePostsPost,
   createRoomRouteApiV1RoomsPost,
@@ -19,25 +21,32 @@ import {
   listForgeWorkspaceRouteApiV1ForgeReposGet,
   listGuildsRouteApiV1PulseGuildsGet,
   listKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueueGet,
+  listRadarBriefsRouteApiV1AiRadarBriefsGet,
   listRoomsRouteApiV1RoomsGet,
   listTicketsRouteApiV1OpsTicketsGet,
   listVenuesRouteApiV1ArenaVenuesGet,
   mirrorGithubRouteApiV1ForgeReposRepoIdMirrorPost,
+  ocrExtractRouteApiV1AiOcrExtractPost,
   provisionRepoRouteApiV1ForgeReposProvisionPost,
   prRubricRouteApiV1ForgePrsPrIdRubricPost,
   pulseMatchmakingRouteApiV1PulseMatchmakingGet,
+  ragQueryRouteApiV1AiRagQueryPost,
   resolveTimetableRouteApiV1AcademicsTimetablesResolvePost,
   sandboxGradeRouteApiV1ForgeReposRepoIdGradePost,
   switchRoomModeRouteApiV1RoomsRoomIdModePatch,
   updatePreferencesRouteApiV1IdentityPreferencesPatch,
   updateRoomClockRouteApiV1RoomsRoomIdClockPost,
+  type CopilotExecuteRequest,
+  type CopilotPlanRequest,
   type CreateGuildRequest,
   type CreatePulsePostRequest,
   type CreateRoomRequest,
   type GitHubMirrorRequest,
   type KaraokeQueueAddRequest,
+  type OcrExtractRequest,
   type ProvisionRepoRequest,
   type PrRubricRequest,
+  type RagQueryRequest,
   type RoleTier,
   type RoomClockUpdateRequest,
   type RoomSummary,
@@ -585,5 +594,81 @@ export function useUpdateRoomClockMutation(roomId: string) {
       });
       return res.data;
     },
+  });
+}
+
+// --- Phase 4B: Ambient AI Copilot, Policy RAG, Multimodal OCR & Predictive Radar ---
+
+export function useCopilotPlanMutation() {
+  return useMutation({
+    mutationFn: async (body: CopilotPlanRequest) => {
+      const res = await copilotPlanRouteApiV1AiCopilotPlanPost({
+        client: apiClient,
+        body,
+        throwOnError: true,
+      });
+      return res.data;
+    },
+  });
+}
+
+export function useCopilotExecuteMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: CopilotExecuteRequest) => {
+      const res = await copilotExecuteRouteApiV1AiCopilotExecutePost({
+        client: apiClient,
+        body,
+        throwOnError: true,
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["ops"] });
+      void queryClient.invalidateQueries({ queryKey: ["arena"] });
+      void queryClient.invalidateQueries({ queryKey: ["attendance"] });
+    },
+  });
+}
+
+export function useRagQueryMutation() {
+  return useMutation({
+    mutationFn: async (body: RagQueryRequest) => {
+      const res = await ragQueryRouteApiV1AiRagQueryPost({
+        client: apiClient,
+        body,
+        throwOnError: true,
+      });
+      return res.data;
+    },
+  });
+}
+
+export function useOcrExtractMutation() {
+  return useMutation({
+    mutationFn: async (body: OcrExtractRequest) => {
+      const res = await ocrExtractRouteApiV1AiOcrExtractPost({
+        client: apiClient,
+        body,
+        throwOnError: true,
+      });
+      return res.data;
+    },
+  });
+}
+
+export function useRadarBriefsQuery(enabled: boolean) {
+  return useQuery({
+    queryKey: ["ai", "radar", "briefs"],
+    enabled,
+    retry: false,
+    queryFn: async () => {
+      const res = await listRadarBriefsRouteApiV1AiRadarBriefsGet({
+        client: apiClient,
+        throwOnError: true,
+      });
+      return res.data;
+    },
+    staleTime: 60_000,
   });
 }

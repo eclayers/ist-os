@@ -443,6 +443,131 @@ export type CloseEventResponse = {
 };
 
 /**
+ * CopilotExecuteRequest
+ */
+export type CopilotExecuteRequest = {
+    /**
+     * Confirm
+     */
+    confirm?: boolean;
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+};
+
+/**
+ * CopilotExecuteResponse
+ */
+export type CopilotExecuteResponse = {
+    /**
+     * Action Type
+     */
+    action_type: 'VENUE_BOOKING' | 'OD_EXEMPTION' | 'SLA_TICKET' | 'ACTION_BROADCAST';
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Result Id
+     */
+    result_id?: string | null;
+    /**
+     * Result Payload
+     */
+    result_payload?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Result Summary
+     */
+    result_summary: string;
+    /**
+     * Status
+     */
+    status: 'EXECUTED' | 'CANCELLED';
+};
+
+/**
+ * CopilotPlanRequest
+ */
+export type CopilotPlanRequest = {
+    active_lens?: WorkspaceLens | null;
+    /**
+     * Context Room
+     */
+    context_room?: string | null;
+    /**
+     * Query
+     */
+    query: string;
+};
+
+/**
+ * CopilotPlanResponse
+ */
+export type CopilotPlanResponse = {
+    /**
+     * Intent
+     */
+    intent: string;
+    /**
+     * Latency Ms
+     */
+    latency_ms: number;
+    /**
+     * Model Used
+     */
+    model_used: string;
+    proposed_action?: ProposedActionCard | null;
+    read_result?: CopilotReadResult | null;
+    /**
+     * Safety Verdict
+     */
+    safety_verdict?: 'PASSED';
+    /**
+     * Status
+     */
+    status: 'READ_COMPLETE' | 'AWAITING_CONFIRMATION' | 'DEGRADED_FALLBACK';
+};
+
+/**
+ * CopilotReadResult
+ */
+export type CopilotReadResult = {
+    /**
+     * Answer Md
+     */
+    answer_md: string;
+    /**
+     * Citations
+     */
+    citations?: Array<RagCitation>;
+    /**
+     * Fallback Mode
+     */
+    fallback_mode?: boolean;
+    /**
+     * Grounded
+     */
+    grounded?: boolean;
+    /**
+     * Intent
+     */
+    intent: string;
+    /**
+     * Telemetry
+     */
+    telemetry?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * CourseStandingItem
  */
 export type CourseStandingItem = {
@@ -1628,6 +1753,73 @@ export type OidcBootstrapResponse = {
 };
 
 /**
+ * OcrExtractRequest
+ */
+export type OcrExtractRequest = {
+    /**
+     * Exemption Id
+     */
+    exemption_id: string;
+    /**
+     * S3 Object Key
+     */
+    s3_object_key?: string | null;
+};
+
+/**
+ * OcrExtractResponse
+ */
+export type OcrExtractResponse = {
+    /**
+     * Exemption Id
+     */
+    exemption_id: string;
+    extracted: OcrExtractionPayload;
+    /**
+     * Latency Ms
+     */
+    latency_ms: number;
+    /**
+     * Model Used
+     */
+    model_used: string;
+    /**
+     * Status
+     */
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+};
+
+/**
+ * OcrExtractionPayload
+ */
+export type OcrExtractionPayload = {
+    /**
+     * Anomalies
+     */
+    anomalies?: Array<string>;
+    /**
+     * Clinic Name
+     */
+    clinic_name: string;
+    /**
+     * Doctor Name
+     */
+    doctor_name: string;
+    /**
+     * Rest From
+     */
+    rest_from: string;
+    /**
+     * Rest To
+     */
+    rest_to: string;
+    /**
+     * Tamper Risk Score
+     */
+    tamper_risk_score: number;
+};
+
+/**
  * PasskeyLoginOptionsRequest
  */
 export type PasskeyLoginOptionsRequest = {
@@ -1881,6 +2073,54 @@ export type PresignUploadResponse = {
 };
 
 /**
+ * ProposedActionCard
+ */
+export type ProposedActionCard = {
+    /**
+     * Action Type
+     */
+    action_type: 'VENUE_BOOKING' | 'OD_EXEMPTION' | 'SLA_TICKET' | 'ACTION_BROADCAST';
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Proposal Id
+     */
+    proposal_id: string;
+    /**
+     * Requires Confirmation
+     */
+    requires_confirmation?: true;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Target Endpoint
+     */
+    target_endpoint: string;
+    /**
+     * Thread Id
+     */
+    thread_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tool Args
+     */
+    tool_args?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Warnings
+     */
+    warnings?: Array<string>;
+};
+
+/**
  * ProvisionRepoRequest
  * Request to auto-provision a headless Forgejo v15 repository.
  */
@@ -2015,6 +2255,160 @@ export type PulsePostSummary = {
      * Title
      */
     title: string;
+};
+
+/**
+ * RadarBriefListResponse
+ */
+export type RadarBriefListResponse = {
+    /**
+     * Briefs
+     */
+    briefs?: Array<RadarBriefSummary>;
+};
+
+/**
+ * RadarBriefSummary
+ */
+export type RadarBriefSummary = {
+    /**
+     * Anon Pulse Themes
+     */
+    anon_pulse_themes?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Brief Date
+     */
+    brief_date: string;
+    /**
+     * Brief Id
+     */
+    brief_id: string;
+    /**
+     * Campus Id
+     */
+    campus_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Detainment Alerts
+     */
+    detainment_alerts?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Dpdp Minors Excluded
+     */
+    dpdp_minors_excluded: number;
+    /**
+     * Exam Focus Suppressed
+     */
+    exam_focus_suppressed: boolean;
+    /**
+     * Model Used
+     */
+    model_used: string;
+    /**
+     * Sla Anomalies
+     */
+    sla_anomalies?: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Summary Points
+     */
+    summary_points?: Array<string>;
+    /**
+     * Venue Utilization
+     */
+    venue_utilization?: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+/**
+ * RagCitation
+ */
+export type RagCitation = {
+    /**
+     * Embedding Id
+     */
+    embedding_id: string;
+    /**
+     * Ordinance Ref
+     */
+    ordinance_ref: string;
+    /**
+     * Rrf Score
+     */
+    rrf_score: number;
+    /**
+     * Section Title
+     */
+    section_title: string;
+    /**
+     * Similarity
+     */
+    similarity: number;
+    /**
+     * Snippet
+     */
+    snippet: string;
+    /**
+     * Source Type
+     */
+    source_type: string;
+};
+
+/**
+ * RagQueryRequest
+ */
+export type RagQueryRequest = {
+    /**
+     * Query
+     */
+    query: string;
+    /**
+     * Top K
+     */
+    top_k?: number;
+};
+
+/**
+ * RagQueryResponse
+ */
+export type RagQueryResponse = {
+    /**
+     * Answer Md
+     */
+    answer_md: string;
+    /**
+     * Citations
+     */
+    citations?: Array<RagCitation>;
+    /**
+     * Fallback Mode
+     */
+    fallback_mode?: boolean;
+    /**
+     * Grounded
+     */
+    grounded: boolean;
+    /**
+     * Latency Ms
+     */
+    latency_ms: number;
+    /**
+     * Model Used
+     */
+    model_used: string;
+    /**
+     * Query
+     */
+    query: string;
 };
 
 /**
@@ -2853,6 +3247,122 @@ export type ResolveTimetableRouteApiV1AcademicsTimetablesResolvePostResponses = 
 };
 
 export type ResolveTimetableRouteApiV1AcademicsTimetablesResolvePostResponse = ResolveTimetableRouteApiV1AcademicsTimetablesResolvePostResponses[keyof ResolveTimetableRouteApiV1AcademicsTimetablesResolvePostResponses];
+
+export type CopilotExecuteRouteApiV1AiCopilotExecutePostData = {
+    body: CopilotExecuteRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/copilot/execute';
+};
+
+export type CopilotExecuteRouteApiV1AiCopilotExecutePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CopilotExecuteRouteApiV1AiCopilotExecutePostError = CopilotExecuteRouteApiV1AiCopilotExecutePostErrors[keyof CopilotExecuteRouteApiV1AiCopilotExecutePostErrors];
+
+export type CopilotExecuteRouteApiV1AiCopilotExecutePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CopilotExecuteResponse;
+};
+
+export type CopilotExecuteRouteApiV1AiCopilotExecutePostResponse = CopilotExecuteRouteApiV1AiCopilotExecutePostResponses[keyof CopilotExecuteRouteApiV1AiCopilotExecutePostResponses];
+
+export type CopilotPlanRouteApiV1AiCopilotPlanPostData = {
+    body: CopilotPlanRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/copilot/plan';
+};
+
+export type CopilotPlanRouteApiV1AiCopilotPlanPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CopilotPlanRouteApiV1AiCopilotPlanPostError = CopilotPlanRouteApiV1AiCopilotPlanPostErrors[keyof CopilotPlanRouteApiV1AiCopilotPlanPostErrors];
+
+export type CopilotPlanRouteApiV1AiCopilotPlanPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: CopilotPlanResponse;
+};
+
+export type CopilotPlanRouteApiV1AiCopilotPlanPostResponse = CopilotPlanRouteApiV1AiCopilotPlanPostResponses[keyof CopilotPlanRouteApiV1AiCopilotPlanPostResponses];
+
+export type OcrExtractRouteApiV1AiOcrExtractPostData = {
+    body: OcrExtractRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/ocr/extract';
+};
+
+export type OcrExtractRouteApiV1AiOcrExtractPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OcrExtractRouteApiV1AiOcrExtractPostError = OcrExtractRouteApiV1AiOcrExtractPostErrors[keyof OcrExtractRouteApiV1AiOcrExtractPostErrors];
+
+export type OcrExtractRouteApiV1AiOcrExtractPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: OcrExtractResponse;
+};
+
+export type OcrExtractRouteApiV1AiOcrExtractPostResponse = OcrExtractRouteApiV1AiOcrExtractPostResponses[keyof OcrExtractRouteApiV1AiOcrExtractPostResponses];
+
+export type ListRadarBriefsRouteApiV1AiRadarBriefsGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/radar/briefs';
+};
+
+export type ListRadarBriefsRouteApiV1AiRadarBriefsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: RadarBriefListResponse;
+};
+
+export type ListRadarBriefsRouteApiV1AiRadarBriefsGetResponse = ListRadarBriefsRouteApiV1AiRadarBriefsGetResponses[keyof ListRadarBriefsRouteApiV1AiRadarBriefsGetResponses];
+
+export type RagQueryRouteApiV1AiRagQueryPostData = {
+    body: RagQueryRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/rag/query';
+};
+
+export type RagQueryRouteApiV1AiRagQueryPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RagQueryRouteApiV1AiRagQueryPostError = RagQueryRouteApiV1AiRagQueryPostErrors[keyof RagQueryRouteApiV1AiRagQueryPostErrors];
+
+export type RagQueryRouteApiV1AiRagQueryPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: RagQueryResponse;
+};
+
+export type RagQueryRouteApiV1AiRagQueryPostResponse = RagQueryRouteApiV1AiRagQueryPostResponses[keyof RagQueryRouteApiV1AiRagQueryPostResponses];
 
 export type DecideApprovalRouteApiV1ArenaApprovalsNodeIdDecidePostData = {
     body: DecideApprovalRequest;

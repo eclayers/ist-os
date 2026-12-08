@@ -77,6 +77,7 @@ class Settings(BaseSettings):
     temporal_address: str = "localhost:7233"
     temporal_namespace: str = "default"
     temporal_task_queue: str = "ist-os-main"
+    temporal_ai_task_queue: str = "ist-os-ai"
 
     # Phase 4A: IST Forge (Forgejo v15.0.12 LTS + Firecracker v1.18 / Hardened Docker Parity)
     forgejo_base_url: str = "http://localhost:3001"
@@ -99,6 +100,19 @@ class Settings(BaseSettings):
     livekit_api_secret: str = "secret_ist_os_dev_livekit_key_32chars"
     yjs_ws_urls: list[str] = ["ws://localhost:1234", "ws://localhost:1236"]
 
+    # Phase 4B: Vertex AI Mumbai (asia-south1), Model Armor & Circuit Breaker
+    vertex_project_id: str | None = None
+    vertex_location: str = "asia-south1"
+    vertex_use_vertexai: bool = True
+    gemini_flash_model: str = "gemini-3.5-flash"
+    gemini_ocr_model: str = "gemini-3.1-pro"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    model_armor_enabled: bool = True
+    model_armor_template_id: str | None = None
+    ai_timeout_sec: float = 12.0
+    ai_circuit_breaker_threshold: int = 5
+    ai_circuit_breaker_window_sec: int = 30
+
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> Settings:
         if self.environment == "production":
@@ -120,6 +134,14 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires IST_GITHUB_PAT_KMS_KEY_ID in ap-south-1.")
             if self.livekit_api_secret == "secret_ist_os_dev_livekit_key_32chars":
                 raise ValueError("Production cannot use default LiveKit API secret.")
+            if self.vertex_location != "asia-south1":
+                raise ValueError("Production requires Vertex AI location='asia-south1' (Mumbai).")
+            if not self.vertex_use_vertexai:
+                raise ValueError("Production requires IST_VERTEX_USE_VERTEXAI=true.")
+            if not self.vertex_project_id:
+                raise ValueError("Production requires explicit IST_VERTEX_PROJECT_ID.")
+            if not self.model_armor_enabled:
+                raise ValueError("Production requires IST_MODEL_ARMOR_ENABLED=true.")
         return self
 
 

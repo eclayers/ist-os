@@ -11,7 +11,11 @@ import { useEffect, useState } from "react";
 import { NeoCard } from "../../../components/primitives/NeoCard";
 import { TelemetryNumber } from "../../../components/primitives/TelemetryNumber";
 import { apiClient } from "../../../lib/apiClient";
-import { useTicketsQuery, useUserProfile } from "../../../lib/queries";
+import {
+  useRadarBriefsQuery,
+  useTicketsQuery,
+  useUserProfile,
+} from "../../../lib/queries";
 import { useOpsSlaRadarStream } from "../../../lib/realtime";
 import { useSpatialStore } from "../../../stores/spatialStore";
 
@@ -55,8 +59,11 @@ export default function OpsRadarPage() {
     profile?.role === "CAMPUS_OPS" ||
     profile?.role === "HOD_DEAN" ||
     profile?.role === "EXEC_MANAGEMENT";
+  const isExecBriefRole =
+    profile?.role === "HOD_DEAN" || profile?.role === "EXEC_MANAGEMENT";
 
   const ticketsQuery = useTicketsQuery(Boolean(profile));
+  const radarBriefsQuery = useRadarBriefsQuery(Boolean(isExecBriefRole));
   const { streamStatus, lastTickIso } = useOpsSlaRadarStream(Boolean(isOpsRole));
 
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -335,6 +342,30 @@ export default function OpsRadarPage() {
           </div>
         </section>
       </div>
+
+      {isExecBriefRole && (radarBriefsQuery.data?.briefs?.length ?? 0) > 0 ? (
+        <NeoCard data-testid="radar-brief-card" accent="signal" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">
+              Nightly Predictive Radar — 3-Point Executive Action Brief
+            </h2>
+            <span className="font-mono text-[11px] text-muted">
+              DPDP_MINORS_EXCLUDED:{" "}
+              {radarBriefsQuery.data?.briefs?.[0]?.dpdp_minors_excluded ?? 0}
+              {radarBriefsQuery.data?.briefs?.[0]?.exam_focus_suppressed
+                ? " // EXAM_FOCUS_SUPPRESSED"
+                : ""}
+            </span>
+          </div>
+          <ul className="space-y-1.5 text-xs text-ink">
+            {(radarBriefsQuery.data?.briefs?.[0]?.summary_points ?? []).map((pt) => (
+              <li key={pt} className="border border-crisp bg-canvas px-3 py-2">
+                {pt}
+              </li>
+            ))}
+          </ul>
+        </NeoCard>
+      ) : null}
     </div>
   );
 }

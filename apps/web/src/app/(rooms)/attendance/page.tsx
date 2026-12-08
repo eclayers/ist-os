@@ -17,6 +17,7 @@ import { apiClient } from "../../../lib/apiClient";
 import {
   useAcademicCatalogQuery,
   useAttendanceSessionsQuery,
+  useOcrExtractMutation,
   useSimulatorQuery,
   useUserProfile,
   useVenuesQuery,
@@ -88,6 +89,8 @@ export default function AttendanceRoomPage() {
   const [deltaAttend, setDeltaAttend] = useState(0);
   const [deltaSkip, setDeltaSkip] = useState(0);
   const [exemptionMsg, setExemptionMsg] = useState<string | null>(null);
+  const [ocrExemptionId, setOcrExemptionId] = useState("");
+  const ocrExtractMutation = useOcrExtractMutation();
 
   useEffect(() => {
     const firstCourse = catalogQuery.data?.courses?.[0];
@@ -650,6 +653,53 @@ export default function AttendanceRoomPage() {
               <p className="w-full text-xs font-mono text-signal">
                 {exemptionMsg}
               </p>
+            ) : null}
+          </NeoCard>
+
+          <NeoCard data-testid="medical-ocr-panel" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">
+                Multimodal Medical OCR Pre-Fill (Human Dean Adjudication Only)
+              </h2>
+              <span className="font-mono text-[11px] text-muted">
+                STATUS LOCKED: PENDING
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                aria-label="Medical exemption UUID for OCR extraction"
+                value={ocrExemptionId}
+                onChange={(e) => setOcrExemptionId(e.target.value)}
+                placeholder="Exemption UUID (from MEDICAL_LEAVE upload)"
+                className="flex-1 min-w-[240px] border border-crisp bg-canvas px-3 py-2 text-xs font-mono"
+              />
+              <button
+                type="button"
+                disabled={!ocrExemptionId.trim() || ocrExtractMutation.isPending}
+                onClick={() =>
+                  ocrExtractMutation.mutate({
+                    exemption_id: ocrExemptionId.trim(),
+                  })
+                }
+                className="border border-signal/70 bg-signal/15 px-3 py-2 text-xs font-mono text-signal disabled:opacity-50"
+              >
+                {ocrExtractMutation.isPending ? "EXTRACTING..." : "Run Medical OCR"}
+              </button>
+            </div>
+            {ocrExtractMutation.data ? (
+              <div className="border border-crisp bg-canvas p-3 text-xs font-mono space-y-1">
+                <p className="text-signal">
+                  STATUS: {ocrExtractMutation.data.status} // TAMPER_RISK:{" "}
+                  {ocrExtractMutation.data.extracted.tamper_risk_score}
+                </p>
+                <p className="text-ink">
+                  {ocrExtractMutation.data.extracted.clinic_name} —{" "}
+                  {ocrExtractMutation.data.extracted.doctor_name} (
+                  {ocrExtractMutation.data.extracted.rest_from} to{" "}
+                  {ocrExtractMutation.data.extracted.rest_to})
+                </p>
+              </div>
             ) : null}
           </NeoCard>
         </div>

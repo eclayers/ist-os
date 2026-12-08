@@ -22,6 +22,7 @@ from ist_api.core.temporal import TemporalSignalClient
 from ist_api.core.valkey import ValkeyClient
 from ist_api.domains.academics import models as _academics_models  # noqa: F401
 from ist_api.domains.academics.router import router as academics_router
+from ist_api.domains.ai.router import router as ai_router
 from ist_api.domains.arena import models as _arena_models  # noqa: F401
 from ist_api.domains.arena.router import router as arena_router
 from ist_api.domains.attendance import models as _attendance_models  # noqa: F401
@@ -100,6 +101,7 @@ def create_app() -> FastAPI:
     application.include_router(forge_router)
     application.include_router(pulse_router)
     application.include_router(rooms_router)
+    application.include_router(ai_router)
 
     return application
 

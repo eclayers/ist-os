@@ -120,3 +120,21 @@ class S3StorageClient:
         async with self._session.client(**self._client_kwargs()) as s3:
             res = await s3.head_object(Bucket=target_bucket, Key=object_key)
             return cast(dict[str, Any], res)
+
+    async def get_object_bytes(
+        self,
+        *,
+        object_key: str,
+        bucket: str | None = None,
+        max_bytes: int = 10 * 1024 * 1024,
+    ) -> tuple[bytes, str]:
+        """Fetch encrypted object bytes and content-type in memory via aioboto3."""
+        target_bucket = bucket or settings.s3_bucket
+        async with self._session.client(**self._client_kwargs()) as s3:
+            res = await s3.get_object(Bucket=target_bucket, Key=object_key)
+            content_type = str(res.get("ContentType") or "application/octet-stream")
+            body = res["Body"]
+            raw = await body.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                raise ValueError("Uploaded object exceeds maximum allowed 10 MB OCR size.")
+            return bytes(raw), content_type

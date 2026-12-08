@@ -16,6 +16,7 @@ from uuid import UUID
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ist_api.core.config import settings
 from ist_api.core.errors import AppProblemError
 from ist_api.core.security import AuthPrincipal, verify_ecdsa_device_signature
 from ist_api.core.valkey import ValkeyClient
@@ -40,6 +41,7 @@ from ist_api.domains.attendance.schemas import (
 )
 from ist_api.domains.audit.models import AuditEvent
 from ist_api.domains.identity.models import Campus, RoleTier
+from ist_api.domains.ops.models import TemporalOutbox
 
 
 def compute_qr_hmac(hmac_secret: bytes, session_id: UUID, slot: int) -> str:
@@ -766,8 +768,24 @@ async def submit_exemption_request(
         )
     ).first()
     assert inserted is not None
+    exemption_id = inserted[0]
+    if req.exemption_type == "MEDICAL_LEAVE" and req.s3_object_key and req.trigger_ocr_async:
+        session.add(
+            TemporalOutbox(
+                campus_id=principal.campus_id,
+                workflow_type="ExemptionOcrWorkflow",
+                workflow_id=f"exemption-ocr-{exemption_id}",
+                task_queue=settings.temporal_ai_task_queue,
+                payload={
+                    "exemption_id": str(exemption_id),
+                    "campus_id": str(principal.campus_id),
+                },
+            )
+        )
+        await session.flush()
+
     return ExemptionRequestResponse(
-        exemption_id=inserted[0],
+        exemption_id=exemption_id,
         exemption_type=req.exemption_type,
         status=status,
         event_id=req.event_id,

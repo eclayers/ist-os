@@ -130,6 +130,7 @@ class ExemptionRequestCreate(BaseModel):
     window_start: datetime
     window_end: datetime
     s3_object_key: str | None = Field(default=None, max_length=512)
+    trigger_ocr_async: bool = False
 
 
 class ExemptionRequestResponse(BaseModel):

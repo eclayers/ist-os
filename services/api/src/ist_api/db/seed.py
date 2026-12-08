@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy import text
 
 from ist_api.core.db import AsyncSessionFactory, rls_transaction
+from ist_api.domains.pulse.embeddings import text_to_halfvec_literal
 
 CAMPUSES: tuple[dict[str, object], ...] = (
     {
@@ -193,6 +194,65 @@ async def seed_dev_data() -> None:
                     "end_t": time(10, 0),
                 },
             )
+
+            ordinances = [
+                (
+                    UUID(f"019b0000-0009-7000-8000-{idx:012d}"),
+                    "[Ordinance §4.2] Minimum Attendance & Condonation",
+                    (
+                        f"Per [Ordinance §4.2], students at {code} must maintain a minimum "
+                        f"attendance of {campus['attendance_min_pct']}% per course to remain "
+                        "ELIGIBLE for end-semester examinations. Attendance between 65.00% and "
+                        "74.99% falls in the CONDONATION_BAND subject to Dean approval."
+                    ),
+                    "Ordinance §4.2",
+                ),
+                (
+                    UUID(f"019b0000-000a-7000-8000-{idx:012d}"),
+                    "[Ordinance §5.1] NISP Founder Relief & Event OD",
+                    (
+                        "Per [Ordinance §5.1], verified student founders under NISP and "
+                        "participants with checked-in Arena Event passes may claim On-Duty (OD) "
+                        "or NISP_FOUNDER attendance exemption within campus ordinance limits."
+                    ),
+                    "Ordinance §5.1",
+                ),
+                (
+                    UUID(f"019b0000-000b-7000-8000-{idx:012d}"),
+                    "[Ordinance §6.3] Medical Leave OCR & Data Retention",
+                    (
+                        "Per [Ordinance §6.3], medical leave certificates undergo automated "
+                        "structured OCR and tamper scoring while remaining PENDING for human "
+                        "Dean/Coordinator adjudication. Supporting documents purge after 180 days."
+                    ),
+                    "Ordinance §6.3",
+                ),
+            ]
+            for emb_id, sec_title, content_text, ord_ref in ordinances:
+                await session.execute(
+                    text(
+                        """
+                        INSERT INTO forge_pulse.ai_embeddings (
+                            id, campus_id, source_type, source_id,
+                            section_title, content_text, embedding, metadata
+                        )
+                        VALUES (
+                            :id, :cid, 'ORDINANCE', :sid,
+                            :sec_title, :content_text, CAST(:vec AS halfvec), CAST(:meta AS jsonb)
+                        )
+                        ON CONFLICT (id) DO NOTHING
+                        """
+                    ),
+                    {
+                        "id": emb_id,
+                        "cid": campus_id,
+                        "sid": emb_id,
+                        "sec_title": sec_title,
+                        "content_text": content_text,
+                        "vec": text_to_halfvec_literal(f"{sec_title} {content_text}"),
+                        "meta": f'{{"ordinance_ref": "{ord_ref}", "campus_code": "{code}"}}',
+                    },
+                )
 
 
 def main() -> None:

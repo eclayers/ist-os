@@ -93,3 +93,36 @@ class ForgeGitHubMirrorInput:
     repository_id: str
     repo_full_name: str
     github_mirror_url: str
+
+
+@dataclass
+class ExemptionOcrInput:
+    exemption_id: str
+    campus_id: str
+
+
+@dataclass
+class ExemptionOcrResult:
+    exemption_id: str
+    status: str
+    tamper_risk_score: float
+    model_used: str
+
+
+@dataclass
+class PredictiveRadarInput:
+    campus_id: str | None = None
+    brief_date_iso: str | None = None
+
+
+@dataclass
+class CampusRadarBriefStats:
+    minors_excluded: int
+    exam_focus_suppressed: bool
+
+
+@dataclass
+class PredictiveRadarResult:
+    campuses_processed: int
+    total_minors_excluded: int
+    exam_focus_suppressed_campuses: int

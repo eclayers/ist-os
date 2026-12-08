@@ -3,20 +3,34 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import logging
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from temporalio.client import Client
+from temporalio.client import (
+    Client,
+    Schedule,
+    ScheduleActionStartWorkflow,
+    ScheduleAlreadyRunningError,
+    ScheduleSpec,
+)
 from temporalio.worker import Worker
 
 from ist_workers.activities.ist_activities import ActivityEnvSettings, ISTWorkerActivities
+from ist_workers.contracts import PredictiveRadarInput
 from ist_workers.outbox_relay import OutboxRelayWorker
 from ist_workers.workflows import (
     ApprovalDAGWorkflow,
     CertificateMintWorkflow,
+    ExemptionOcrWorkflow,
     ForgeGitHubMirrorWorkflow,
     ForgeWebhookIngestWorkflow,
+    NightlyPredictiveRadarWorkflow,
     TicketSLAWorkflow,
 )
+
+_LOGGER = logging.getLogger("ist_workers.main")
+_RADAR_SCHEDULE_ID = "ist-nightly-predictive-radar"
 
 
 class WorkerSettings(BaseSettings):
@@ -27,11 +41,32 @@ class WorkerSettings(BaseSettings):
     temporal_address: str = "localhost:7233"
     temporal_namespace: str = "default"
     task_queue: str = "ist-os-main"
+    ai_task_queue: str = "ist-os-ai"
 
 
 def get_worker_settings() -> WorkerSettings:
     """Return validated worker settings."""
     return WorkerSettings()
+
+
+async def ensure_nightly_radar_schedule(client: Client, task_queue: str) -> None:
+    """Idempotently register the 02:00 IST NightlyPredictiveRadarWorkflow schedule."""
+    with contextlib.suppress(ScheduleAlreadyRunningError):
+        await client.create_schedule(
+            _RADAR_SCHEDULE_ID,
+            Schedule(
+                action=ScheduleActionStartWorkflow(
+                    "NightlyPredictiveRadarWorkflow",
+                    PredictiveRadarInput(),
+                    id="nightly-predictive-radar",
+                    task_queue=task_queue,
+                ),
+                spec=ScheduleSpec(
+                    cron_expressions=["0 2 * * *"],
+                    time_zone_name="Asia/Kolkata",
+                ),
+            ),
+        )
 
 
 async def run_worker_and_relay() -> None:
@@ -42,6 +77,11 @@ async def run_worker_and_relay() -> None:
         w_settings.temporal_address,
         namespace=w_settings.temporal_namespace,
     )
+    try:
+        await ensure_nightly_radar_schedule(client, w_settings.ai_task_queue)
+    except Exception as exc:  # noqa: BLE001
+        _LOGGER.warning("Could not ensure nightly radar schedule: %s", type(exc).__name__)
+
     activities = ISTWorkerActivities(env)
     relay = OutboxRelayWorker(
         database_url=env.database_url,
@@ -71,10 +111,24 @@ async def run_worker_and_relay() -> None:
             activities.mirror_repo_to_github_activity,
         ],
     )
+    ai_worker = Worker(
+        client,
+        task_queue=w_settings.ai_task_queue,
+        workflows=[
+            ExemptionOcrWorkflow,
+            NightlyPredictiveRadarWorkflow,
+        ],
+        activities=[
+            activities.extract_exemption_ocr_activity,
+            activities.discover_radar_campuses_activity,
+            activities.generate_predictive_radar_brief_activity,
+        ],
+    )
 
     try:
         await asyncio.gather(
             worker.run(),
+            ai_worker.run(),
             relay.run_forever(stop_event),
         )
     finally:

@@ -696,6 +696,229 @@
         "title": "CloseEventResponse",
         "type": "object"
       },
+      "CopilotExecuteRequest": {
+        "properties": {
+          "confirm": {
+            "default": true,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id"
+        ],
+        "title": "CopilotExecuteRequest",
+        "type": "object"
+      },
+      "CopilotExecuteResponse": {
+        "properties": {
+          "action_type": {
+            "enum": [
+              "VENUE_BOOKING",
+              "OD_EXEMPTION",
+              "SLA_TICKET",
+              "ACTION_BROADCAST"
+            ],
+            "title": "Action Type",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          },
+          "result_payload": {
+            "additionalProperties": true,
+            "title": "Result Payload",
+            "type": "object"
+          },
+          "result_summary": {
+            "title": "Result Summary",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "EXECUTED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "status",
+          "action_type",
+          "result_summary"
+        ],
+        "title": "CopilotExecuteResponse",
+        "type": "object"
+      },
+      "CopilotPlanRequest": {
+        "properties": {
+          "active_lens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceLens"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context_room": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Room"
+          },
+          "query": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "CopilotPlanRequest",
+        "type": "object"
+      },
+      "CopilotPlanResponse": {
+        "properties": {
+          "intent": {
+            "title": "Intent",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model_used": {
+            "title": "Model Used",
+            "type": "string"
+          },
+          "proposed_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposedActionCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "read_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopilotReadResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safety_verdict": {
+            "const": "PASSED",
+            "default": "PASSED",
+            "title": "Safety Verdict",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "READ_COMPLETE",
+              "AWAITING_CONFIRMATION",
+              "DEGRADED_FALLBACK"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "intent",
+          "model_used",
+          "latency_ms"
+        ],
+        "title": "CopilotPlanResponse",
+        "type": "object"
+      },
+      "CopilotReadResult": {
+        "properties": {
+          "answer_md": {
+            "title": "Answer Md",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/RagCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "fallback_mode": {
+            "default": false,
+            "title": "Fallback Mode",
+            "type": "boolean"
+          },
+          "grounded": {
+            "default": true,
+            "title": "Grounded",
+            "type": "boolean"
+          },
+          "intent": {
+            "title": "Intent",
+            "type": "string"
+          },
+          "telemetry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telemetry"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent",
+          "title",
+          "answer_md"
+        ],
+        "title": "CopilotReadResult",
+        "type": "object"
+      },
       "CourseStandingItem": {
         "properties": {
           "attendance_pct": {
@@ -2654,6 +2877,112 @@
         "title": "OIDCBootstrapResponse",
         "type": "object"
       },
+      "OcrExtractRequest": {
+        "properties": {
+          "exemption_id": {
+            "format": "uuid",
+            "title": "Exemption Id",
+            "type": "string"
+          },
+          "s3_object_key": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S3 Object Key"
+          }
+        },
+        "required": [
+          "exemption_id"
+        ],
+        "title": "OcrExtractRequest",
+        "type": "object"
+      },
+      "OcrExtractResponse": {
+        "properties": {
+          "exemption_id": {
+            "format": "uuid",
+            "title": "Exemption Id",
+            "type": "string"
+          },
+          "extracted": {
+            "$ref": "#/components/schemas/OcrExtractionPayload"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model_used": {
+            "title": "Model Used",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exemption_id",
+          "status",
+          "extracted",
+          "model_used",
+          "latency_ms"
+        ],
+        "title": "OcrExtractResponse",
+        "type": "object"
+      },
+      "OcrExtractionPayload": {
+        "properties": {
+          "anomalies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Anomalies",
+            "type": "array"
+          },
+          "clinic_name": {
+            "title": "Clinic Name",
+            "type": "string"
+          },
+          "doctor_name": {
+            "title": "Doctor Name",
+            "type": "string"
+          },
+          "rest_from": {
+            "title": "Rest From",
+            "type": "string"
+          },
+          "rest_to": {
+            "title": "Rest To",
+            "type": "string"
+          },
+          "tamper_risk_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Tamper Risk Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "clinic_name",
+          "doctor_name",
+          "rest_from",
+          "rest_to",
+          "tamper_risk_score"
+        ],
+        "title": "OcrExtractionPayload",
+        "type": "object"
+      },
       "PasskeyLoginOptionsRequest": {
         "properties": {
           "campus_id": {
@@ -3040,6 +3369,75 @@
         "title": "PresignUploadResponse",
         "type": "object"
       },
+      "ProposedActionCard": {
+        "properties": {
+          "action_type": {
+            "enum": [
+              "VENUE_BOOKING",
+              "OD_EXEMPTION",
+              "SLA_TICKET",
+              "ACTION_BROADCAST"
+            ],
+            "title": "Action Type",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "requires_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "target_endpoint": {
+            "title": "Target Endpoint",
+            "type": "string"
+          },
+          "thread_id": {
+            "title": "Thread Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tool_args": {
+            "additionalProperties": true,
+            "title": "Tool Args",
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "thread_id",
+          "action_type",
+          "title",
+          "summary",
+          "target_endpoint",
+          "expires_at"
+        ],
+        "title": "ProposedActionCard",
+        "type": "object"
+      },
       "ProvisionRepoRequest": {
         "description": "Request to auto-provision a headless Forgejo v15 repository.",
         "properties": {
@@ -3279,6 +3677,216 @@
           "created_at"
         ],
         "title": "PulsePostSummary",
+        "type": "object"
+      },
+      "RadarBriefListResponse": {
+        "properties": {
+          "briefs": {
+            "items": {
+              "$ref": "#/components/schemas/RadarBriefSummary"
+            },
+            "title": "Briefs",
+            "type": "array"
+          }
+        },
+        "title": "RadarBriefListResponse",
+        "type": "object"
+      },
+      "RadarBriefSummary": {
+        "properties": {
+          "anon_pulse_themes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Anon Pulse Themes",
+            "type": "array"
+          },
+          "brief_date": {
+            "format": "date",
+            "title": "Brief Date",
+            "type": "string"
+          },
+          "brief_id": {
+            "format": "uuid",
+            "title": "Brief Id",
+            "type": "string"
+          },
+          "campus_id": {
+            "format": "uuid",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detainment_alerts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Detainment Alerts",
+            "type": "array"
+          },
+          "dpdp_minors_excluded": {
+            "title": "Dpdp Minors Excluded",
+            "type": "integer"
+          },
+          "exam_focus_suppressed": {
+            "title": "Exam Focus Suppressed",
+            "type": "boolean"
+          },
+          "model_used": {
+            "title": "Model Used",
+            "type": "string"
+          },
+          "sla_anomalies": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sla Anomalies",
+            "type": "array"
+          },
+          "summary_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Summary Points",
+            "type": "array"
+          },
+          "venue_utilization": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Venue Utilization",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brief_id",
+          "campus_id",
+          "brief_date",
+          "dpdp_minors_excluded",
+          "exam_focus_suppressed",
+          "model_used",
+          "created_at"
+        ],
+        "title": "RadarBriefSummary",
+        "type": "object"
+      },
+      "RagCitation": {
+        "properties": {
+          "embedding_id": {
+            "format": "uuid",
+            "title": "Embedding Id",
+            "type": "string"
+          },
+          "ordinance_ref": {
+            "title": "Ordinance Ref",
+            "type": "string"
+          },
+          "rrf_score": {
+            "title": "Rrf Score",
+            "type": "number"
+          },
+          "section_title": {
+            "title": "Section Title",
+            "type": "string"
+          },
+          "similarity": {
+            "title": "Similarity",
+            "type": "number"
+          },
+          "snippet": {
+            "title": "Snippet",
+            "type": "string"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "embedding_id",
+          "source_type",
+          "section_title",
+          "ordinance_ref",
+          "similarity",
+          "rrf_score",
+          "snippet"
+        ],
+        "title": "RagCitation",
+        "type": "object"
+      },
+      "RagQueryRequest": {
+        "properties": {
+          "query": {
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "top_k": {
+            "default": 5,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "RagQueryRequest",
+        "type": "object"
+      },
+      "RagQueryResponse": {
+        "properties": {
+          "answer_md": {
+            "title": "Answer Md",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/RagCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "fallback_mode": {
+            "default": false,
+            "title": "Fallback Mode",
+            "type": "boolean"
+          },
+          "grounded": {
+            "title": "Grounded",
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model_used": {
+            "title": "Model Used",
+            "type": "string"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "grounded",
+          "answer_md",
+          "model_used",
+          "latency_ms"
+        ],
+        "title": "RagQueryResponse",
         "type": "object"
       },
       "RefreshTokenRequest": {
@@ -4666,6 +5274,196 @@
         "summary": "Resolve Timetable Route",
         "tags": [
           "academics"
+        ]
+      }
+    },
+    "/api/v1/ai/copilot/execute": {
+      "post": {
+        "description": "Statelessly consume Valkey proposal via DELIFEQ and execute under caller RLS.",
+        "operationId": "copilot_execute_route_api_v1_ai_copilot_execute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopilotExecuteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopilotExecuteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copilot Execute Route",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/ai/copilot/plan": {
+      "post": {
+        "description": "Plan a read-only telemetry/RAG card or pause via LangGraph interrupt() for HITL sign-off.",
+        "operationId": "copilot_plan_route_api_v1_ai_copilot_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopilotPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopilotPlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copilot Plan Route",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/ai/ocr/extract": {
+      "post": {
+        "description": "Extract structured medical/OD OCR fields and tamper score from stored S3 object.",
+        "operationId": "ocr_extract_route_api_v1_ai_ocr_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OcrExtractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrExtractResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ocr Extract Route",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/ai/radar/briefs": {
+      "get": {
+        "description": "Return nightly 3-Point Executive Action Briefs scoped to campus RLS.",
+        "operationId": "list_radar_briefs_route_api_v1_ai_radar_briefs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadarBriefListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Radar Briefs Route",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/ai/rag/query": {
+      "post": {
+        "description": "Run hybrid pgvector 0.8.7 halfvec HNSW + tsvector RRF policy search.",
+        "operationId": "rag_query_route_api_v1_ai_rag_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagQueryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rag Query Route",
+        "tags": [
+          "ai"
         ]
       }
     },
