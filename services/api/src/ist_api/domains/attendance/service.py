@@ -188,9 +188,33 @@ async def triple_signal_checkin(
     req: AttendanceCheckInRequest,
     valkey: ValkeyClient,
 ) -> AttendanceCheckInResponse:
-    """Execute strict 5-stage Triple-Signal attendance check-in with per-student nonce lock."""
+    """Execute strict 5-stage Triple-Signal (or WEB_QR fallback) check-in with nonce lock."""
     now_epoch = time.time()
     now_dt = datetime.fromtimestamp(now_epoch, tz=UTC)
+    is_web_qr = req.channel == "WEB_QR"
+
+    if is_web_qr:
+        if settings.environment == "production" and not settings.allow_web_qr_checkin:
+            raise AppProblemError(
+                status=403,
+                code="WEB_QR_DISABLED",
+                title="Web QR Check-In Disabled",
+                detail="Browser Web QR check-in is disabled in this environment.",
+            )
+        if req.is_offline_sync:
+            raise AppProblemError(
+                status=400,
+                code="WEB_QR_OFFLINE_UNSUPPORTED",
+                title="Offline Web QR Unsupported",
+                detail="Live browser Web QR check-in cannot be submitted as offline sync.",
+            )
+    elif not req.device_pubkey_pem or not req.device_signature_b64:
+        raise AppProblemError(
+            status=422,
+            code="DEVICE_ATTESTATION_REQUIRED",
+            title="Hardware Device Attestation Required",
+            detail="device_pubkey_pem and device_signature_b64 are required for mobile check-in.",
+        )
 
     # Stage 1: Sliding-Window Rate Limit (Valkey): > 5 attempts per device/student per 10s
     within_cap = await valkey.check_sliding_window_rate_limit(
@@ -209,17 +233,23 @@ async def triple_signal_checkin(
             detail="Exceeded 5 scan attempts per 10 seconds.",
         )
 
-    # Fetch session + venue + active primary bound device in 1 SQL round-trip under RLS
+    # Fetch session + course + venue + enrollment + active bound device in 1 SQL round-trip
     att_row = (
         await session.execute(
             text(
                 """
                 SELECT s.id, s.hmac_secret_enc, s.qr_rotation_sec, s.grace_window_min,
                        s.opened_at, s.closed_at, s.is_locked, v.ble_beacon_mac::text,
+                       c.course_code, c.title AS course_title,
+                       EXISTS (
+                           SELECT 1 FROM academics.batch_memberships bm
+                           WHERE bm.batch_id = s.batch_id AND bm.student_id = :uid
+                       ) AS is_enrolled,
                        bd.id AS device_id,
                        bd.hardware_pubkey_hash AS device_pubkey_hash,
                        bd.cooldown_until AS device_cooldown_until
                 FROM attendance.sessions s
+                JOIN academics.courses c ON c.id = s.course_id
                 JOIN arena_events.venues v ON v.id = s.venue_id
                 LEFT JOIN identity.bound_devices bd
                     ON bd.user_id = :uid AND bd.is_primary = true AND bd.revoked_at IS NULL
@@ -246,7 +276,15 @@ async def triple_signal_checkin(
             detail="This attendance session is closed and locked.",
         )
 
-    if att_row["device_id"] is None:
+    if is_web_qr and not bool(att_row["is_enrolled"]):
+        raise AppProblemError(
+            status=403,
+            code="NOT_ENROLLED_IN_BATCH",
+            title="Batch Enrollment Required",
+            detail="You are not enrolled in this attendance session's batch.",
+        )
+
+    if not is_web_qr and att_row["device_id"] is None:
         raise AppProblemError(
             status=403,
             code="DEVICE_NOT_BOUND",
@@ -254,7 +292,13 @@ async def triple_signal_checkin(
             detail="A hardware-bound primary device is required for this operation.",
         )
 
-    device_pubkey_hash = str(att_row["device_pubkey_hash"])
+    course_code = str(att_row["course_code"])
+    course_title = str(att_row["course_title"])
+    device_pubkey_hash = (
+        str(att_row["device_pubkey_hash"])
+        if att_row["device_pubkey_hash"] is not None
+        else f"web_qr:{principal.user_id}"
+    )
     device_cooldown_until: datetime | None = att_row["device_cooldown_until"]
     hmac_secret = bytes(att_row["hmac_secret_enc"])
     rot_sec = int(att_row["qr_rotation_sec"])
@@ -372,58 +416,68 @@ async def triple_signal_checkin(
             meta={"cooldown_until": device_cooldown_until.isoformat()},
         )
 
-    canonical_sig_payload = (
-        f"{req.session_id}:{req.qr_slot}:{req.qr_nonce}:{req.idempotency_key}".encode()
-    )
-    if not verify_ecdsa_device_signature(
-        public_key_pem=req.device_pubkey_pem,
-        expected_pubkey_hash=device_pubkey_hash,
-        payload=canonical_sig_payload,
-        signature_b64=req.device_signature_b64,
-    ):
-        raise AppProblemError(
-            status=403,
-            code="DEVICE_SIGNATURE_INVALID",
-            title="Hardware Device Attestation Failed",
-            detail="Device ECDSA signature did not match bound primary hardware key.",
+    if is_web_qr:
+        ble_ok = False
+        telemetry_ble_id: str | None = req.ble_beacon_id or "WEB_QR"
+    else:
+        assert req.device_pubkey_pem is not None and req.device_signature_b64 is not None
+        canonical_sig_payload = (
+            f"{req.session_id}:{req.qr_slot}:{req.qr_nonce}:{req.idempotency_key}".encode()
         )
+        if not verify_ecdsa_device_signature(
+            public_key_pem=req.device_pubkey_pem,
+            expected_pubkey_hash=device_pubkey_hash,
+            payload=canonical_sig_payload,
+            signature_b64=req.device_signature_b64,
+        ):
+            raise AppProblemError(
+                status=403,
+                code="DEVICE_SIGNATURE_INVALID",
+                title="Hardware Device Attestation Failed",
+                detail="Device ECDSA signature did not match bound primary hardware key.",
+            )
 
-    ble_ok = req.ble_rssi is not None and req.ble_rssi >= -82
-    wifi_ok = req.wifi_bssid is not None and len(req.wifi_bssid) >= 12
-    geo_ok = False
-    if not (ble_ok or wifi_ok) and req.latitude is not None and req.longitude is not None:
-        nearby = await valkey.search_geo_radius(
-            str(principal.campus_id), req.longitude, req.latitude, 250.0
-        )
-        geo_ok = len(nearby) > 0
+        ble_ok = req.ble_rssi is not None and req.ble_rssi >= -82
+        wifi_ok = req.wifi_bssid is not None and len(req.wifi_bssid) >= 12
+        geo_ok = False
+        if not (ble_ok or wifi_ok) and req.latitude is not None and req.longitude is not None:
+            nearby = await valkey.search_geo_radius(
+                str(principal.campus_id), req.longitude, req.latitude, 250.0
+            )
+            geo_ok = len(nearby) > 0
 
-    if not (ble_ok or wifi_ok or geo_ok):
-        await _record_telemetry_and_commit(
-            session,
-            campus_id=principal.campus_id,
-            session_id=req.session_id,
-            student_id=principal.user_id,
-            device_pubkey_hash=device_pubkey_hash,
-            qr_nonce=req.qr_nonce,
-            ble_beacon_id=req.ble_beacon_id,
-            ble_rssi=req.ble_rssi,
-            wifi_bssid=req.wifi_bssid,
-            client_captured_at=req.client_captured_at,
-            verdict="REJECT_PROXIMITY",
-        )
-        await session.commit()
-        raise AppProblemError(
-            status=403,
-            code="PROXIMITY_FAILED",
-            title="Classroom Proximity Check Failed",
-            detail="BLE RSSI (>= -82 dBm), Wi-Fi BSSID, or campus geofence verification failed.",
-        )
+        if not (ble_ok or wifi_ok or geo_ok):
+            await _record_telemetry_and_commit(
+                session,
+                campus_id=principal.campus_id,
+                session_id=req.session_id,
+                student_id=principal.user_id,
+                device_pubkey_hash=device_pubkey_hash,
+                qr_nonce=req.qr_nonce,
+                ble_beacon_id=req.ble_beacon_id,
+                ble_rssi=req.ble_rssi,
+                wifi_bssid=req.wifi_bssid,
+                client_captured_at=req.client_captured_at,
+                verdict="REJECT_PROXIMITY",
+            )
+            await session.commit()
+            raise AppProblemError(
+                status=403,
+                code="PROXIMITY_FAILED",
+                title="Classroom Proximity Check Failed",
+                detail=(
+                    "BLE RSSI (>= -82 dBm), Wi-Fi BSSID, or campus geofence verification failed."
+                ),
+            )
+        telemetry_ble_id = req.ble_beacon_id
 
     # Stage 4: Single Atomic DB Transaction (records + scan_telemetry in 1 CTE round-trip)
     is_late = req.client_captured_at > (opened_at + timedelta(minutes=grace_min))
     mark_status = MarkStatus.LATE if is_late else MarkStatus.PRESENT
     if req.is_offline_sync:
         mark_source = MarkSource.OFFLINE_SYNC
+    elif is_web_qr:
+        mark_source = MarkSource.QR_WIFI
     elif ble_ok:
         mark_source = MarkSource.QR_BLE
     else:
@@ -474,7 +528,7 @@ async def triple_signal_checkin(
                 "idem": req.idempotency_key,
                 "pk_hash": device_pubkey_hash,
                 "nonce": req.qr_nonce,
-                "ble_id": req.ble_beacon_id,
+                "ble_id": telemetry_ble_id,
                 "ble_rssi": req.ble_rssi,
                 "wifi_bssid": req.wifi_bssid,
                 "captured_at": req.client_captured_at,
@@ -491,6 +545,24 @@ async def triple_signal_checkin(
         idempotent_replay = False
         marked_at = now_dt
 
+    if is_web_qr and not idempotent_replay:
+        session.add(
+            AuditEvent(
+                campus_id=principal.campus_id,
+                actor_user_id=principal.user_id,
+                action_code="ATTENDANCE_WEB_QR_CHECKIN",
+                target_table="attendance.records",
+                target_id=req.session_id,
+                after_state={
+                    "session_id": str(req.session_id),
+                    "course_code": course_code,
+                    "channel": req.channel,
+                    "status": mark_status.value,
+                    "source": mark_source.value,
+                },
+            )
+        )
+
     await session.commit()
 
     # Stage 5: Post-Commit Real-Time Broadcast (strictly after COMMIT succeeds)
@@ -503,6 +575,7 @@ async def triple_signal_checkin(
                     "session_id": str(req.session_id),
                     "status": mark_status.value,
                     "source": mark_source.value,
+                    "channel": req.channel,
                     "marked_at": marked_at.isoformat(),
                 }
             ),
@@ -515,6 +588,9 @@ async def triple_signal_checkin(
         student_id=principal.user_id,
         status=mark_status,
         source=mark_source,
+        channel=req.channel,
+        course_code=course_code,
+        course_title=course_title,
         marked_at=marked_at,
     )
 

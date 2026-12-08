@@ -42,3 +42,28 @@ foreach ($svc in $Services) {
 }
 
 Write-Host "All 4 IST OS service windows launched." -ForegroundColor Cyan
+
+$Probes = @(
+    @{ Name = "ist-api"; Url = "http://127.0.0.1:8000/healthz" },
+    @{ Name = "ist-anon-pulse"; Url = "http://127.0.0.1:8001/healthz" },
+    @{ Name = "ist-web"; Url = "http://localhost:3000/login" }
+)
+foreach ($probe in $Probes) {
+    $ready = $false
+    for ($i = 0; $i -lt 30; $i++) {
+        try {
+            $resp = Invoke-WebRequest -Uri $probe.Url -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+            if ($resp.StatusCode -ge 200 -and $resp.StatusCode -lt 400) {
+                $ready = $true
+                break
+            }
+        } catch {
+            Start-Sleep -Milliseconds 500
+        }
+    }
+    if ($ready) {
+        Write-Host "$($probe.Name) ready at $($probe.Url)" -ForegroundColor Green
+    } else {
+        Write-Warning "$($probe.Name) did not respond at $($probe.Url) within 15s."
+    }
+}

@@ -193,22 +193,45 @@
             ],
             "title": "Ble Rssi"
           },
+          "channel": {
+            "default": "MOBILE_TRIPLE_SIGNAL",
+            "enum": [
+              "MOBILE_TRIPLE_SIGNAL",
+              "WEB_QR"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
           "client_captured_at": {
             "format": "date-time",
             "title": "Client Captured At",
             "type": "string"
           },
           "device_pubkey_pem": {
-            "maxLength": 4096,
-            "minLength": 32,
-            "title": "Device Pubkey Pem",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Pubkey Pem"
           },
           "device_signature_b64": {
-            "maxLength": 1024,
-            "minLength": 16,
-            "title": "Device Signature B64",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "minLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Signature B64"
           },
           "idempotency_key": {
             "maxLength": 160,
@@ -288,8 +311,6 @@
           "qr_nonce",
           "qr_hmac",
           "idempotency_key",
-          "device_pubkey_pem",
-          "device_signature_b64",
           "client_captured_at"
         ],
         "title": "AttendanceCheckInRequest",
@@ -297,6 +318,37 @@
       },
       "AttendanceCheckInResponse": {
         "properties": {
+          "channel": {
+            "default": "MOBILE_TRIPLE_SIGNAL",
+            "enum": [
+              "MOBILE_TRIPLE_SIGNAL",
+              "WEB_QR"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "course_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Code"
+          },
+          "course_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Title"
+          },
           "idempotent_replay": {
             "title": "Idempotent Replay",
             "type": "boolean"
@@ -490,6 +542,56 @@
           "courses"
         ],
         "title": "AttendanceSimulatorResponse",
+        "type": "object"
+      },
+      "BatchStudentListResponse": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/BatchStudentSummary"
+            },
+            "title": "Students",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batch_id"
+        ],
+        "title": "BatchStudentListResponse",
+        "type": "object"
+      },
+      "BatchStudentSummary": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "institutional_id": {
+            "title": "Institutional Id",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "institutional_id",
+          "full_name",
+          "email"
+        ],
+        "title": "BatchStudentSummary",
         "type": "object"
       },
       "BatchSummary": {
@@ -2090,6 +2192,11 @@
               }
             ],
             "title": "S3 Object Key"
+          },
+          "trigger_ocr_async": {
+            "default": false,
+            "title": "Trigger Ocr Async",
+            "type": "boolean"
           },
           "window_end": {
             "format": "date-time",
@@ -5213,6 +5320,50 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/academics/batches/{batch_id}/students": {
+      "get": {
+        "description": "List enrolled students in a batch for 2-tap faculty attendance override.",
+        "operationId": "list_batch_students_route_api_v1_academics_batches__batch_id__students_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchStudentListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Batch Students Route",
+        "tags": [
+          "academics"
+        ]
+      }
+    },
     "/api/v1/academics/courses": {
       "get": {
         "description": "List campus courses, student batches, and recurring timetable slots.",

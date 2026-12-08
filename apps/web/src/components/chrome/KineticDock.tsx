@@ -96,7 +96,7 @@ export function KineticDock({
       }
       onMouseEnter={() => setHidden(false)}
       onFocus={() => setHidden(false)}
-      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[96vw] overflow-x-auto border border-crisp bg-elevated/95 backdrop-blur-md px-2 py-1.5 flex items-center gap-1"
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[96vw] overflow-x-auto border border-crisp bg-elevated/95 backdrop-blur-md px-1.5 sm:px-2 py-1.5 flex items-center gap-0.5 sm:gap-1"
     >
       {allowedRooms.map((roomId) => {
         const meta = ROOM_META[roomId];
@@ -105,30 +105,32 @@ export function KineticDock({
           <Link
             key={roomId}
             href={meta.href}
+            aria-label={meta.label}
             data-testid={`dock-link-${roomId}`}
             aria-current={isActive ? "page" : undefined}
-            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium whitespace-nowrap border transition-colors ${
+            className={`flex items-center gap-2 px-2.5 sm:px-3 py-2 text-xs font-medium whitespace-nowrap border transition-colors ${
               isActive
                 ? "border-signal/60 bg-subtle text-signal"
                 : "border-transparent text-muted hover:text-ink hover:bg-subtle/60"
             }`}
           >
             {meta.icon}
-            <span>{meta.label}</span>
+            <span className="sr-only sm:not-sr-only">{meta.label}</span>
           </Link>
         );
       })}
 
-      <span aria-hidden="true" className="mx-1 h-5 w-px bg-crisp" />
+      <span aria-hidden="true" className="mx-0.5 sm:mx-1 h-5 w-px bg-crisp shrink-0" />
 
       <button
         type="button"
         onClick={() => setAnonModalOpen(true)}
+        aria-label="Anon Pulse"
         data-testid="dock-anon-pulse-btn"
-        className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-muted hover:text-warn border border-transparent hover:border-warn/40 whitespace-nowrap transition-colors"
+        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-mono text-muted hover:text-warn border border-transparent hover:border-warn/40 whitespace-nowrap transition-colors"
       >
         <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Anon Pulse</span>
+        <span className="sr-only sm:not-sr-only">Anon Pulse</span>
       </button>
 
       <button
@@ -136,10 +138,10 @@ export function KineticDock({
         onClick={() => setCmdkOpen(true)}
         data-testid="dock-cmdk-btn"
         aria-label="Open Omni Command Bar"
-        className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-ink bg-subtle border border-crisp hover:border-signal whitespace-nowrap transition-colors"
+        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-mono text-ink bg-subtle border border-crisp hover:border-signal whitespace-nowrap transition-colors"
       >
         <Command className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
-        <span>K</span>
+        <span className="sr-only sm:not-sr-only">K</span>
       </button>
     </motion.nav>
   );

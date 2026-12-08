@@ -67,8 +67,9 @@ class AttendanceCheckInRequest(BaseModel):
     qr_nonce: str = Field(min_length=4, max_length=128)
     qr_hmac: str = Field(min_length=64, max_length=64)
     idempotency_key: str = Field(min_length=8, max_length=160)
-    device_pubkey_pem: str = Field(min_length=32, max_length=4096)
-    device_signature_b64: str = Field(min_length=16, max_length=1024)
+    channel: Literal["MOBILE_TRIPLE_SIGNAL", "WEB_QR"] = "MOBILE_TRIPLE_SIGNAL"
+    device_pubkey_pem: str | None = Field(default=None, min_length=32, max_length=4096)
+    device_signature_b64: str | None = Field(default=None, min_length=16, max_length=1024)
     client_captured_at: datetime
     is_offline_sync: bool = False
     ble_beacon_id: str | None = Field(default=None, max_length=64)
@@ -85,6 +86,9 @@ class AttendanceCheckInResponse(BaseModel):
     student_id: UUID
     status: MarkStatus
     source: MarkSource
+    channel: Literal["MOBILE_TRIPLE_SIGNAL", "WEB_QR"] = "MOBILE_TRIPLE_SIGNAL"
+    course_code: str | None = None
+    course_title: str | None = None
     marked_at: datetime
 
 

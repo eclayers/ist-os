@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   activateKaraokeStageRouteApiV1RoomsRoomIdKaraokeStageItemIdActivatePost,
   addKaraokeQueueRouteApiV1RoomsRoomIdKaraokeQueuePost,
+  attendanceCheckinRouteApiV1AttendanceCheckinPost,
   attendanceSimulatorRouteApiV1AttendanceSimulatorGet,
   copilotExecuteRouteApiV1AiCopilotExecutePost,
   copilotPlanRouteApiV1AiCopilotPlanPost,
@@ -15,6 +16,7 @@ import {
   joinGuildRouteApiV1PulseGuildsGuildIdJoinPost,
   joinRoomRouteApiV1RoomsRoomIdJoinPost,
   listAttendanceSessionsRouteApiV1AttendanceSessionsGet,
+  listBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGet,
   listBroadcastsRouteApiV1OpsBroadcastsGet,
   listCoursesRouteApiV1AcademicsCoursesGet,
   listEventsRouteApiV1ArenaEventsGet,
@@ -155,6 +157,26 @@ export function useAcademicCatalogQuery(enabled: boolean) {
   });
 }
 
+export function useBatchStudentsQuery(
+  batchId: string | undefined,
+  enabled: boolean
+) {
+  return useQuery({
+    queryKey: ["academics", "batch-students", batchId ?? ""],
+    enabled: enabled && Boolean(batchId),
+    queryFn: async () => {
+      const res =
+        await listBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGet({
+          client: apiClient,
+          path: { batch_id: batchId ?? "" },
+          throwOnError: true,
+        });
+      return res.data;
+    },
+    staleTime: 60_000,
+  });
+}
+
 export function useSimulatorQuery(role: RoleTier | undefined) {
   const isStudent = role === "STUDENT" || role === "CR_LEAD";
   return useQuery({
@@ -183,6 +205,41 @@ export function useAttendanceSessionsQuery(enabled: boolean) {
       return res.data;
     },
     staleTime: 15_000,
+  });
+}
+
+export function useWebQrCheckinMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: {
+      session_id: string;
+      qr_slot: number;
+      qr_hmac: string;
+    }) => {
+      const suffix =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+      const res = await attendanceCheckinRouteApiV1AttendanceCheckinPost({
+        client: apiClient,
+        body: {
+          session_id: payload.session_id,
+          qr_slot: payload.qr_slot,
+          qr_nonce: `webqr-${suffix}`,
+          qr_hmac: payload.qr_hmac,
+          idempotency_key: `webqr-${payload.session_id}-${payload.qr_slot}-${suffix}`,
+          channel: "WEB_QR",
+          client_captured_at: new Date().toISOString(),
+          is_offline_sync: false,
+        },
+        throwOnError: true,
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["attendance", "simulator"] });
+      void queryClient.invalidateQueries({ queryKey: ["attendance", "sessions"] });
+    },
   });
 }
 

@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     anon_rsa_public_key_pem: str | None = None
     anon_active_cycle_slug: str = "2026-W49"
 
+    # Attendance Web-QR fallback policy
+    allow_web_qr_checkin: bool = True
+
     # RustFS (dev) / AWS S3 ap-south-1 (prod) object storage
     s3_endpoint_url: str | None = "http://localhost:9000"
     s3_public_endpoint: str | None = None

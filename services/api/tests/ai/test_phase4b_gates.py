@@ -26,7 +26,7 @@ from ist_api.core.security import issue_access_token
 from ist_api.core.valkey import ValkeyClient
 from ist_api.domains.ai.circuit_breaker import ai_circuit_breaker
 from ist_api.domains.ai.provider import VertexGeminiProvider
-from ist_api.domains.ai.redaction import contains_student_identifiers
+from ist_api.domains.ai.redaction import contains_student_identifiers, redact_pii
 from ist_api.domains.identity.models import RoleTier
 from ist_api.domains.pulse.embeddings import text_to_halfvec_literal
 from ist_api.main import app
@@ -921,3 +921,26 @@ async def test_phase4b_gate_5_nightly_predictive_radar_dpdp_and_exam_focus() -> 
         await migrator_engine.dispose()
         await anon_engine.dispose()
         await engine.dispose()
+
+
+def test_redact_pii_exempts_public_campus_codes() -> None:
+    """Public campus tenant codes survive while student roll IDs, emails, and phones redact."""
+    sample = (
+        "Campus PNE-DYPU (also BLR-HQ, HYD-01, BLR-IST, HYD-IST): "
+        "student PNE-STU-01 (ananya@ist.edu.in, +91 9876543210, ABCDE1234F) needs review."
+    )
+    cleaned, count = redact_pii(sample, extra_names=("Ananya Builder",))
+    assert "PNE-DYPU" in cleaned
+    assert "BLR-HQ" in cleaned
+    assert "HYD-01" in cleaned
+    assert "BLR-IST" in cleaned
+    assert "HYD-IST" in cleaned
+    assert "PNE-STU-01" not in cleaned
+    assert "[REDACTED_INST_ID]" in cleaned
+    assert "ananya@ist.edu.in" not in cleaned
+    assert "[REDACTED_EMAIL]" in cleaned
+    assert "9876543210" not in cleaned
+    assert "[REDACTED_PHONE]" in cleaned
+    assert "ABCDE1234F" not in cleaned
+    assert "[REDACTED_GOV_ID]" in cleaned
+    assert count == 4

@@ -119,17 +119,21 @@ export type AttendanceCheckInRequest = {
      */
     ble_rssi?: number | null;
     /**
+     * Channel
+     */
+    channel?: 'MOBILE_TRIPLE_SIGNAL' | 'WEB_QR';
+    /**
      * Client Captured At
      */
     client_captured_at: string;
     /**
      * Device Pubkey Pem
      */
-    device_pubkey_pem: string;
+    device_pubkey_pem?: string | null;
     /**
      * Device Signature B64
      */
-    device_signature_b64: string;
+    device_signature_b64?: string | null;
     /**
      * Idempotency Key
      */
@@ -172,6 +176,18 @@ export type AttendanceCheckInRequest = {
  * AttendanceCheckInResponse
  */
 export type AttendanceCheckInResponse = {
+    /**
+     * Channel
+     */
+    channel?: 'MOBILE_TRIPLE_SIGNAL' | 'WEB_QR';
+    /**
+     * Course Code
+     */
+    course_code?: string | null;
+    /**
+     * Course Title
+     */
+    course_title?: string | null;
     /**
      * Idempotent Replay
      */
@@ -300,6 +316,42 @@ export type AttendanceSimulatorResponse = {
      * Student Id
      */
     student_id: string;
+};
+
+/**
+ * BatchStudentListResponse
+ */
+export type BatchStudentListResponse = {
+    /**
+     * Batch Id
+     */
+    batch_id: string;
+    /**
+     * Students
+     */
+    students?: Array<BatchStudentSummary>;
+};
+
+/**
+ * BatchStudentSummary
+ */
+export type BatchStudentSummary = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Full Name
+     */
+    full_name: string;
+    /**
+     * Institutional Id
+     */
+    institutional_id: string;
+    /**
+     * User Id
+     */
+    user_id: string;
 };
 
 /**
@@ -1254,6 +1306,10 @@ export type ExemptionRequestCreate = {
      * S3 Object Key
      */
     s3_object_key?: string | null;
+    /**
+     * Trigger Ocr Async
+     */
+    trigger_ocr_async?: boolean;
     /**
      * Window End
      */
@@ -3206,6 +3262,36 @@ export type WsTicketResponse = {
  * Canonical UI operational lenses.
  */
 export type WorkspaceLens = 'DEFAULT' | 'EXAM_FOCUS' | 'BUILDER';
+
+export type ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: never;
+    url: '/api/v1/academics/batches/{batch_id}/students';
+};
+
+export type ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetError = ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetErrors[keyof ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetErrors];
+
+export type ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: BatchStudentListResponse;
+};
+
+export type ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetResponse = ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetResponses[keyof ListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetResponses];
 
 export type ListCoursesRouteApiV1AcademicsCoursesGetData = {
     body?: never;

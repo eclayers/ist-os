@@ -47,12 +47,18 @@ export default function ArenaStudioPage() {
   const [title, setTitle] = useState("Systems Builders Meetup");
   const [scope, setScope] = useState<CreateEventRequest["scope"]>("CLUB_MEETUP");
   const [venueId, setVenueId] = useState("");
-  const [eventStart, setEventStart] = useState(() =>
-    toDatetimeLocalValue(new Date(Date.now() + 2 * 3_600_000))
-  );
-  const [eventEnd, setEventEnd] = useState(() =>
-    toDatetimeLocalValue(new Date(Date.now() + 4 * 3_600_000))
-  );
+  const [eventStart, setEventStart] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(10, 0, 0, 0);
+    return toDatetimeLocalValue(d);
+  });
+  const [eventEnd, setEventEnd] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(12, 0, 0, 0);
+    return toDatetimeLocalValue(d);
+  });
   const [budgetInr, setBudgetInr] = useState("2500");
   const [conflictSuggestions, setConflictSuggestions] = useState<
     SuggestedSlot[]

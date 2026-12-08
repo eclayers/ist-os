@@ -13,6 +13,7 @@ export interface AttendanceLiveEvent {
   session_id?: string;
   status?: string;
   source?: string;
+  channel?: string;
   marked_at?: string;
 }
 

@@ -128,9 +128,19 @@ export const zAttendanceCheckInRequest = z.object({
         z.number().int().gte(-120).lte(0),
         z.null()
     ]).optional(),
+    channel: z.enum([
+        'MOBILE_TRIPLE_SIGNAL',
+        'WEB_QR'
+    ]).optional(),
     client_captured_at: z.string().datetime(),
-    device_pubkey_pem: z.string().min(32).max(4096),
-    device_signature_b64: z.string().min(16).max(1024),
+    device_pubkey_pem: z.union([
+        z.string().min(32).max(4096),
+        z.null()
+    ]).optional(),
+    device_signature_b64: z.union([
+        z.string().min(16).max(1024),
+        z.null()
+    ]).optional(),
     idempotency_key: z.string().min(8).max(160),
     is_offline_sync: z.boolean().optional().default(false),
     latitude: z.union([
@@ -181,6 +191,18 @@ export const zMarkStatus = z.enum([
  * AttendanceCheckInResponse
  */
 export const zAttendanceCheckInResponse = z.object({
+    channel: z.enum([
+        'MOBILE_TRIPLE_SIGNAL',
+        'WEB_QR'
+    ]).optional(),
+    course_code: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
+    course_title: z.union([
+        z.string(),
+        z.null()
+    ]).optional(),
     idempotent_replay: z.boolean(),
     marked_at: z.string().datetime(),
     recorded: z.boolean(),
@@ -251,6 +273,24 @@ export const zAttendanceSimulatorResponse = z.object({
     courses: z.array(zCourseStandingItem),
     eval_mode: z.string(),
     student_id: z.string().uuid()
+});
+
+/**
+ * BatchStudentSummary
+ */
+export const zBatchStudentSummary = z.object({
+    email: z.string(),
+    full_name: z.string(),
+    institutional_id: z.string(),
+    user_id: z.string().uuid()
+});
+
+/**
+ * BatchStudentListResponse
+ */
+export const zBatchStudentListResponse = z.object({
+    batch_id: z.string().uuid(),
+    students: z.array(zBatchStudentSummary).optional()
 });
 
 /**
@@ -804,6 +844,7 @@ export const zExemptionRequestCreate = z.object({
         z.string().max(512),
         z.null()
     ]).optional(),
+    trigger_ocr_async: z.boolean().optional().default(false),
     window_end: z.string().datetime(),
     window_start: z.string().datetime()
 });
@@ -1823,6 +1864,16 @@ export const zWsTicketResponse = z.object({
     expires_in: z.number().int(),
     ws_ticket: z.string()
 });
+
+/**
+ * Batch Id
+ */
+export const zListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetParameterBatchId = z.string().uuid();
+
+/**
+ * Successful Response
+ */
+export const zListBatchStudentsRouteApiV1AcademicsBatchesBatchIdStudentsGetResponse = zBatchStudentListResponse;
 
 /**
  * Successful Response

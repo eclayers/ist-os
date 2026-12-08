@@ -12,6 +12,8 @@ from ist_api.core.errors import AppProblemError
 from ist_api.core.security import AuthPrincipal
 from ist_api.domains.academics.schemas import (
     AcademicCatalogResponse,
+    BatchStudentListResponse,
+    BatchStudentSummary,
     BatchSummary,
     CourseSummary,
     ResolvedTimetableEntry,
@@ -238,5 +240,40 @@ async def list_academic_catalog(
                 end_time=r["end_time"],
             )
             for r in slot_rows
+        ],
+    )
+
+
+async def list_batch_students(
+    *,
+    session: AsyncSession,
+    batch_id: UUID,
+) -> BatchStudentListResponse:
+    """List students enrolled in a batch under campus RLS for faculty manual override."""
+    rows = (
+        await session.execute(
+            text(
+                """
+                SELECT u.id AS user_id, u.institutional_id, u.full_name, u.email
+                FROM academics.batch_memberships bm
+                JOIN identity.users u ON u.id = bm.student_id
+                WHERE bm.batch_id = :batch_id
+                  AND u.is_active = true
+                ORDER BY u.full_name ASC, u.email ASC
+                """
+            ),
+            {"batch_id": batch_id},
+        )
+    ).mappings().all()
+    return BatchStudentListResponse(
+        batch_id=batch_id,
+        students=[
+            BatchStudentSummary(
+                user_id=r["user_id"],
+                institutional_id=str(r["institutional_id"]),
+                full_name=str(r["full_name"]),
+                email=str(r["email"]),
+            )
+            for r in rows
         ],
     )

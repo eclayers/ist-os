@@ -72,3 +72,15 @@ class AcademicCatalogResponse(BaseModel):
     courses: list[CourseSummary] = Field(default_factory=list)
     batches: list[BatchSummary] = Field(default_factory=list)
     timetable_slots: list[TimetableSlotSummary] = Field(default_factory=list)
+
+
+class BatchStudentSummary(BaseModel):
+    user_id: UUID
+    institutional_id: str
+    full_name: str
+    email: str
+
+
+class BatchStudentListResponse(BaseModel):
+    batch_id: UUID
+    students: list[BatchStudentSummary] = Field(default_factory=list)

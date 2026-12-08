@@ -9,7 +9,28 @@ _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
 _AADHAAR_RE = re.compile(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)")
 _PAN_RE = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
-_INST_ID_RE = re.compile(r"\b(?:PNE|BLR|HYD|IST|P4A|P4B)-[A-Z0-9-]{3,20}\b")
+_INST_ID_RE = re.compile(r"\b(?:PNE|BLR|HYD|IST|P4A|P4B)-[A-Z0-9-]{2,20}\b")
+_EXEMPT_CAMPUS_CODES = frozenset({
+    "PNE-DYPU",
+    "BLR-HQ",
+    "HYD-01",
+    "BLR-IST",
+    "HYD-IST",
+})
+
+
+def _sub_inst_id(text: str) -> tuple[str, int]:
+    count = 0
+
+    def _repl(match: re.Match[str]) -> str:
+        nonlocal count
+        val = match.group(0)
+        if val in _EXEMPT_CAMPUS_CODES:
+            return val
+        count += 1
+        return "[REDACTED_INST_ID]"
+
+    return _INST_ID_RE.sub(_repl, text), count
 
 
 def redact_pii(text: str, extra_names: Sequence[str] = ()) -> tuple[str, int]:
@@ -22,10 +43,12 @@ def redact_pii(text: str, extra_names: Sequence[str] = ()) -> tuple[str, int]:
         (_PHONE_RE, "[REDACTED_PHONE]"),
         (_AADHAAR_RE, "[REDACTED_GOV_ID]"),
         (_PAN_RE, "[REDACTED_GOV_ID]"),
-        (_INST_ID_RE, "[REDACTED_INST_ID]"),
     ):
         cleaned, count = pattern.subn(token, cleaned)
         redactions += count
+
+    cleaned, inst_count = _sub_inst_id(cleaned)
+    redactions += inst_count
 
     for raw_name in extra_names:
         candidate = raw_name.strip()

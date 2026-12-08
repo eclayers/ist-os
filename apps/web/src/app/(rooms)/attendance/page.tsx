@@ -10,9 +10,10 @@ import {
   type PresignUploadRequest,
 } from "@ist-os/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { QrCode, Radio, ShieldCheck, Sliders, Upload } from "lucide-react";
+import { Check, Copy, QrCode, Radio, ShieldCheck, Sliders, Upload } from "lucide-react";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { WebQrScannerCard } from "../../../components/attendance/WebQrScannerCard";
 import { NeoCard } from "../../../components/primitives/NeoCard";
 import { TelemetryNumber } from "../../../components/primitives/TelemetryNumber";
 import { apiClient } from "../../../lib/apiClient";
@@ -20,6 +21,7 @@ import { uploadFileToPresignedUrl } from "../../../lib/presignedUpload";
 import {
   useAcademicCatalogQuery,
   useAttendanceSessionsQuery,
+  useBatchStudentsQuery,
   useOcrExtractMutation,
   useSimulatorQuery,
   useUserProfile,
@@ -77,16 +79,24 @@ export default function AttendanceRoomPage() {
     hmac: string;
     remainingSec: number;
     dataUrl: string;
+    rawPayload: string;
   } | null>(null);
+  const [copiedQr, setCopiedQr] = useState(false);
   const [liveCount, setLiveCount] = useState(0);
   const [recentScans, setRecentScans] = useState<string[]>([]);
 
   // Manual override state
   const [overrideStudentId, setOverrideStudentId] = useState("");
+  const [manualOverrideUuidMode, setManualOverrideUuidMode] = useState(false);
   const [overrideReason, setOverrideReason] = useState(
     "Device battery depleted in lecture hall"
   );
   const [overrideMsg, setOverrideMsg] = useState<string | null>(null);
+  const overrideBatchId = activeProjector?.batch_id ?? selectedBatchId;
+  const batchStudentsQuery = useBatchStudentsQuery(
+    overrideBatchId,
+    isFacultyOrHod
+  );
 
   // Student simulator sliders
   const [deltaAttend, setDeltaAttend] = useState(0);
@@ -208,14 +218,30 @@ export default function AttendanceRoomPage() {
     selectedVenueId,
   ]);
 
-  const handleWsEvent = useCallback(() => {
-    setLiveCount((c) => c + 1);
-    setRecentScans((prev) => [
-      `CHECKIN_ACCEPTED @ ${new Date().toLocaleTimeString()}`,
-      ...prev.slice(0, 9),
-    ]);
-    void queryClient.invalidateQueries({ queryKey: ["attendance", "sessions"] });
-  }, [queryClient]);
+  useEffect(() => {
+    const students = batchStudentsQuery.data?.students ?? [];
+    const firstStudent = students[0];
+    if (
+      !manualOverrideUuidMode &&
+      firstStudent &&
+      !students.some((s) => s.user_id === overrideStudentId)
+    ) {
+      setOverrideStudentId(firstStudent.user_id);
+    }
+  }, [batchStudentsQuery.data, manualOverrideUuidMode, overrideStudentId]);
+
+  const handleWsEvent = useCallback(
+    (ev: { channel?: string; source?: string }) => {
+      setLiveCount((c) => c + 1);
+      const tag = ev.channel ?? ev.source ?? "LIVE";
+      setRecentScans((prev) => [
+        `CHECKIN_ACCEPTED [${tag}] @ ${new Date().toLocaleTimeString()}`,
+        ...prev.slice(0, 9),
+      ]);
+      void queryClient.invalidateQueries({ queryKey: ["attendance", "sessions"] });
+    },
+    [queryClient]
+  );
 
   const { connected: wsConnected } = useAttendanceLiveSocket(
     activeProjector?.session_id ?? null,
@@ -257,6 +283,7 @@ export default function AttendanceRoomPage() {
           hmac: hmacHex,
           remainingSec,
           dataUrl,
+          rawPayload: payloadStr,
         });
       }
     };
@@ -529,6 +556,28 @@ export default function AttendanceRoomPage() {
                     >
                       HMAC: {qrState.hmac}
                     </p>
+                    {process.env.NEXT_PUBLIC_APP_ENV !== "production" ? (
+                      <button
+                        type="button"
+                        data-testid="copy-live-qr-payload-btn"
+                        onClick={() => {
+                          void navigator.clipboard
+                            ?.writeText(qrState.rawPayload)
+                            .then(() => {
+                              setCopiedQr(true);
+                              setTimeout(() => setCopiedQr(false), 1800);
+                            });
+                        }}
+                        className="mt-2 border border-crisp bg-canvas px-2.5 py-1 text-[11px] font-mono text-muted hover:text-ink hover:border-signal flex items-center gap-1.5"
+                      >
+                        {copiedQr ? (
+                          <Check className="h-3 w-3 text-signal" aria-hidden="true" />
+                        ) : (
+                          <Copy className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {copiedQr ? "Copied Live QR Payload" : "Copy Live QR Payload"}
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -561,7 +610,8 @@ export default function AttendanceRoomPage() {
                     className="flex items-center justify-between text-xs border border-crisp bg-canvas px-2.5 py-1.5"
                   >
                     <span className="font-mono">
-                      {s.course_code} ({s.batch_code}) — {s.accepted_count} scans
+                      {s.course_code} ({s.batch_code}) — {s.accepted_count}{" "}
+                      {s.accepted_count === 1 ? "scan" : "scans"}
                     </span>
                     <button
                       type="button"
@@ -578,18 +628,49 @@ export default function AttendanceRoomPage() {
             </NeoCard>
 
             <NeoCard className="space-y-3">
-              <h2 className="text-sm font-semibold">
-                2-Tap Dead-Battery Manual Override
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold">
+                  2-Tap Dead-Battery Manual Override
+                </h2>
+                <button
+                  type="button"
+                  data-testid="override-mode-toggle-btn"
+                  onClick={() => setManualOverrideUuidMode((v) => !v)}
+                  className="font-mono text-[10px] border border-crisp bg-canvas px-2 py-0.5 text-muted hover:text-ink"
+                >
+                  {manualOverrideUuidMode ? "Use Batch Roster" : "Paste UUID"}
+                </button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  aria-label="Student UUID for manual override"
-                  value={overrideStudentId}
-                  onChange={(e) => setOverrideStudentId(e.target.value)}
-                  placeholder="Student UUID"
-                  className="border border-crisp bg-canvas px-2.5 py-2 text-xs font-mono"
-                />
+                {manualOverrideUuidMode ? (
+                  <input
+                    type="text"
+                    aria-label="Student UUID for manual override"
+                    data-testid="override-student-uuid-input"
+                    value={overrideStudentId}
+                    onChange={(e) => setOverrideStudentId(e.target.value)}
+                    placeholder="Student UUID"
+                    className="border border-crisp bg-canvas px-2.5 py-2 text-xs font-mono"
+                  />
+                ) : (
+                  <select
+                    aria-label="Select student for manual override"
+                    data-testid="override-student-select"
+                    value={overrideStudentId}
+                    onChange={(e) => setOverrideStudentId(e.target.value)}
+                    className="border border-crisp bg-canvas px-2.5 py-2 text-xs"
+                  >
+                    {(batchStudentsQuery.data?.students ?? []).length === 0 ? (
+                      <option value="">No enrolled students in batch</option>
+                    ) : (
+                      (batchStudentsQuery.data?.students ?? []).map((st) => (
+                        <option key={st.user_id} value={st.user_id}>
+                          {st.full_name} ({st.email} · {st.institutional_id})
+                        </option>
+                      ))
+                    )}
+                  </select>
+                )}
                 <input
                   type="text"
                   aria-label="Override audit reason"
@@ -619,6 +700,8 @@ export default function AttendanceRoomPage() {
         </div>
       ) : (
         <div className="space-y-6">
+          <WebQrScannerCard />
+
           <NeoCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="text-sm font-semibold flex items-center gap-2">
@@ -692,7 +775,7 @@ export default function AttendanceRoomPage() {
                     }
                     className="space-y-2"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-semibold">
                         {c.course_code} — {c.course_title}
                       </span>

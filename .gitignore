@@ -18,6 +18,7 @@ build/
 .ruff_cache/
 .pytest_cache/
 *.tsbuildinfo
+artifacts/
 
 # Secrets & environment files
 .env

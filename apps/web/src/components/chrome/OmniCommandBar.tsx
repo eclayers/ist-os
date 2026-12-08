@@ -234,9 +234,10 @@ export function OmniCommandBar({
   };
 
   const trimmedQuery = query.trim();
+  const hasAiPanelOpen = Boolean(aiError || planResult || executeReceipt);
   const starterChips = getStarterChipsForRole(role);
   const showStarterChips =
-    trimmedQuery.length === 0 && !planResult && !executeReceipt && !aiError;
+    trimmedQuery.length === 0 && !hasAiPanelOpen;
 
   return (
     <dialog
@@ -367,7 +368,10 @@ export function OmniCommandBar({
               <p className="text-xs text-muted">
                 {planResult.proposed_action.summary}
               </p>
-              <pre className="border border-crisp bg-elevated p-2 font-mono text-[11px] overflow-x-auto text-ink">
+              <pre
+                tabIndex={0}
+                className="border border-crisp bg-elevated p-2 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap break-words text-ink"
+              >
                 {JSON.stringify(planResult.proposed_action.tool_args, null, 2)}
               </pre>
               {planResult.proposed_action.warnings?.length ? (
@@ -464,10 +468,18 @@ export function OmniCommandBar({
           ) : null}
         </div>
 
-        <Command.List className="max-h-72 overflow-y-auto p-2 space-y-1">
-          <Command.Empty className="px-3 py-4 text-center text-xs font-mono text-muted">
-            No matching local room — press Enter, click ASK AI, try a starter chip, or type &quot;help&quot;.
-          </Command.Empty>
+        <Command.List
+          className={
+            hasAiPanelOpen
+              ? "hidden"
+              : "max-h-72 overflow-y-auto p-2 space-y-1"
+          }
+        >
+          {!hasAiPanelOpen ? (
+            <Command.Empty className="px-3 py-4 text-center text-xs font-mono text-muted">
+              No matching local room — press Enter, click ASK AI, try a starter chip, or type &quot;help&quot;.
+            </Command.Empty>
+          ) : null}
 
           <Command.Group
             heading="Spatial Rooms"

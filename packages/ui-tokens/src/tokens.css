@@ -14,14 +14,14 @@
   --border-crisp-dark: #232730;
   --ink-primary-light: #0F172A;
   --ink-primary-dark: #F5F5F7;
-  --ink-muted-light: #475569;
+  --ink-muted-light: #334155;
   --ink-muted-dark: #9A9AA3;
 
-  --accent-signal-light: #059669;
+  --accent-signal-light: #065F46;
   --accent-signal-dark: #10B981;
-  --accent-warn-light: #D97706;
+  --accent-warn-light: #92400E;
   --accent-warn-dark: #F59E0B;
-  --accent-critical-light: #DC2626;
+  --accent-critical-light: #B91C1C;
   --accent-critical-dark: #EF4444;
 
   /* Fallback defaults (light) */
