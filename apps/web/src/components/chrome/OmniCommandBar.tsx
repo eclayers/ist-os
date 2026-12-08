@@ -17,6 +17,57 @@ import {
 } from "../../lib/queries";
 import { useSpatialStore } from "../../stores/spatialStore";
 
+interface StarterChip {
+  label: string;
+  query: string;
+}
+
+function getStarterChipsForRole(role: RoleTier | undefined): readonly StarterChip[] {
+  if (role === "FACULTY" || role === "CAMPUS_OPS" || role === "HOD_DEAN") {
+    return [
+      { label: "Find free venues", query: "Find free venues" },
+      {
+        label: "Book AUDI-A tomorrow 2pm",
+        query: "Book AUDI-A tomorrow 2pm for Systems Seminar",
+      },
+      {
+        label: "Raise P1 projector ticket in AUDI-A",
+        query: "Raise a P1 critical projector ticket in AUDI-A",
+      },
+      {
+        label: "Minimum attendance ordinance?",
+        query: "What is the minimum attendance ordinance?",
+      },
+    ];
+  }
+  if (role === "CR_LEAD") {
+    return [
+      {
+        label: "Minimum attendance ordinance?",
+        query: "What is the minimum attendance ordinance?",
+      },
+      { label: "Check my safe-bunk margin", query: "Check my safe-bunk margin" },
+      { label: "Find free venues", query: "Find free venues" },
+      {
+        label: "Raise P1 projector ticket in AUDI-A",
+        query: "Raise a P1 critical projector ticket in AUDI-A",
+      },
+    ];
+  }
+  return [
+    {
+      label: "Minimum attendance ordinance?",
+      query: "What is the minimum attendance ordinance?",
+    },
+    { label: "Check my safe-bunk margin", query: "Check my safe-bunk margin" },
+    {
+      label: "Raise P1 projector ticket in AUDI-A",
+      query: "Raise a P1 critical projector ticket in AUDI-A",
+    },
+    { label: "What can AI do?", query: "What can AI do?" },
+  ];
+}
+
 function extractProblemDetail(err: unknown): { code: string; detail: string } {
   if (typeof err === "object" && err !== null) {
     const rec = err as Record<string, unknown>;
@@ -183,6 +234,9 @@ export function OmniCommandBar({
   };
 
   const trimmedQuery = query.trim();
+  const starterChips = getStarterChipsForRole(role);
+  const showStarterChips =
+    trimmedQuery.length === 0 && !planResult && !executeReceipt && !aiError;
 
   return (
     <dialog
@@ -247,6 +301,37 @@ export function OmniCommandBar({
 
         {/* Live AI Safety Block / HITL ProposedActionCard / Read Telemetry */}
         <div aria-live="polite" className="px-3 pt-2 empty:hidden space-y-2">
+          {showStarterChips ? (
+            <div
+              data-testid="cmdk-starter-chips"
+              className="border border-crisp bg-canvas px-3 py-2 space-y-1.5"
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                {starterChips.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    data-testid="cmdk-starter-chip"
+                    disabled={copilotPlan.isPending}
+                    onClick={() => {
+                      setQuery(chip.query);
+                      void triggerCopilotPlan(chip.query);
+                    }}
+                    className="border border-crisp bg-subtle px-2.5 py-1 text-[11px] font-mono text-ink hover:border-signal hover:text-signal transition-colors disabled:opacity-50"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+              <p
+                data-testid="cmdk-helper-hint"
+                className="font-mono text-[10px] text-muted"
+              >
+                Tip: Try a starter chip or type &quot;help&quot; to see Copilot actions for your role.
+              </p>
+            </div>
+          ) : null}
+
           {aiError ? (
             <div
               role="alert"
@@ -339,6 +424,14 @@ export function OmniCommandBar({
               <p className="text-xs text-ink whitespace-pre-line">
                 {planResult.read_result.answer_md}
               </p>
+              {!planResult.read_result.grounded ? (
+                <p
+                  data-testid="cmdk-refusal-hint"
+                  className="font-mono text-[10px] text-muted border-t border-crisp pt-1.5"
+                >
+                  Tip: Try a starter chip or type &quot;help&quot; to see allowed Copilot actions.
+                </p>
+              ) : null}
               {planResult.read_result.citations?.length ? (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {planResult.read_result.citations.map((c) => (
@@ -373,7 +466,7 @@ export function OmniCommandBar({
 
         <Command.List className="max-h-72 overflow-y-auto p-2 space-y-1">
           <Command.Empty className="px-3 py-4 text-center text-xs font-mono text-muted">
-            No matching local room — press Enter or click ASK AI to invoke ⌘K Copilot.
+            No matching local room — press Enter, click ASK AI, try a starter chip, or type &quot;help&quot;.
           </Command.Empty>
 
           <Command.Group

@@ -67,6 +67,7 @@ class Settings(BaseSettings):
 
     # RustFS (dev) / AWS S3 ap-south-1 (prod) object storage
     s3_endpoint_url: str | None = "http://localhost:9000"
+    s3_public_endpoint: str | None = None
     s3_region: str = "ap-south-1"
     s3_bucket: str = "ist-os-artifacts"
     s3_access_key: str = "ist_rustfs_dev_access"

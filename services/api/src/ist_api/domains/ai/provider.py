@@ -33,6 +33,7 @@ class ProviderResult[T]:
 
 class CopilotIntentPlan(BaseModel):
     intent: Literal[
+        "COPILOT_CAPABILITIES",
         "SAFE_BUNK_TELEMETRY",
         "POLICY_RAG_QA",
         "FIND_FREE_VENUES",
@@ -93,6 +94,51 @@ class GeminiProvider(Protocol):
     async def embed_text(self, text_input: str) -> str: ...
 
 
+_CAPABILITY_EXACT_QUERIES: frozenset[str] = frozenset(
+    {
+        "help",
+        "help me",
+        "commands",
+        "capabilities",
+        "what can you do",
+        "what can ai do",
+        "what ai can do",
+        "what can the ai do",
+        "what does the ai do",
+        "what do you do",
+        "how can you help",
+        "how do you work",
+        "copilot help",
+        "ai help",
+        "show capabilities",
+        "list capabilities",
+    }
+)
+_CAPABILITY_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"\bwhat\s+(?:can|does)\s+(?:you|this\s+ai|ai|the\s+ai|copilot|the\s+copilot)\s+do\b"
+    ),
+    re.compile(
+        r"\bwhat\s+(?:are\s+)?(?:your|copilot|ai)\s+(?:capabilities|commands|features|skills|actions)\b"
+    ),
+    re.compile(r"^(?:help|commands|capabilities)(?:\s+please)?$"),
+    re.compile(
+        r"^(?:show|list)\s+(?:my\s+|available\s+)?(?:ai\s+|copilot\s+)?(?:commands|capabilities|actions)$"
+    ),
+)
+
+
+def is_capability_help_query(query: str) -> bool:
+    """Return True strictly for meta/help/capability queries about Copilot itself."""
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", query.lower())
+    normalized = " ".join(cleaned.split())
+    if not normalized:
+        return False
+    if normalized in _CAPABILITY_EXACT_QUERIES:
+        return True
+    return any(pattern.search(normalized) for pattern in _CAPABILITY_PATTERNS)
+
+
 def _next_weekday_dt(target_weekday: int, hour: int, minute: int = 0) -> datetime:
     now = datetime.now(UTC)
     days_ahead = (target_weekday - now.weekday()) % 7
@@ -145,6 +191,24 @@ class VertexGeminiProvider:
             output_tokens=int(getattr(meta, "candidates_token_count", 0) or 0),
         )
 
+    def _build_generate_config(
+        self,
+        *,
+        response_schema: type[BaseModel] | None = None,
+    ) -> genai_types.GenerateContentConfig:
+        """Build a Vertex AI-compatible GenerateContentConfig (no Developer-API-only `store`)."""
+        if response_schema is not None:
+            return genai_types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=response_schema,
+                temperature=0.0,
+                labels={"residency": "asia-south1", "zero_retention": "true"},
+            )
+        return genai_types.GenerateContentConfig(
+            temperature=0.0,
+            labels={"residency": "asia-south1", "zero_retention": "true"},
+        )
+
     async def classify_intent(self, redacted_query: str) -> ProviderResult[CopilotIntentPlan]:
         t0 = time.perf_counter()
         prompt = (
@@ -155,13 +219,7 @@ class VertexGeminiProvider:
         resp = await self._client.aio.models.generate_content(
             model=self._flash_model,
             contents=prompt,
-            config=genai_types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=CopilotIntentPlan,
-                temperature=0.0,
-                store=False,
-                labels={"residency": "asia-south1", "zero_retention": "true"},
-            ),
+            config=self._build_generate_config(response_schema=CopilotIntentPlan),
         )
         plan = CopilotIntentPlan.model_validate_json(resp.text or "{}")
         return ProviderResult(
@@ -192,11 +250,7 @@ class VertexGeminiProvider:
         resp = await self._client.aio.models.generate_content(
             model=self._flash_model,
             contents=prompt,
-            config=genai_types.GenerateContentConfig(
-                temperature=0.0,
-                store=False,
-                labels={"residency": "asia-south1", "zero_retention": "true"},
-            ),
+            config=self._build_generate_config(),
         )
         return ProviderResult(
             value=(resp.text or "Not found in campus handbook.").strip(),
@@ -224,13 +278,7 @@ class VertexGeminiProvider:
         resp = await self._client.aio.models.generate_content(
             model=self._ocr_model,
             contents=[prompt, part],
-            config=genai_types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=OcrExtractionPayload,
-                temperature=0.0,
-                store=False,
-                labels={"residency": "asia-south1", "zero_retention": "true"},
-            ),
+            config=self._build_generate_config(response_schema=OcrExtractionPayload),
         )
         parsed = OcrExtractionPayload.model_validate_json(resp.text or "{}")
         return ProviderResult(
@@ -269,7 +317,9 @@ class DeterministicLocalGeminiProvider:
         q = redacted_query.strip()
         ql = q.lower()
 
-        if any(kw in ql for kw in ("safe bunk", "bunk margin", "my attendance", "safe-bunk")):
+        if is_capability_help_query(q):
+            plan = CopilotIntentPlan(intent="COPILOT_CAPABILITIES")
+        elif any(kw in ql for kw in ("safe bunk", "bunk margin", "my attendance", "safe-bunk")):
             plan = CopilotIntentPlan(intent="SAFE_BUNK_TELEMETRY")
         elif any(kw in ql for kw in ("free venue", "open room", "available hall", "find venue")):
             cap_match = re.search(r"\b(\d{2,4})\b", ql)

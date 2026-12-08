@@ -24,6 +24,7 @@ WRITE_INTENT_ACTION_MAP: dict[str, CopilotActionType] = {
 }
 
 TOOL_ALLOWED_ROLES: dict[str, frozenset[RoleTier]] = {
+    "COPILOT_CAPABILITIES": frozenset(RoleTier),
     "SAFE_BUNK_TELEMETRY": frozenset({RoleTier.STUDENT, RoleTier.CR_LEAD}),
     "POLICY_RAG_QA": frozenset(RoleTier),
     "FIND_FREE_VENUES": frozenset(
@@ -66,6 +67,62 @@ def assert_tool_rbac(principal: AuthPrincipal, intent: str) -> None:
             detail=f"Role '{principal.role.value}' is not permitted to invoke '{intent}'.",
             meta={"intent": intent, "role": principal.role.value},
         )
+
+
+_CAPABILITY_DESCRIPTIONS: tuple[tuple[str, str], ...] = (
+    (
+        "POLICY_RAG_QA",
+        "Policy & Ordinance Q&A ([Ordinance §4.2], §5.1, §6.3)",
+    ),
+    (
+        "SAFE_BUNK_TELEMETRY",
+        "Safe-Bunk margin & live attendance lookup",
+    ),
+    (
+        "FIND_FREE_VENUES",
+        "Find free campus venues by capacity",
+    ),
+    (
+        "SLA_TICKET",
+        "Draft SLA facility tickets (1-click HITL confirm)",
+    ),
+    (
+        "OD_EXEMPTION",
+        "Draft OD / NISP Founder relief request (1-click HITL confirm)",
+    ),
+    (
+        "VENUE_BOOKING",
+        "Draft GiST-locked venue bookings (1-click HITL confirm)",
+    ),
+    (
+        "ACTION_BROADCAST",
+        "Draft actionable campus broadcasts (1-click HITL confirm)",
+    ),
+)
+
+
+def run_capabilities_help_tool(*, principal: AuthPrincipal) -> dict[str, Any]:
+    """Return deterministic role-scoped Copilot capabilities derived from TOOL_ALLOWED_ROLES."""
+    allowed_intents: list[str] = []
+    bullets: list[str] = []
+    for intent_key, description in _CAPABILITY_DESCRIPTIONS:
+        if principal.role in TOOL_ALLOWED_ROLES.get(intent_key, frozenset()):
+            allowed_intents.append(intent_key)
+            bullets.append(f"• {description}")
+
+    answer_md = (
+        f"Available ⌘K Copilot actions for {principal.role.value}:\n"
+        + "\n".join(bullets)
+        + "\nAll database writes pause for your 1-click HITL confirmation."
+    )
+    return {
+        "title": f"⌘K Copilot Capabilities ({principal.role.value})",
+        "answer_md": answer_md,
+        "telemetry": {
+            "role": principal.role.value,
+            "allowed_intents": allowed_intents,
+        },
+    }
 
 
 async def run_safe_bunk_tool(

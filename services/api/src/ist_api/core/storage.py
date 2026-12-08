@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any, cast
 
 import aioboto3
@@ -26,18 +27,23 @@ class S3StorageClient:
         )
         self._ensured_buckets: set[str] = set()
 
-    def _client_kwargs(self) -> dict[str, Any]:
+    def _client_kwargs(self, *, presign: bool = False) -> dict[str, Any]:
         kwargs: dict[str, Any] = {
             "service_name": "s3",
             "region_name": settings.s3_region,
             "config": self._config,
         }
-        if settings.s3_endpoint_url:
-            kwargs["endpoint_url"] = settings.s3_endpoint_url
+        endpoint = (
+            (settings.s3_public_endpoint or settings.s3_endpoint_url)
+            if presign
+            else settings.s3_endpoint_url
+        )
+        if endpoint:
+            kwargs["endpoint_url"] = endpoint
         return kwargs
 
     async def ensure_bucket_exists(self, bucket: str | None = None) -> None:
-        """Create the configured S3/RustFS bucket idempotently if missing."""
+        """Create the configured S3/RustFS bucket and dev CORS policy idempotently."""
         target_bucket = bucket or settings.s3_bucket
         if target_bucket in self._ensured_buckets:
             return
@@ -54,6 +60,22 @@ class S3StorageClient:
                     await s3.create_bucket(**create_kwargs)
                 except ClientError:
                     await s3.head_bucket(Bucket=target_bucket)
+            if settings.s3_endpoint_url:
+                with contextlib.suppress(ClientError, AttributeError, TypeError):
+                    await s3.put_bucket_cors(
+                        Bucket=target_bucket,
+                        CORSConfiguration={
+                            "CORSRules": [
+                                {
+                                    "AllowedOrigins": list(settings.cors_origins),
+                                    "AllowedMethods": ["GET", "PUT", "HEAD"],
+                                    "AllowedHeaders": ["*"],
+                                    "ExposeHeaders": ["ETag"],
+                                    "MaxAgeSeconds": 3600,
+                                }
+                            ]
+                        },
+                    )
         self._ensured_buckets.add(target_bucket)
 
     async def create_presigned_put_url(
@@ -67,7 +89,7 @@ class S3StorageClient:
         """Generate a short-lived presigned PUT URL compatible with RustFS and AWS S3."""
         target_bucket = bucket or settings.s3_bucket
         await self.ensure_bucket_exists(target_bucket)
-        async with self._session.client(**self._client_kwargs()) as s3:
+        async with self._session.client(**self._client_kwargs(presign=True)) as s3:
             url = await s3.generate_presigned_url(
                 ClientMethod="put_object",
                 Params={
@@ -88,7 +110,7 @@ class S3StorageClient:
     ) -> str:
         """Generate a short-lived presigned GET URL."""
         target_bucket = bucket or settings.s3_bucket
-        async with self._session.client(**self._client_kwargs()) as s3:
+        async with self._session.client(**self._client_kwargs(presign=True)) as s3:
             url = await s3.generate_presigned_url(
                 ClientMethod="get_object",
                 Params={"Bucket": target_bucket, "Key": object_key},

@@ -79,6 +79,19 @@ def _build_vertex_client(*, project_id: str, location: str, timeout_sec: float) 
     )
 
 
+def _build_vertex_generate_config(
+    *,
+    response_schema: type[BaseModel],
+) -> genai_types.GenerateContentConfig:
+    """Build a Vertex AI-compatible GenerateContentConfig (without Developer-API `store`)."""
+    return genai_types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=response_schema,
+        temperature=0.0,
+        labels={"residency": "asia-south1", "zero_retention": "true"},
+    )
+
+
 async def extract_ocr_with_provider(
     *,
     data: bytes,
@@ -110,13 +123,7 @@ async def extract_ocr_with_provider(
         resp = await client.aio.models.generate_content(
             model=ocr_model,
             contents=[prompt, part],
-            config=genai_types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=WorkerOcrSchema,
-                temperature=0.0,
-                store=False,
-                labels={"residency": "asia-south1", "zero_retention": "true"},
-            ),
+            config=_build_vertex_generate_config(response_schema=WorkerOcrSchema),
         )
         parsed = WorkerOcrSchema.model_validate_json(resp.text or "{}")
         meta = getattr(resp, "usage_metadata", None)
@@ -209,13 +216,7 @@ async def synthesize_radar_brief_with_provider(
         resp = await client.aio.models.generate_content(
             model=flash_model,
             contents=prompt,
-            config=genai_types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=WorkerRadarBriefSchema,
-                temperature=0.0,
-                store=False,
-                labels={"residency": "asia-south1", "zero_retention": "true"},
-            ),
+            config=_build_vertex_generate_config(response_schema=WorkerRadarBriefSchema),
         )
         parsed = WorkerRadarBriefSchema.model_validate_json(resp.text or "{}")
         clean_points = [redact_pii_worker(p) for p in parsed.summary_points]

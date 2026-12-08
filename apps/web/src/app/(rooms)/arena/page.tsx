@@ -445,60 +445,75 @@ export default function ArenaStudioPage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-2 border-t border-crisp">
-                    {(ev.approval_nodes ?? []).map((node) => (
-                      <div
-                        key={node.node_id}
-                        className="border border-crisp bg-canvas p-2.5 space-y-2 text-xs"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium">{node.stage_name}</span>
-                          <span
-                            className={`font-mono text-[10px] ${
-                              node.decision === "APPROVED"
-                                ? "text-signal"
-                                : node.decision === "REJECTED"
-                                  ? "text-critical"
-                                  : "text-warn"
-                            }`}
-                          >
-                            {node.decision}
-                          </span>
-                        </div>
-                        <p className="font-mono text-[10px] text-muted">
-                          ROLE: {node.approver_role}
-                        </p>
-                        {node.decision === "PENDING" ? (
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                decideMutation.mutate({
-                                  nodeId: node.node_id,
-                                  decision: "APPROVED",
-                                })
-                              }
-                              className="flex-1 border border-signal/60 bg-signal/10 py-1 text-[10px] font-mono text-signal flex items-center justify-center gap-1"
+                    {(ev.approval_nodes ?? []).map((node) => {
+                      const canDecideNode =
+                        profile?.role === node.approver_role ||
+                        profile?.role === "HOD_DEAN" ||
+                        profile?.role === "EXEC_MANAGEMENT";
+                      return (
+                        <div
+                          key={node.node_id}
+                          className="border border-crisp bg-canvas p-2.5 space-y-2 text-xs"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{node.stage_name}</span>
+                            <span
+                              className={`font-mono text-[10px] ${
+                                node.decision === "APPROVED"
+                                  ? "text-signal"
+                                  : node.decision === "REJECTED"
+                                    ? "text-critical"
+                                    : "text-warn"
+                              }`}
                             >
-                              <Check className="h-3 w-3" aria-hidden="true" />
-                              Approve
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                decideMutation.mutate({
-                                  nodeId: node.node_id,
-                                  decision: "REJECTED",
-                                })
-                              }
-                              className="flex-1 border border-critical/60 bg-critical/10 py-1 text-[10px] font-mono text-critical flex items-center justify-center gap-1"
-                            >
-                              <X className="h-3 w-3" aria-hidden="true" />
-                              Reject
-                            </button>
+                              {node.decision}
+                            </span>
                           </div>
-                        ) : null}
-                      </div>
-                    ))}
+                          <p className="font-mono text-[10px] text-muted">
+                            ROLE: {node.approver_role}
+                          </p>
+                          {node.decision === "PENDING" ? (
+                            canDecideNode ? (
+                              <div className="flex gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    decideMutation.mutate({
+                                      nodeId: node.node_id,
+                                      decision: "APPROVED",
+                                    })
+                                  }
+                                  className="flex-1 border border-signal/60 bg-signal/10 py-1 text-[10px] font-mono text-signal flex items-center justify-center gap-1"
+                                >
+                                  <Check className="h-3 w-3" aria-hidden="true" />
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    decideMutation.mutate({
+                                      nodeId: node.node_id,
+                                      decision: "REJECTED",
+                                    })
+                                  }
+                                  className="flex-1 border border-critical/60 bg-critical/10 py-1 text-[10px] font-mono text-critical flex items-center justify-center gap-1"
+                                >
+                                  <X className="h-3 w-3" aria-hidden="true" />
+                                  Reject
+                                </button>
+                              </div>
+                            ) : (
+                              <span
+                                data-testid={`arena-node-readonly-${node.node_id}`}
+                                className="inline-block border border-crisp bg-subtle px-2 py-0.5 text-[10px] font-mono text-muted"
+                              >
+                                Awaiting {node.approver_role}
+                              </span>
+                            )
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
                 </NeoCard>
               ))

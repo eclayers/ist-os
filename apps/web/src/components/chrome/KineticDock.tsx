@@ -139,7 +139,7 @@ export function KineticDock({
         className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-ink bg-subtle border border-crisp hover:border-signal whitespace-nowrap transition-colors"
       >
         <Command className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
-        <span>⌘K</span>
+        <span>K</span>
       </button>
     </motion.nav>
   );

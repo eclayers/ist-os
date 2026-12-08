@@ -1,0 +1,33 @@
+# Cloudflare Tunnel (`cloudflared`) ingress example for IST OS Stage 2 Pilot.
+# Copy to ~/.cloudflared/config.yml (or pass via `cloudflared tunnel --config ...`)
+# and replace `<TUNNEL_UUID>` and `<pilot-domain>` with your tunnel & DNS values.
+
+tunnel: <TUNNEL_UUID>
+credentials-file: C:\Users\<USER>\.cloudflared\<TUNNEL_UUID>.json
+
+ingress:
+  # 1. Primary Spatial Web Shell + Same-Origin Proxy (:3000 -> /api/* & /sse/* -> :8000)
+  # Keeping /api/* and /sse/* on the primary web origin preserves SameSite=Strict cookies
+  # and satisfies single-origin WebAuthn RP ID binding (`pilot.<pilot-domain>`).
+  - hostname: pilot.<pilot-domain>
+    service: http://localhost:3000
+
+  # 2. Air-Gapped Anonymous Pulse (:8001) — zero cookies, zero ist_api imports
+  - hostname: anon.<pilot-domain>
+    service: http://localhost:8001
+
+  # 3. Hocuspocus 4.9.0 CRDT WebSocket Collaboration (:1234 / :1236)
+  - hostname: yjs.<pilot-domain>
+    service: http://localhost:1234
+
+  # 4. LiveKit v1.9.12 WebRTC Signaling (:7880)
+  - hostname: livekit.<pilot-domain>
+    service: http://localhost:7880
+
+  # 5. Optional RustFS Object Storage endpoint for multi-device presigned PUT uploads
+  # Set IST_S3_PUBLIC_ENDPOINT=https://s3.<pilot-domain> when external devices upload PDFs/images.
+  - hostname: s3.<pilot-domain>
+    service: http://localhost:9000
+
+  # Mandatory catch-all rule required by cloudflared
+  - service: http_status:404

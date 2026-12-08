@@ -5,15 +5,18 @@ import {
   attendanceOverrideRouteApiV1AttendanceSessionsSessionIdOverridePost,
   createAttendanceSessionRouteApiV1AttendanceSessionsPost,
   getAttendanceProjectorRouteApiV1AttendanceSessionsSessionIdProjectorGet,
+  presignUploadRouteApiV1StoragePresignUploadPost,
   type CreateAttendanceSessionResponse,
+  type PresignUploadRequest,
 } from "@ist-os/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { QrCode, Radio, ShieldCheck, Sliders } from "lucide-react";
+import { QrCode, Radio, ShieldCheck, Sliders, Upload } from "lucide-react";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NeoCard } from "../../../components/primitives/NeoCard";
 import { TelemetryNumber } from "../../../components/primitives/TelemetryNumber";
 import { apiClient } from "../../../lib/apiClient";
+import { uploadFileToPresignedUrl } from "../../../lib/presignedUpload";
 import {
   useAcademicCatalogQuery,
   useAttendanceSessionsQuery,
@@ -90,7 +93,105 @@ export default function AttendanceRoomPage() {
   const [deltaSkip, setDeltaSkip] = useState(0);
   const [exemptionMsg, setExemptionMsg] = useState<string | null>(null);
   const [ocrExemptionId, setOcrExemptionId] = useState("");
+  const [medicalFile, setMedicalFile] = useState<File | null>(null);
+  const [medicalFromDate, setMedicalFromDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
+  const [medicalToDate, setMedicalToDate] = useState(() =>
+    new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
+  );
+  const [medicalUploadError, setMedicalUploadError] = useState<string | null>(
+    null
+  );
+  const [medicalUploadStatus, setMedicalUploadStatus] = useState<string | null>(
+    null
+  );
   const ocrExtractMutation = useOcrExtractMutation();
+
+  const resolveMedicalContentType = (
+    file: File
+  ): PresignUploadRequest["content_type"] | null => {
+    const allowed: readonly PresignUploadRequest["content_type"][] = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+    if (
+      allowed.includes(file.type as PresignUploadRequest["content_type"])
+    ) {
+      return file.type as PresignUploadRequest["content_type"];
+    }
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".pdf")) return "application/pdf";
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+    if (lower.endsWith(".png")) return "image/png";
+    if (lower.endsWith(".webp")) return "image/webp";
+    return null;
+  };
+
+  const medicalUploadMutation = useMutation({
+    mutationFn: async () => {
+      setMedicalUploadError(null);
+      setMedicalUploadStatus(null);
+      if (!medicalFile) {
+        throw new Error("Select a medical certificate PDF or image first.");
+      }
+      const contentType = resolveMedicalContentType(medicalFile);
+      if (!contentType) {
+        throw new Error("Only PDF, JPEG, PNG, or WebP files are supported.");
+      }
+
+      const presignRes = await presignUploadRouteApiV1StoragePresignUploadPost({
+        client: apiClient,
+        body: {
+          filename: medicalFile.name,
+          content_type: contentType,
+          purpose: "MEDICAL_CERT",
+        },
+        throwOnError: true,
+      });
+
+      await uploadFileToPresignedUrl(
+        presignRes.data.upload_url,
+        medicalFile,
+        contentType
+      );
+
+      const startIso = new Date(`${medicalFromDate}T00:00:00.000Z`).toISOString();
+      const endIso = new Date(`${medicalToDate}T23:59:59.000Z`).toISOString();
+      const exemptionRes =
+        await attendanceExemptionRouteApiV1AttendanceExemptionsPost({
+          client: apiClient,
+          body: {
+            exemption_type: "MEDICAL_LEAVE",
+            window_start: startIso,
+            window_end: endIso,
+            s3_object_key: presignRes.data.object_key,
+          },
+          throwOnError: true,
+        });
+
+      const createdId = exemptionRes.data.exemption_id;
+      setOcrExemptionId(createdId);
+      setMedicalUploadStatus(
+        `Uploaded & created MEDICAL_LEAVE ${createdId}; running OCR...`
+      );
+
+      await ocrExtractMutation.mutateAsync({
+        exemption_id: createdId,
+        s3_object_key: presignRes.data.object_key,
+      });
+      setMedicalUploadStatus(
+        `Exemption ${createdId} extracted (PENDING Dean adjudication).`
+      );
+    },
+    onError: (err) => {
+      setMedicalUploadError(
+        err instanceof Error ? err.message : "Medical OCR upload failed."
+      );
+    },
+  });
 
   useEffect(() => {
     const firstCourse = catalogQuery.data?.courses?.[0];
@@ -656,7 +757,7 @@ export default function AttendanceRoomPage() {
             ) : null}
           </NeoCard>
 
-          <NeoCard data-testid="medical-ocr-panel" className="space-y-3">
+          <NeoCard data-testid="medical-ocr-panel" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">
                 Multimodal Medical OCR Pre-Fill (Human Dean Adjudication Only)
@@ -665,13 +766,95 @@ export default function AttendanceRoomPage() {
                 STATUS LOCKED: PENDING
               </span>
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 border border-crisp bg-subtle p-3 items-end">
+              <div className="md:col-span-2 space-y-1">
+                <label
+                  htmlFor="medical-cert-file"
+                  className="font-mono text-[11px] text-muted block"
+                >
+                  Upload Medical Certificate (PDF / PNG / JPEG / WebP)
+                </label>
+                <input
+                  id="medical-cert-file"
+                  data-testid="medical-cert-file-input"
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    setMedicalFile(e.target.files?.[0] ?? null);
+                    setMedicalUploadError(null);
+                  }}
+                  className="w-full border border-crisp bg-canvas px-2.5 py-1.5 text-xs font-mono"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="medical-from-date"
+                  className="font-mono text-[11px] text-muted block"
+                >
+                  Rest From
+                </label>
+                <input
+                  id="medical-from-date"
+                  type="date"
+                  value={medicalFromDate}
+                  onChange={(e) => setMedicalFromDate(e.target.value)}
+                  className="w-full border border-crisp bg-canvas px-2 py-1.5 text-xs font-mono"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="medical-to-date"
+                  className="font-mono text-[11px] text-muted block"
+                >
+                  Rest To
+                </label>
+                <input
+                  id="medical-to-date"
+                  type="date"
+                  value={medicalToDate}
+                  onChange={(e) => setMedicalToDate(e.target.value)}
+                  className="w-full border border-crisp bg-canvas px-2 py-1.5 text-xs font-mono"
+                />
+              </div>
+              <div className="md:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="font-mono text-[11px] text-muted">
+                  Presigns to S3/RustFS → files MEDICAL_LEAVE → runs Gemini 3.1
+                  Pro OCR
+                </span>
+                <button
+                  type="button"
+                  data-testid="medical-upload-ocr-btn"
+                  disabled={!medicalFile || medicalUploadMutation.isPending}
+                  onClick={() => medicalUploadMutation.mutate()}
+                  className="border border-signal/70 bg-signal/15 px-3 py-2 text-xs font-mono text-signal flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  {medicalUploadMutation.isPending
+                    ? "UPLOADING & EXTRACTING..."
+                    : "Upload & Extract Medical OCR"}
+                </button>
+              </div>
+            </div>
+
+            {medicalUploadError ? (
+              <p role="alert" className="text-xs font-mono text-critical">
+                {medicalUploadError}
+              </p>
+            ) : null}
+            {medicalUploadStatus ? (
+              <p className="text-xs font-mono text-signal">
+                {medicalUploadStatus}
+              </p>
+            ) : null}
+
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
                 aria-label="Medical exemption UUID for OCR extraction"
                 value={ocrExemptionId}
                 onChange={(e) => setOcrExemptionId(e.target.value)}
-                placeholder="Exemption UUID (from MEDICAL_LEAVE upload)"
+                placeholder="Or paste Exemption UUID (power/test usage)"
                 className="flex-1 min-w-[240px] border border-crisp bg-canvas px-3 py-2 text-xs font-mono"
               />
               <button

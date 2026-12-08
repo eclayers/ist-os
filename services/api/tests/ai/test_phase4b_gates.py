@@ -443,6 +443,35 @@ async def test_phase4b_gate_3_hybrid_rag_citations_and_circuit_breaker() -> None
             assert miss_data["answer_md"] == "Not found in campus handbook."
             assert miss_data["citations"] == []
 
+            # 2b. Capability/help query returns deterministic role-scoped READ_COMPLETE,
+            # while unseeded policy questions still route strictly to Policy RAG refusal.
+            cap_res = await client.post(
+                "/api/v1/ai/copilot/plan",
+                headers={"Authorization": f"Bearer {stu_jwt}"},
+                json={"query": "what can AI do?"},
+            )
+            assert cap_res.status_code == 200, cap_res.text
+            cap_data = cap_res.json()
+            assert cap_data["status"] == "READ_COMPLETE"
+            assert cap_data["intent"] == "COPILOT_CAPABILITIES"
+            assert cap_data["model_used"] == "copilot-capabilities"
+            assert cap_data["read_result"]["grounded"] is True
+            assert "STUDENT" in cap_data["read_result"]["answer_md"]
+            assert "Safe-Bunk" in cap_data["read_result"]["answer_md"]
+            assert "Draft GiST-locked venue bookings" not in cap_data["read_result"]["answer_md"]
+
+            unseeded_plan = await client.post(
+                "/api/v1/ai/copilot/plan",
+                headers={"Authorization": f"Bearer {stu_jwt}"},
+                json={"query": "What is the campus helicopter helipad landing tariff?"},
+            )
+            assert unseeded_plan.status_code == 200, unseeded_plan.text
+            unseeded_data = unseeded_plan.json()
+            assert unseeded_data["status"] == "READ_COMPLETE"
+            assert unseeded_data["intent"] == "POLICY_RAG_QA"
+            assert unseeded_data["read_result"]["grounded"] is False
+            assert unseeded_data["read_result"]["answer_md"] == "Not found in campus handbook."
+
             # 3. 5 consecutive failures trip circuit breaker -> <100ms pg_trgm fallback
             for _ in range(settings.ai_circuit_breaker_threshold):
                 ai_circuit_breaker.record_failure()

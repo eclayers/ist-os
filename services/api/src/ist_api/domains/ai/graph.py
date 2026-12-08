@@ -13,12 +13,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ist_api.core.security import AuthPrincipal
 from ist_api.domains.ai.circuit_breaker import AICircuitBreaker, AICircuitOpenError
 from ist_api.domains.ai.model_armor import ModelArmorGuard
-from ist_api.domains.ai.provider import CopilotIntentPlan, GeminiProvider
+from ist_api.domains.ai.provider import (
+    CopilotIntentPlan,
+    GeminiProvider,
+    is_capability_help_query,
+)
 from ist_api.domains.ai.rag import hybrid_policy_rag_search
 from ist_api.domains.ai.tools import (
     WRITE_INTENT_ACTION_MAP,
     assert_tool_rbac,
     prepare_write_proposal,
+    run_capabilities_help_tool,
     run_find_free_venues_tool,
     run_safe_bunk_tool,
 )
@@ -43,6 +48,16 @@ async def _classify_node(state: CopilotGraphState, config: RunnableConfig) -> Co
     provider: GeminiProvider = cfg["provider"]
     breaker: AICircuitBreaker = cfg["breaker"]
     redacted_query = state["redacted_query"]
+
+    if is_capability_help_query(redacted_query):
+        return {
+            "intent": "COPILOT_CAPABILITIES",
+            "plan": {"intent": "COPILOT_CAPABILITIES"},
+            "model_used": "copilot-capabilities",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "fallback_mode": False,
+        }
 
     if breaker.is_open():
         return {
@@ -92,6 +107,20 @@ async def _read_only_node(state: CopilotGraphState, config: RunnableConfig) -> C
 
     plan = CopilotIntentPlan.model_validate(state["plan"])
     assert_tool_rbac(principal, plan.intent)
+
+    if plan.intent == "COPILOT_CAPABILITIES":
+        res = run_capabilities_help_tool(principal=principal)
+        return {
+            "read_result": {
+                "intent": plan.intent,
+                "title": res["title"],
+                "answer_md": res["answer_md"],
+                "citations": [],
+                "telemetry": res["telemetry"],
+                "fallback_mode": bool(state.get("fallback_mode", False)),
+                "grounded": True,
+            }
+        }
 
     if plan.intent == "SAFE_BUNK_TELEMETRY":
         res = await run_safe_bunk_tool(principal=principal, session=session)
